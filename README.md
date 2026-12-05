@@ -45,6 +45,18 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
 - **Keyboard**: only bursts currently on screen are tab stops, so Tab never scroll-jumps the page.
 - **Pages**: native scrolling with scroll-snap; the chevron scrolls to Page 02.
 
+## Page 02 · Editor's Note
+
+- `css/note.css` layout (12-col asymmetric grid; each block's column/row is one line, easy to move),
+  `css/reveal.css` blur/grain + outline fill, `css/footnotes.css`, `css/curl.css` corner + page turn.
+- `js/stretch.js` tall display type · `js/focus-reveal.js` the "second look" · `js/footnotes.js`
+  margin glosses · `js/annotations.js` handwritten PNG layer · `js/page-turn.js` corner + turn.
+- Text lives in index.html: `data-reveal` blocks sharpen, `data-display` lines are outlined type,
+  `.key` words turn blue, `.term` buttons open footnotes, `data-anchor` marks annotation hooks.
+- Handwriting: drop transparent PNGs in `assets/notes/` and fill `src` in `config.note.annotations`.
+  Open the page with `#annotation-slots` to see every planned slot outlined in pink.
+- Page 03 colour (and the colour under the page corner): `config.pages.next`.
+
 ## Asset notes
 
 - `assets/usher-portrait.png` and `assets/usher-eye-base.png` are the approved originals, unchanged.

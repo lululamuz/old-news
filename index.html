@@ -74,7 +74,8 @@
   <!-- ============ PAGE 02 · EDITOR'S NOTE ============
        data-reveal  → text that starts blurred/grainy and sharpens under the reader's focus (js/focus-reveal.js)
        data-display → oversized outlined type, split into letters that fill with blue
-       .key         → words that turn electric blue once revealed
+       .key         → words that turn electric blue once revealed (.key--pink → hot pink)
+       data-fill    → colour an outlined display line fills with: pink | blue
        .term        → editorial footnotes (js/footnotes.js)
        data-anchor  → hooks for handwritten PNG annotations (js/annotations.js) -->
   <section class="page note" id="page-02" aria-labelledby="note-title" tabindex="-1">
@@ -89,61 +90,83 @@
 
       <div class="note__grid">
 
-        <h2 class="disp disp--finally" id="note-title" data-display data-anchor="finally">FINALLY!</h2>
+        <h2 class="disp disp--finally" id="note-title" data-display data-fill="pink" data-anchor="finally">FINALLY!</h2>
 
-        <p class="deck" data-reveal>A <span class="key">joyful old age</span> is no longer a matter of luck.</p>
+        <p class="lede" data-reveal>Here we are, at the very beginning of 2060, in a world where a <span class="key">joyful old age</span> is no longer a matter of luck, but simply <span class="key key--pink">the norm!</span></p>
 
-        <div class="col col--open" data-reveal data-anchor="open">
-          <p>Here we are, at the beginning of 2060, celebrating something that has finally become <span class="key">the norm</span>: a joyful old age!</p>
-          <p>It took decades of collective effort to get here. Just thirty-something years ago, growing old looked quite different.</p>
-          <p>Hard to believe, I know! Older adults were often pushed to the margins of a society dominated by younger generations. The quality of one’s later years depended largely on luck — health, wealth, family, marriage, children, and even where one happened to live.</p>
+        <div class="col col--debt" data-reveal>
+          <p>Of course, we owe this to decades of collective effort. Just thirty-something years ago, life for older adults was nowhere near as wonderful as it is today.</p>
+          <p class="say say--believe">I know, it’s hard to believe!</p>
         </div>
 
-        <p class="col col--lead-in" data-reveal>And now? Older adults are arguably</p>
-        <p class="disp disp--coolest" data-display data-anchor="coolest">ONE OF THE COOLEST GROUPS IN SOCIETY!</p>
-        <p class="col col--after-coolest" data-reveal>They express themselves <span class="key">freely</span>, dress however they please, and share decades of experience with friends of all ages.</p>
+        <p class="col col--back" data-reveal data-anchor="back">Back then, the world was largely dominated by young and middle-aged people, while older adults were often pushed to the margins of society. How much one could enjoy growing old depended on luck — health, wealth, family, marriage, children, and even the country, city, or neighborhood one happened to live in.</p>
+
+        <div class="col col--now" data-reveal>
+          <p class="shout">And now?</p>
+          <p class="lead-in">Older adults are arguably</p>
+        </div>
+        <p class="disp disp--coolest" data-display data-fill="blue" data-anchor="coolest">ONE OF THE COOLEST GROUPS IN SOCIETY!</p>
+
+        <p class="col col--boldly" data-reveal>They express themselves <span class="key">boldly</span>, dress however they please, and, with all those years of experience and wisdom behind them, effortlessly make friends with people of all ages.</p>
 
         <div class="col col--nest" data-reveal>
-          <p>Those whose children live far away now have the freedom to explore, play, and grow independently. Remember when people worried about becoming <button class="term" type="button" data-fn="empty-nesters">empty nesters</button>? Thanks to our communities and <span class="key">intergenerational friendships</span>, the loneliness once associated with an empty nest feels increasingly distant.</p>
+          <p>Nowadays, older adults whose children live far away are free to grow, explore, and have fun on their own terms. But did you know there used to be a whole term for them?</p>
         </div>
+        <p class="nest-word" data-reveal><button class="term term--big key--pink" type="button" data-fn="empty-nesters">Empty nesters.</button></p>
 
-        <div class="col col--abroad" data-reveal>
-          <p>Moving abroad later in life is no longer quite so intimidating, either. With accessible technology and wonderfully diverse communities, language and distance no longer have to stand in the way of <span class="key">belonging</span>.</p>
-        </div>
+        <p class="col col--thanks" data-reveal>Thanks to the communities and <span class="key">intergenerational friendships</span> we’ve built over the years, the loneliness once associated with an empty nest has become something many of us can hardly imagine.</p>
+
+        <p class="col col--abroad" data-reveal>And those who move abroad later in life? Well, look how far technology has come! Language and distance are no longer the obstacles they once were. Our wonderfully diverse and accessible communities have made it so much easier for people to connect and find <span class="key">their place</span>.</p>
 
         <div class="col col--love" data-reveal data-anchor="love">
-          <p>And yes, we still believe in that once-in-a-lifetime kind of <span class="key">love</span>! I’m a hopeless romantic myself. But losing someone you love doesn’t mean closing your heart forever.</p>
-          <p class="lead-in">As we often say nowadays,</p>
+          <p>And yes, of course, we still believe in that once-in-a-lifetime kind of love!</p>
+          <p class="say say--romantic">To me, choosing one person for life is still <span class="key key--pink">one of the most romantic declarations there is.</span></p>
         </div>
 
-        <p class="disp disp--growing" data-display data-anchor="growing">GROWING OLD DOESN’T MEAN YOU’RE DONE GROWING!</p>
+        <div class="col col--present" data-reveal>
+          <p>But we’re also much better at embracing the present. Those who lose their partners no longer have to feel that their own love stories are over.</p>
+          <p class="lead-in">As we often say nowadays:</p>
+        </div>
 
-        <p class="col col--dates" data-reveal>So here’s to new friendships, first dates, and a little more <button class="term" type="button" data-fn="twilight-romance">twilight romance</button>!</p>
+        <p class="disp disp--growing" data-display data-fill="blue" data-anchor="growing">GROWING OLD DOESN’T MEAN YOU’RE DONE GROWING!</p>
 
-        <p class="aside aside--twilight-a" data-reveal>(How lovely!</p>
-        <p class="disp disp--twilight" data-display data-anchor="twilight">TWILIGHT IS ONE OF THE MOST BEAUTIFUL TIMES OF THE DAY,</p>
-        <p class="aside aside--twilight-b" data-reveal>after all.)</p>
+        <div class="col col--still" data-reveal>
+          <p>There’s still so much to learn, so much to try, and so many people to meet.</p>
+          <p>And with all our lovely communities, both online and offline, here’s to a little more <button class="term" type="button" data-fn="twilight-romance">twilight romance</button>, shall we?</p>
+        </div>
+
+        <p class="aside aside--twilight-a" data-reveal>(I personally think it’s absolutely <span class="key key--pink">beautiful!</span></p>
+        <p class="disp disp--twilight" data-display data-fill="pink" data-anchor="twilight">TWILIGHT IS ONE OF THE MOST BEAUTIFUL TIMES OF THE DAY,</p>
+        <p class="aside aside--twilight-b" data-reveal>after all!)</p>
 
         <div class="col col--care" data-reveal data-anchor="care">
-          <p>And today’s care homes? Oh, don’t even get me started! I remember hearing terrible stories about mistreatment in <button class="term" type="button" data-fn="nursing-homes">nursing homes</button> when I was little. It feels like another lifetime.</p>
-          <p class="pull-sm">Our care homes today truly feel like <span class="key">homes</span>.</p>
-          <p>There are things to learn, new experiences to try, fabulously eccentric grandmas and grandpas to meet — and, of course, the gentle, quiet ones too! I adore them just as much.</p>
+          <p>Now, for those who need extra physical or mental health support, our care homes today are nothing like those of thirty years ago.</p>
+          <p>I still remember seeing news about older people being mistreated in <button class="term" type="button" data-fn="nursing-homes">nursing homes</button> when I was very little. Doesn’t that feel like something from another century?</p>
         </div>
 
-        <div class="col col--digress" data-reveal data-anchor="digress">
-          <p>Sometimes I wonder if I even get to meet this many interesting people at my age.</p>
-          <p>When I grow old, I swear I’ll dress even more <span class="key">outrageously</span> than I do now!</p>
-          <p class="aside">(Hopefully, I won’t have to go to work anymore, either.)</p>
-          <p>Anyway, I digress!</p>
+        <div class="col col--homes" data-reveal>
+          <p class="big-line">Our care <em class="key key--pink">homes</em> today are truly <span class="key">homes!</span></p>
+          <p>Different activities every day, new things to try, fabulously eccentric grandmas and grandpas — and, of course, the gentle and reserved ones too! I absolutely love chatting with them as well.</p>
         </div>
+
+        <div class="col col--tangent" data-reveal data-anchor="tangent">
+          <p>Sometimes I feel like I don’t even get to meet this many different kinds of people in my own life!</p>
+          <p>When I grow old, I’m definitely going to dress even more <span class="key">outrageously</span> than I do now.</p>
+        </div>
+        <p class="nowork" data-reveal><span class="key--pink">(And no more work, please!)</span></p>
+        <p class="col col--offtrack" data-reveal>Anyway, I’ve gone off on a tangent again!</p>
 
         <div class="col col--welcome" data-reveal data-anchor="welcome">
-          <p class="welcome">Welcome to the very first issue of <strong class="wordmark key">OLD NEWS!</strong></p>
-          <p>Today, we’re inviting you into the world of our beloved <button class="term" type="button" data-fn="old-dogs">old dogs</button>. Come see how they live, what they love, and perhaps learn a few new tricks along the way.</p>
-          <p>And when it’s finally our turn to grow old, I hope we’ll be just as <span class="key">curious</span>, just as <span class="key">hopeful</span>, and just as <span class="key">unapologetically ourselves</span>.</p>
+          <p class="welcome">Welcome to the very first issue of <strong class="wordmark">OLD NEWS!</strong></p>
+          <p>Today, we’re inviting you to step into the world of our beloved <button class="term" type="button" data-fn="old-dogs">old dogs</button> <span class="key">through the eyes of OLD NEWS</span>. See how they live, what they love, and perhaps pick up a few new tricks along the way.</p>
         </div>
 
-        <p class="disp disp--wait" data-display data-anchor="wait">OH, I CAN’T WAIT!</p>
+        <div class="col col--ready" data-reveal>
+          <p class="say say--ready"><button class="turn-link" type="button" data-turn>So, if you’re ready, turn the <span class="nowrap">page!&nbsp;<span class="turn-link__arrow" aria-hidden="true">↘</span></span></button></p>
+          <p>Here’s hoping that when it’s finally our turn to grow old, we’ll be every bit as wonderful, <span class="key">curious</span>, and <span class="key">full of life</span> as our grandmas and grandpas are today.</p>
+        </div>
+
+        <p class="disp disp--wait" data-display data-fill="pink" data-anchor="wait">OH, I CAN’T WAIT!</p>
 
         <div class="signoff" data-anchor="signature">
           <p data-reveal>With love,</p>

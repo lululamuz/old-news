@@ -36,8 +36,7 @@
     term.addEventListener("blur", function () { if (!pinned) later(fn); });
     term.addEventListener("click", function () {
       if (open && open.term === term && pinned) { hide(true); return; }
-      show(term, fn);
-      pinned = true;                       // a click/tap keeps it open until dismissed
+      show(term, fn, true);                // a click/tap keeps it open until dismissed
     });
   }
 
@@ -47,9 +46,10 @@
     hideTimer = setTimeout(function () { if (open && open.fn === fn) hide(false); }, 220);
   }
 
-  function show(term, fn) {
+  function show(term, fn, pin) {
     clearTimeout(hideTimer);
     if (open && open.fn !== fn) hide(true);
+    if (pin) pinned = true;
     fn.hidden = false;
     place(term, fn);
     term.setAttribute("aria-expanded", "true");
@@ -109,8 +109,12 @@
       var bx = Math.max(B.left, Math.min(r.left, B.right - w));
       if (free(bx, B.bottom + 18)) pick = { x: bx, y: B.bottom + 18, tail: false };
     }
+    if (!pick && !pinned) {
+      // hovering: never shift the page under the pointer — float the note just under the line
+      pick = { x: Math.max(L.left + pad, Math.min(r.left, L.right - w - pad)), y: r.bottom + 22, tail: true };
+    }
     if (!pick) {
-      // no free margin: set the note into the column itself, right after the term's paragraph
+      // opened by click/tap with no free margin: set the note into the column, after the paragraph
       fn.classList.add("is-inline");
       para.parentNode.insertBefore(fn, para.nextSibling);
       fn.style.left = fn.style.top = "";

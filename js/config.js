@@ -55,15 +55,15 @@ OLDNEWS.config.note = {
      Leave src empty and nothing is drawn. Open the page with #annotation-slots to see every
      slot as a pink outline. They fade in, one by one, after the whole page is clear. */
   annotations: [
-    { id: "finally-margin",  anchor: "finally",   x: 80,  y: 4,   width: 220, rotate: -8, delay: 0.0, src: "" },
-    { id: "deck-underline",  anchor: "open",      x: 108, y: -14, width: 300, rotate: -2, delay: 0.4, src: "" },
-    { id: "coolest-doodle",  anchor: "coolest",   x: -18, y: 10,  width: 170, rotate: 6,  delay: 0.8, src: "" },
-    { id: "love-heart",      anchor: "love",      x: 104, y: 4,   width: 150, rotate: 10, delay: 1.2, src: "" },
-    { id: "twilight-sun",    anchor: "twilight",  x: 86,  y: -46, width: 190, rotate: -4, delay: 1.6, src: "" },
-    { id: "care-margin",     anchor: "care",      x: -26, y: 34,  width: 140, rotate: -6, delay: 2.0, src: "" },
-    { id: "digress-note",    anchor: "digress",   x: -8,  y: 104, width: 220, rotate: 3,  delay: 2.4, src: "" },
-    { id: "wait-burst",      anchor: "wait",      x: -4,  y: -34,  width: 200, rotate: -10, delay: 2.8, src: "" },
-    { id: "signature",       anchor: "signature", x: 0,   y: 62,  width: 300, rotate: -3, delay: 3.2, src: "" }
+    // No reserved blank areas: these hooks sit in margins and around display lines that already exist.
+    { id: "finally-margin",  anchor: "finally",   x: 80,  y: 4,   width: 220, rotate: -8,  delay: 0.0, src: "" },
+    { id: "back-margin",     anchor: "back",      x: -4,  y: 102, width: 200, rotate: 4,   delay: 0.4, src: "" },
+    { id: "coolest-doodle",  anchor: "coolest",   x: 84,  y: -20, width: 170, rotate: 6,   delay: 0.8, src: "" },
+    { id: "love-heart",      anchor: "love",      x: 86,  y: -16, width: 130, rotate: 10,  delay: 1.2, src: "" },
+    { id: "twilight-sun",    anchor: "twilight",  x: 88,  y: -40, width: 170, rotate: -4,  delay: 1.6, src: "" },
+    { id: "tangent-scribble",anchor: "tangent",   x: 60,  y: -24, width: 160, rotate: 3,   delay: 2.0, src: "" },
+    { id: "wait-burst",      anchor: "wait",      x: -4,  y: -34, width: 200, rotate: -10, delay: 2.4, src: "" },
+    { id: "signature",       anchor: "signature", x: -6,  y: 70,  width: 280, rotate: -3,  delay: 2.8, src: "" }
   ]
 };
 

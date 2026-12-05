@@ -33,6 +33,7 @@
   padding: 10px 0 0;
   background: var(--paper);
   border-top: 1.5px solid var(--ink-n);
+  box-shadow: 0 0 0 10px var(--paper);   /* a margin of clean paper when it floats over text */
   font: 400 14px/1.5 var(--font-text);
   pointer-events: auto;
   opacity: 0;

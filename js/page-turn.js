@@ -26,6 +26,8 @@
     }, { threshold: [0.3] }).observe(next);
 
     curl.addEventListener("click", turn);
+    // "So, if you're ready, turn the page!" in the text does the same
+    Array.prototype.forEach.call(document.querySelectorAll("[data-turn]"), function (b) { b.addEventListener("click", turn); });
   }
 
   function land() {

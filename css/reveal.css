@@ -20,10 +20,13 @@
   -webkit-text-fill-color: currentColor;
 }
 
-/* selected words drift from black to electric blue a moment after they come into focus */
-.key .r-w.is-clear,
-.r-w.key.is-clear {
+/* selected words drift from black to electric blue (or hot pink) a moment after they come into focus */
+.key .r-w.is-clear {
   color: var(--blue);
+  transition-delay: 0s, 0s, .55s;
+}
+.key--pink .r-w.is-clear {
+  color: var(--pink);
   transition-delay: 0s, 0s, .55s;
 }
 
@@ -32,7 +35,7 @@
   /* glyphs overhang their advance box: widen the painted area without moving the letters */
   padding: .14em .12em;
   margin: 0 -.12em;
-  background-image: linear-gradient(to top, var(--blue) 50%, transparent 50%);
+  background-image: linear-gradient(to top, var(--fill, var(--blue)) 50%, transparent 50%);
   background-size: 100% 200%;
   background-position: 0 0;
   -webkit-background-clip: text;
@@ -44,11 +47,11 @@
 }
 .r-ch.is-filled {
   background-position: 0 100%;
-  -webkit-text-stroke-color: var(--blue);
+  -webkit-text-stroke-color: var(--fill, var(--blue));
 }
 
-/* the OLD NEWS wordmark inside the welcome line counts as a key phrase */
-.wordmark .r-w.is-clear { color: var(--blue); }
+/* the OLD NEWS wordmark goes pink, like the masthead's price bursts */
+.wordmark .r-w.is-clear { color: var(--pink); transition-delay: 0s, 0s, .55s; }
 
 /* screen-reader copy of split display lines */
 .sr-only {

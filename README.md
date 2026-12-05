@@ -33,8 +33,8 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
 - **Gaze**: base portrait and iris sprites share one 1160×1355 SVG viewBox; each iris is masked
   by its eye aperture and slides under a restored upper lash line. Each eye aims at the pointer
   from its own position; distance is normalised by the room on that side of the eye (eyes sit low,
-  so there's less room below), so every screen edge reaches full travel: 19 px sideways, 6 up,
-  14 down (source px). Within ~170 px of the chevron the eyes drop and converge (cross-eyed). Touch, reduced motion,
+  so there's less room below), so every screen edge reaches full travel: 24 px sideways, 7 up,
+  22 down (source px) — looking down clearly opens white above the iris. Within ~170 px of the chevron the eyes drop and converge (cross-eyed). Touch, reduced motion,
   or a failed image load fall back to the static master portrait.
 - **Dots**: each column is its own looping track (pattern duplicated, wrapped by one period);
   neighbouring columns move in opposite directions. About 10% of dots (at least one per column)
@@ -57,6 +57,9 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
   rebuilds the lash band from the intact lashes either side, puts any retouch above the lid back to
   the original, trims the eye apertures to sit under the lid, and exports the lash band as an overlay
   drawn above the irises so they tuck under the lid when looking up.
+- `iris-*.v2.png` (from `tools/rebuild_iris.py`): the extracted irises had the original upper lash
+  shadow baked in as a dark streak, which showed once the eyes looked down. The upper ring is rebuilt
+  by mirroring the clean lower half; pupil and catchlight are untouched.
 - Composition: the portrait is 104svh tall and the frame cuts through the chin (phones crop a little
   less so the chevron clears the lips). It is shifted ~1.9% left,
   because the face's axis is at x≈602 of 1160 while the neck leans left; this centres the chin on

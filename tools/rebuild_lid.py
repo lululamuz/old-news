@@ -64,7 +64,7 @@ for name,(xa,xb) in [('left',(400,520)),('right',(690,810))]:
     yy=np.arange(H)[:,None]
     lidrow=np.array([np.polyval(c,x) for x in range(W)])[None,:]
     m=m*np.clip(yy-(lidrow+1.0),0,1)
-    Image.fromarray(m.astype('uint8')).filter(ImageFilter.GaussianBlur(0.6)).save(A+f'eye-aperture-{name}.png',optimize=True)
+    Image.fromarray(m.astype('uint8')).filter(ImageFilter.GaussianBlur(1.3)).save(A+f'eye-aperture-{name}.png',optimize=True)
     Image.fromarray(ov.astype('uint8') if False else np.dstack([ov[...,:3],ov[...,3:]*255]).astype('uint8'),'RGBA').save(A+f'eye-lid-{name}.png',optimize=True)
     print(name,x0,x1)
 # same near-invisible haze cleanup as usher-portrait.clean.png

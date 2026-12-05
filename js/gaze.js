@@ -33,8 +33,8 @@
 
     Promise.all([
       loadImage("assets/usher-eye-base.v2.png"),
-      loadImage("assets/iris-left.png"),
-      loadImage("assets/iris-right.png"),
+      loadImage("assets/iris-left.v2.png"),
+      loadImage("assets/iris-right.v2.png"),
       loadImage("assets/eye-aperture-left.png"),
       loadImage("assets/eye-aperture-right.png"),
       loadImage("assets/eye-lid-left.png"),

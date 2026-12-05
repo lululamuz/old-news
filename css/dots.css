@@ -1,0 +1,67 @@
+/* Polka-dot field. Geometry (column x, dot y, sizes) is written by js/dots.js as inline styles/vars. */
+
+.dots {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;          /* clip, not hidden: focusing a burst never scroll-jumps the field */
+}
+
+.dots__col {
+  position: absolute;
+  top: 0;
+  width: var(--pitch);
+  will-change: transform;
+}
+
+.dot,
+.burst {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+}
+
+.dot {
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  background: var(--pink);
+}
+
+/* ---------- price bursts ---------- */
+.burst {
+  width: var(--burst);
+  height: var(--burst);
+  margin: calc(var(--burst) / -2) 0 0 calc(var(--burst) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.burst__shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--pink);
+  transform: rotate(var(--rot, 0deg)) scale(1);
+  transition: transform .45s var(--ease-bounce);
+}
+.burst.is-hot .burst__shape,
+.burst:focus-visible .burst__shape {
+  transform: rotate(var(--rot, 0deg)) scale(1.15);
+}
+.burst:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+/* behind the portrait's opaque pixels a burst is decoration only */
+.burst.is-covered { cursor: default; }
+
+/* the burst that opened the saying hides while its big twin is out */
+.burst.is-open .burst__shape {
+  transform: rotate(var(--rot, 0deg)) scale(.6);
+  opacity: 0;
+  transition: transform .25s ease, opacity .15s ease;
+}

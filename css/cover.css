@@ -1,0 +1,121 @@
+/* Cover composition: layers from back to front
+   1 dots  ·  2 Usher portrait  ·  3 masthead + corner labels  ·  4 chevron  ·  5 saying overlay */
+
+.cover {
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* ---------- The Usher ---------- */
+.usher {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  /* big and slightly low; width-capped so the face still fits a phone */
+  height: min(90svh, 158vw);
+  aspect-ratio: 1160 / 1355;
+  transform: translateX(-50%);
+  pointer-events: none;      /* bursts behind transparent areas stay clickable (see dots.js hit-test) */
+  /* the source image crops the hair at its top edge: feather it so no straight line shows */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+}
+.usher__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  pointer-events: none;
+  padding: var(--edge) var(--edge) 0;
+}
+
+.masthead__meta {
+  position: absolute;
+  top: var(--edge);
+  margin: 0;
+  font: 700 clamp(11px, 1vw, 14px)/1 var(--font-text);
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+.masthead__meta--left  { left: var(--edge); }
+.masthead__meta--right { right: var(--edge); }
+
+.masthead__title {
+  /* the title box is the size we want on screen; the word is stretched to fill it */
+  --title-h: clamp(92px, 17svh, 190px);
+  margin: clamp(22px, 3.2svh, 40px) auto 0;
+  height: var(--title-h);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-weight: 400;
+  line-height: 1;
+}
+.masthead__word {
+  display: block;
+  font-family: var(--font-display);
+  /* Anton cap height ≈ 0.73em, stretch ≈ 2.1× vertically → tall, condensed newspaper type */
+  font-size: calc(var(--title-h) / 0.735 / 2.1);
+  line-height: .735;
+  padding-top: .02em;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  transform: scaleY(2.1);
+  transform-origin: top center;
+}
+
+/* phones: the masthead spans the width, so it drops below the corner labels */
+@media (max-width: 600px) {
+  .masthead__title {
+    --title-h: clamp(92px, 16svh, 150px);
+    margin-top: calc(var(--edge) + 24px);
+  }
+}
+
+/* ---------- Chevron ---------- */
+.chevron {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(14px, 2.2svh);
+  width: 64px;
+  height: 52px;
+  margin-left: -32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: chevron-bob 1.8s var(--ease-out) infinite;
+}
+.chevron svg {
+  width: 40px;
+  height: 24px;
+  overflow: visible;
+  /* white per brief; a soft dark halo keeps it readable over the neck */
+  filter: drop-shadow(0 1px 2px rgba(12, 13, 16, .45));
+}
+.chevron path {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chevron:focus-visible { outline-color: var(--white); border-radius: 10px; }
+
+@keyframes chevron-bob {
+  0%, 100% { transform: translateY(0); }
+  45%      { transform: translateY(9px); }
+  70%      { transform: translateY(2px); }
+}

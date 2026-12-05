@@ -1,0 +1,21 @@
+/* Later magazine pages. Page 02 is a deliberate blank placeholder until the Editor's Note is designed. */
+
+.page--placeholder {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  background: var(--white);
+  color: var(--ink);
+}
+.page--placeholder:focus { outline: none; }
+
+.placeholder__label {
+  margin: 0;
+  font: 400 clamp(40px, 7vw, 88px)/1 var(--font-display);
+}
+.placeholder__note {
+  margin: 0;
+  font: 500 15px/1.4 var(--font-text);
+  opacity: .6;
+}

@@ -1,0 +1,72 @@
+/* OLD NEWS — base tokens, fonts, reset
+   VOICE   bold, eccentric, retro-pop editorial; a magazine cover that looks back at you
+   IDEA    a newsstand cover: masthead, cover star, price-burst stickers on a loud pattern
+   COLOUR  soft acid yellow ground, hot pink dots + bursts, near-black type
+   TYPE    Anton stretched tall for the masthead; DM Sans for small editorial labels */
+
+@font-face {
+  font-family: "Anton";
+  src: url("../fonts/Anton-Regular.ttf") format("truetype");
+  font-display: block;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/DMSans.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  --yellow: #F1F65B;          /* Soft Acid Yellow (alt: #F7F45C) */
+  --pink: #FF007D;
+  --ink: #0C0D10;
+  --white: #FFFFFF;
+
+  --font-display: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --font-text: "DM Sans", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+
+  --edge: clamp(14px, 2.4vw, 32px);   /* outer margin for corner labels */
+
+  color-scheme: light;               /* the cover is always yellow, in either OS theme */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--yellow);
+  color: var(--ink);
+  font: 16px/1.4 var(--font-text);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

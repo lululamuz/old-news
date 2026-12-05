@@ -1,0 +1,67 @@
+/* The expanded price burst that reveals one saying. Position + grow/shrink are driven by js/saying.js. */
+
+.saying {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: var(--size, 400px);
+  height: var(--size, 400px);
+  pointer-events: none;           /* only the burst itself takes clicks; outside = dismiss */
+}
+.saying[hidden] { display: none; }
+
+.saying__burst {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 14px 0 rgba(12, 13, 16, .14));
+}
+
+.saying__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--pink);
+  transform: rotate(var(--rot, 0deg));
+}
+
+.saying__text {
+  position: relative;
+  margin: 0;
+  width: 64%;
+  font-family: var(--font-display);
+  font-size: var(--fs, 44px);
+  line-height: .98;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--ink);
+}
+
+.saying__close {
+  position: absolute;
+  top: calc(16% - 22px);
+  right: calc(16% - 22px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  transition: transform .3s var(--ease-bounce);
+}
+.saying__close:hover { transform: rotate(90deg) scale(1.06); }
+.saying__close svg { width: 16px; height: 16px; }
+.saying__close path { stroke: var(--yellow); stroke-width: 3; stroke-linecap: round; fill: none; }
+.saying__close:focus-visible { outline-color: var(--ink); }

@@ -1,6 +1,8 @@
 /* The Usher's gaze.
    - Base portrait + two iris sprites share the SVG's 1160×1355 viewBox, so they scale together.
-   - Each iris is clipped by its own eye aperture and offset (max 15 / 8 source px), smoothed with a lerp.
+   - Each iris is masked by its own eye aperture and slides under a restored upper lash line.
+   - Gaze follows the DIRECTION to the pointer (elliptical, so diagonals read as diagonals);
+     up/down travel is asymmetric because the upper lid sits low on this face.
    - Touch, reduced motion or any failed image → the untouched master portrait stays on screen.
    - Also owns portrait hit-testing, so bursts behind opaque pixels don't react. */
 (function (NS) {
@@ -24,9 +26,6 @@
     live = document.getElementById("usher-live");
 
     cfg.list.forEach(function (eye) {
-      var clip = document.getElementById("clip-eye-" + eye.name + "-path");
-      clip.setAttribute("d", eye.clipPath);
-      clip.setAttribute("transform", eye.clipTransform);
       var iris = document.getElementById("iris-" + eye.name);
       iris.setAttribute("x", eye.cx - eye.irisSize / 2);
       iris.setAttribute("y", eye.cy - eye.irisSize / 2);
@@ -34,9 +33,13 @@
     });
 
     Promise.all([
-      loadImage("assets/usher-eye-base.clean.png"),
+      loadImage("assets/usher-eye-base.v2.png"),
       loadImage("assets/iris-left.png"),
-      loadImage("assets/iris-right.png")
+      loadImage("assets/iris-right.png"),
+      loadImage("assets/eye-aperture-left.png"),
+      loadImage("assets/eye-aperture-right.png"),
+      loadImage("assets/eye-lid-left.png"),
+      loadImage("assets/eye-lid-right.png")
     ]).then(function () {
       ready = true;
       update();
@@ -66,32 +69,37 @@
   function eyeLine() {
     var b = svg.getBoundingClientRect();
     var s = b.width / cfg.width;
-    return { x: b.left + 600 * s, y: b.top + 680 * s };  // midpoint between the pupils
+    return { x: b.left + 600 * s, y: b.top + 680 * s, s: s };  // midpoint between the pupils
   }
 
   function onMove(e) {
     if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
     var c = eyeLine();
-    target.x = clamp((e.clientX - c.x) / (window.innerWidth * 0.5), -1, 1);
-    target.y = clamp((e.clientY - c.y) / (window.innerHeight * 0.5), -1, 1);
+    // normalise by an ellipse sized to the viewport, keep the direction, saturate softly with distance
+    var nx = (e.clientX - c.x) / (window.innerWidth * 0.42);
+    var ny = (e.clientY - c.y) / (window.innerHeight * 0.38);
+    var r = Math.hypot(nx, ny);
+    if (r < 1e-4) { target.x = target.y = 0; return; }
+    var k = Math.tanh(r * cfg.gain) / r;
+    target.x = nx * k;
+    target.y = ny * k;
   }
 
   function rest() { target.x = 0; target.y = 0; }
 
   function frame() {
     if (!running) return;
-    cur.x += (target.x - cur.x) * 0.12;
-    cur.y += (target.y - cur.y) * 0.12;
+    cur.x += (target.x - cur.x) * 0.14;
+    cur.y += (target.y - cur.y) * 0.14;
     for (var i = 0; i < irises.length; i++) {
-      var it = irises[i];
-      it.el.setAttribute("transform",
-        "translate(" + (ease(cur.x) * it.eye.maxX).toFixed(2) + " " + (ease(cur.y) * it.eye.maxY).toFixed(2) + ")");
+      var it = irises[i], eye = it.eye;
+      var dx = cur.x * eye.maxX;
+      var dy = cur.y * (cur.y > 0 ? eye.maxDown : eye.maxUp);
+      it.el.setAttribute("transform", "translate(" + dx.toFixed(2) + " " + dy.toFixed(2) + ")");
     }
     raf = requestAnimationFrame(frame);
   }
 
-  // softer near the extremes so the iris never parks hard against the lid
-  function ease(v) { return Math.sin(v * Math.PI / 2); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ---------- portrait hit-testing ---------- */

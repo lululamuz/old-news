@@ -13,11 +13,13 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  bottom: 0;
-  /* big and slightly low; width-capped so the face still fits a phone */
-  height: min(90svh, 158vw);
+  /* big and low: the frame ends just under the chin (source row ≈1240 of 1355), so no neck */
+  --h: min(90svh, 158vw);
+  height: var(--h);
+  bottom: calc(var(--h) * -0.085);
   aspect-ratio: 1160 / 1355;
-  transform: translateX(-50%);
+  /* the face's axis is at x≈602 of 1160, not 580: shift so the chin sits on the page centre */
+  transform: translateX(-51.9%);
   pointer-events: none;      /* bursts behind transparent areas stay clickable (see dots.js hit-test) */
   /* the source image crops the hair at its top edge: feather it so no straight line shows */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
@@ -43,7 +45,7 @@
   position: absolute;
   top: var(--edge);
   margin: 0;
-  font: 700 clamp(11px, 1vw, 14px)/1 var(--font-text);
+  font: 700 clamp(12.5px, 1.15vw, 16px)/1 var(--font-text);
   letter-spacing: .02em;
   color: var(--ink);
 }

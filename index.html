@@ -24,15 +24,23 @@
            aria-label="The Usher, an older host with wild silver hair, yellow eyeshadow and a knowing look"
            xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <clipPath id="clip-eye-left" clipPathUnits="userSpaceOnUse"><path id="clip-eye-left-path"/></clipPath>
-          <clipPath id="clip-eye-right" clipPathUnits="userSpaceOnUse"><path id="clip-eye-right-path"/></clipPath>
+          <!-- eye apertures: raster masks trimmed to sit under the upper lash line (tools/rebuild_lid.py) -->
+          <mask id="mask-eye-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1160" height="1355">
+            <image href="assets/eye-aperture-left.png" width="1160" height="1355"/>
+          </mask>
+          <mask id="mask-eye-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1160" height="1355">
+            <image href="assets/eye-aperture-right.png" width="1160" height="1355"/>
+          </mask>
         </defs>
         <!-- static master is shown by default; gaze.js swaps to the layered version once everything loads -->
         <image class="usher__master" id="usher-master" href="assets/usher-portrait.clean.png" width="1160" height="1355"/>
         <g class="usher__live" id="usher-live" visibility="hidden">
-          <image href="assets/usher-eye-base.clean.png" width="1160" height="1355"/>
-          <g clip-path="url(#clip-eye-left)"><image id="iris-left" href="assets/iris-left.png" width="58" height="58"/></g>
-          <g clip-path="url(#clip-eye-right)"><image id="iris-right" href="assets/iris-right.png" width="58" height="58"/></g>
+          <image href="assets/usher-eye-base.v2.png" width="1160" height="1355"/>
+          <g mask="url(#mask-eye-left)"><image id="iris-left" href="assets/iris-left.png" width="58" height="58"/></g>
+          <g mask="url(#mask-eye-right)"><image id="iris-right" href="assets/iris-right.png" width="58" height="58"/></g>
+          <!-- restored upper lash line, drawn over the irises so they tuck under the lid -->
+          <image href="assets/eye-lid-left.png" width="1160" height="1355"/>
+          <image href="assets/eye-lid-right.png" width="1160" height="1355"/>
         </g>
       </svg>
     </div>

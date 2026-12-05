@@ -27,23 +27,15 @@ OLDNEWS.config = {
     burstShare: 0.1        // ≈10% of dots become price bursts (min. one per column)
   },
 
-  // From assets/eye-layout.json (inlined: fetch() of a local file fails under file://)
+  // Eye centres from assets/eye-layout.json (source px). Apertures are raster masks now
+  // (assets/eye-aperture-*.png), so the old clip paths aren't needed here.
   eyes: {
     width: 1160,
     height: 1355,
+    gain: 1.25,            // how quickly the gaze reaches full travel as the pointer moves away
     list: [
-      {
-        name: "left", cx: 454, cy: 681, irisSize: 58,
-        clipPath: "M 110 132 C 144 101 173 82 214 86 C 262 84 299 104 326 133 C 344 150 357 164 365 174 C 338 174 317 164 288 168 C 248 176 210 178 175 166 C 146 157 124 144 110 132 Z",
-        clipTransform: "translate(340 625) scale(.5)",
-        maxX: 15, maxY: 8
-      },
-      {
-        name: "right", cx: 747, cy: 680, irisSize: 58,
-        clipPath: "M 656 174 C 686 137 724 99 763 90 C 803 83 851 86 886 98 C 907 109 920 121 931 131 C 909 153 882 165 847 172 C 805 177 772 171 742 166 C 713 162 683 174 656 174 Z",
-        clipTransform: "translate(340 625) scale(.5)",
-        maxX: 15, maxY: 8
-      }
+      { name: "left",  cx: 454, cy: 681, irisSize: 58, maxX: 16, maxUp: 5, maxDown: 11 },
+      { name: "right", cx: 747, cy: 680, irisSize: 58, maxX: 16, maxUp: 5, maxDown: 11 }
     ]
   }
 };

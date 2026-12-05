@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="css/dots.css">
   <link rel="stylesheet" href="css/saying.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/note.css">
+  <link rel="stylesheet" href="css/reveal.css">
+  <link rel="stylesheet" href="css/footnotes.css">
+  <link rel="stylesheet" href="css/curl.css">
 </head>
 <body>
 
@@ -67,11 +71,121 @@
     </div>
   </section>
 
-  <!-- ============ PAGE 02 · placeholder (Editor's Note comes later) ============ -->
-  <section class="page page--placeholder" id="page-02" aria-label="Page 02" tabindex="-1">
-    <p class="placeholder__label">PAGE 02</p>
-    <p class="placeholder__note">Editor's Note — coming soon</p>
+  <!-- ============ PAGE 02 · EDITOR'S NOTE ============
+       data-reveal  → text that starts blurred/grainy and sharpens under the reader's focus (js/focus-reveal.js)
+       data-display → oversized outlined type, split into letters that fill with blue
+       .key         → words that turn electric blue once revealed
+       .term        → editorial footnotes (js/footnotes.js)
+       data-anchor  → hooks for handwritten PNG annotations (js/annotations.js) -->
+  <section class="page note" id="page-02" aria-labelledby="note-title" tabindex="-1">
+    <div class="note__leaf" id="note-leaf">
+
+      <header class="note__head">
+        <p class="note__label">EDITOR'S NOTE</p>
+        <p class="note__folio">OLD NEWS · ISSUE NO. 001</p>
+      </header>
+      <!-- accessibility: skip the reveal and show every word clearly -->
+      <button class="reveal-all" id="reveal-all" type="button">Read clearly</button>
+
+      <div class="note__grid">
+
+        <h2 class="disp disp--finally" id="note-title" data-display data-anchor="finally">FINALLY!</h2>
+
+        <p class="deck" data-reveal>A <span class="key">joyful old age</span> is no longer a matter of luck.</p>
+
+        <div class="col col--open" data-reveal data-anchor="open">
+          <p>Here we are, at the beginning of 2060, celebrating something that has finally become <span class="key">the norm</span>: a joyful old age!</p>
+          <p>It took decades of collective effort to get here. Just thirty-something years ago, growing old looked quite different.</p>
+          <p>Hard to believe, I know! Older adults were often pushed to the margins of a society dominated by younger generations. The quality of one’s later years depended largely on luck — health, wealth, family, marriage, children, and even where one happened to live.</p>
+        </div>
+
+        <p class="col col--lead-in" data-reveal>And now? Older adults are arguably</p>
+        <p class="disp disp--coolest" data-display data-anchor="coolest">ONE OF THE COOLEST GROUPS IN SOCIETY!</p>
+        <p class="col col--after-coolest" data-reveal>They express themselves <span class="key">freely</span>, dress however they please, and share decades of experience with friends of all ages.</p>
+
+        <div class="col col--nest" data-reveal>
+          <p>Those whose children live far away now have the freedom to explore, play, and grow independently. Remember when people worried about becoming <button class="term" type="button" data-fn="empty-nesters">empty nesters</button>? Thanks to our communities and <span class="key">intergenerational friendships</span>, the loneliness once associated with an empty nest feels increasingly distant.</p>
+        </div>
+
+        <div class="col col--abroad" data-reveal>
+          <p>Moving abroad later in life is no longer quite so intimidating, either. With accessible technology and wonderfully diverse communities, language and distance no longer have to stand in the way of <span class="key">belonging</span>.</p>
+        </div>
+
+        <div class="col col--love" data-reveal data-anchor="love">
+          <p>And yes, we still believe in that once-in-a-lifetime kind of <span class="key">love</span>! I’m a hopeless romantic myself. But losing someone you love doesn’t mean closing your heart forever.</p>
+          <p class="lead-in">As we often say nowadays,</p>
+        </div>
+
+        <p class="disp disp--growing" data-display data-anchor="growing">GROWING OLD DOESN’T MEAN YOU’RE DONE GROWING!</p>
+
+        <p class="col col--dates" data-reveal>So here’s to new friendships, first dates, and a little more <button class="term" type="button" data-fn="twilight-romance">twilight romance</button>!</p>
+
+        <p class="aside aside--twilight-a" data-reveal>(How lovely!</p>
+        <p class="disp disp--twilight" data-display data-anchor="twilight">TWILIGHT IS ONE OF THE MOST BEAUTIFUL TIMES OF THE DAY,</p>
+        <p class="aside aside--twilight-b" data-reveal>after all.)</p>
+
+        <div class="col col--care" data-reveal data-anchor="care">
+          <p>And today’s care homes? Oh, don’t even get me started! I remember hearing terrible stories about mistreatment in <button class="term" type="button" data-fn="nursing-homes">nursing homes</button> when I was little. It feels like another lifetime.</p>
+          <p class="pull-sm">Our care homes today truly feel like <span class="key">homes</span>.</p>
+          <p>There are things to learn, new experiences to try, fabulously eccentric grandmas and grandpas to meet — and, of course, the gentle, quiet ones too! I adore them just as much.</p>
+        </div>
+
+        <div class="col col--digress" data-reveal data-anchor="digress">
+          <p>Sometimes I wonder if I even get to meet this many interesting people at my age.</p>
+          <p>When I grow old, I swear I’ll dress even more <span class="key">outrageously</span> than I do now!</p>
+          <p class="aside">(Hopefully, I won’t have to go to work anymore, either.)</p>
+          <p>Anyway, I digress!</p>
+        </div>
+
+        <div class="col col--welcome" data-reveal data-anchor="welcome">
+          <p class="welcome">Welcome to the very first issue of <strong class="wordmark key">OLD NEWS!</strong></p>
+          <p>Today, we’re inviting you into the world of our beloved <button class="term" type="button" data-fn="old-dogs">old dogs</button>. Come see how they live, what they love, and perhaps learn a few new tricks along the way.</p>
+          <p>And when it’s finally our turn to grow old, I hope we’ll be just as <span class="key">curious</span>, just as <span class="key">hopeful</span>, and just as <span class="key">unapologetically ourselves</span>.</p>
+        </div>
+
+        <p class="disp disp--wait" data-display data-anchor="wait">OH, I CAN’T WAIT!</p>
+
+        <div class="signoff" data-anchor="signature">
+          <p data-reveal>With love,</p>
+          <p class="signoff__name" data-reveal>Na Zhuomalamu</p>
+        </div>
+      </div>
+
+      <!-- footnotes: shown beside their term on hover / focus / tap -->
+      <div class="fn-layer">
+        <aside class="fn" id="fn-empty-nesters" role="note" hidden>
+          <p class="fn__term">Empty nesters</p>
+          <p>A term describing parents whose children have left home. In the past, an empty nest was often associated with loneliness and a shrinking social world.</p>
+        </aside>
+        <aside class="fn" id="fn-twilight-romance" role="note" hidden>
+          <p class="fn__term">Twilight romance</p>
+          <p>Finding love later in life. Whoever decided that falling in love was a young person’s thing?</p>
+        </aside>
+        <aside class="fn" id="fn-nursing-homes" role="note" hidden>
+          <p class="fn__term">Nursing homes</p>
+          <p>Older models of residential care that were sometimes associated with institutional living, isolation, and limited independence. Our care homes in 2060 are quite different!</p>
+        </aside>
+        <aside class="fn" id="fn-old-dogs" role="note" hidden>
+          <p class="fn__term">Old dogs</p>
+          <p>Apparently, you couldn’t teach them new tricks. Well, they might just have a few to teach you.</p>
+        </aside>
+      </div>
+
+      <!-- handwritten PNGs land here once all text is clear (configured in js/config.js) -->
+      <div class="annotations" id="annotations" aria-hidden="true"></div>
+
+    </div>
   </section>
+
+  <!-- ============ PAGE 03 · placeholder (colour lives in js/config.js → pages.next) ============ -->
+  <section class="page page--next" id="page-03" aria-label="Page 03" tabindex="-1">
+    <p class="next__label">PAGE 03</p>
+  </section>
+
+  <!-- the page corner: shown while the Editor's Note is on screen -->
+  <button class="curl" id="curl" type="button" aria-label="Turn the page" hidden>
+    <span class="curl__back" aria-hidden="true"></span>
+  </button>
 
   <!-- shared starburst symbol (generated geometry lives in js/burst-shape.js) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,6 +199,11 @@
   <script src="js/dots.js"></script>
   <script src="js/saying.js"></script>
   <script src="js/pager.js"></script>
+  <script src="js/stretch.js"></script>
+  <script src="js/focus-reveal.js"></script>
+  <script src="js/footnotes.js"></script>
+  <script src="js/annotations.js"></script>
+  <script src="js/page-turn.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

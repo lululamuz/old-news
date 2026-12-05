@@ -1,0 +1,75 @@
+/* Editorial footnotes: a marked term in the text, a small set note beside it — like a margin gloss. */
+
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+}
+.term::after {                    /* the footnote mark, set as a superior figure */
+  content: attr(data-mark);
+  display: inline-block;
+  margin-left: .08em;
+  font-size: .62em;
+  line-height: 0;
+  vertical-align: super;
+  text-decoration: none;
+}
+.term:focus-visible { outline: 2px solid var(--ink-n); outline-offset: 3px; }
+.term[aria-expanded="true"] { text-decoration-style: solid; }
+
+.fn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+
+.fn {
+  position: absolute;
+  width: min(280px, calc(100vw - 32px));
+  padding: 10px 0 0;
+  background: var(--paper);
+  border-top: 1.5px solid var(--ink-n);
+  font: 400 14px/1.5 var(--font-text);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.fn.is-on { opacity: 1; transform: none; }
+.fn p { margin: 0; }
+.fn__term {
+  margin-bottom: 4px !important;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.fn__term::before {
+  content: attr(data-mark);
+  margin-right: .35em;
+}
+.fn p + p { font-style: italic; }
+/* a hairline that ties the note back to its term */
+.fn::before {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  left: var(--tail-x, 0);
+  width: 1px;
+  height: var(--tail-h, 0);
+  background: var(--ink-n);
+  transform: translateY(-100%);
+}
+
+/* fallback: set into the column, between paragraphs */
+.fn.is-inline {
+  position: relative;
+  left: auto; top: auto;
+  width: auto;
+  max-width: 340px;
+  margin: -.2em 0 1.2em;
+}

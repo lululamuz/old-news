@@ -1,0 +1,89 @@
+/* Page corner + page turn — the magazine's "next page" gesture.
+   The corner is folded along its diagonal: the bottom-right triangle shows the next page underneath,
+   the top-left triangle is the back of this sheet. */
+
+.curl {
+  --c: clamp(64px, 6.4vw, 92px);
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: var(--c);
+  height: var(--c);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 100% 100%;
+  animation: curl-flutter 3.6s ease-in-out infinite;
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+  filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, .16));
+  -webkit-tap-highlight-color: transparent;
+}
+.curl[hidden] { display: none; }
+
+/* what's underneath: the next page's colour */
+.curl::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--next-bg, #3155FF);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+/* the lifted flap: back of the paper, darker toward the fold */
+.curl__back {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 100% 0, 0 0);
+  /* light at the tip, shadowed toward the fold, a soft curve so it reads as paper, not a tile */
+  background:
+    radial-gradient(130% 130% at 0 0, #FFFFFF 0%, #F4F4F4 38%, #DCDCDC 62%, #BDBDBD 72%);
+  border-top-left-radius: 70% 70%;
+}
+
+.curl:hover,
+.curl:focus-visible {
+  animation: none;
+  transform: scale(1.45);
+}
+.curl:focus-visible { outline: 2px solid #000; outline-offset: -6px; }
+
+@keyframes curl-flutter {
+  0%, 100% { transform: scale(.9) rotate(0deg); }
+  30%      { transform: scale(1.03) rotate(-.6deg); }
+  55%      { transform: scale(.96) rotate(.4deg); }
+  75%      { transform: scale(1.01) rotate(0deg); }
+}
+
+/* ---------- the turn ---------- */
+.page--next.is-under {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.note.is-turning { position: relative; z-index: 5; background: transparent; }
+
+.note.is-turning .note__leaf {
+  animation: leaf-turn 1.25s cubic-bezier(.55, .06, .3, 1) forwards;
+}
+/* shading that sweeps across the sheet as it lifts */
+.note.is-turning .note__leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.22) 100%);
+  animation: leaf-shade 1.25s ease forwards;
+}
+
+@keyframes leaf-turn {
+  0%   { transform: rotateY(0deg) skewY(0deg); }
+  18%  { transform: rotateY(-14deg) skewY(-1.4deg); }
+  60%  { transform: rotateY(-96deg) skewY(-.6deg); }
+  100% { transform: rotateY(-180deg) skewY(0deg); }
+}
+@keyframes leaf-shade {
+  0%   { opacity: 0; }
+  50%  { opacity: 1; }
+  100% { opacity: 0; }
+}

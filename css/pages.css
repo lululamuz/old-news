@@ -1,21 +1,14 @@
-/* Later magazine pages. Page 02 is a deliberate blank placeholder until the Editor's Note is designed. */
+/* Placeholder for pages that aren't designed yet. Page 03's colour comes from js/config.js (pages.next). */
 
-.page--placeholder {
+.page--next {
   display: grid;
   place-content: center;
-  gap: 8px;
-  text-align: center;
-  background: var(--white);
-  color: var(--ink);
+  background: var(--next-bg, #3155FF);
+  color: var(--next-ink, #FFFFFF);
 }
-.page--placeholder:focus { outline: none; }
+.page--next:focus { outline: none; }
 
-.placeholder__label {
+.next__label {
   margin: 0;
   font: 400 clamp(40px, 7vw, 88px)/1 var(--font-display);
-}
-.placeholder__note {
-  margin: 0;
-  font: 500 15px/1.4 var(--font-text);
-  opacity: .6;
 }

@@ -13,10 +13,10 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  /* big and low: the frame ends just under the chin (source row ≈1240 of 1355), so no neck */
-  --h: min(90svh, 158vw);
+  /* big and low: the frame cuts through the chin (source row ≈1185 of 1355) */
+  --h: min(104svh, 172vw);
   height: var(--h);
-  bottom: calc(var(--h) * -0.085);
+  bottom: calc(var(--h) * var(--crop, -0.125));
   aspect-ratio: 1160 / 1355;
   /* the face's axis is at x≈602 of 1160, not 580: shift so the chin sits on the page centre */
   transform: translateX(-51.9%);
@@ -79,6 +79,8 @@
 
 /* phones: the masthead spans the width, so it drops below the corner labels */
 @media (max-width: 600px) {
+  /* smaller face on phones: crop a little less so the chevron sits under the lips, not on them */
+  .usher { --crop: -0.085; }
   .masthead__title {
     --title-h: clamp(92px, 16svh, 150px);
     margin-top: calc(var(--edge) + 24px);

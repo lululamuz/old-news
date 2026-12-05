@@ -1,14 +1,13 @@
 /* The Usher's gaze.
    - Base portrait + two iris sprites share the SVG's 1160×1355 viewBox, so they scale together.
    - Each iris is masked by its own eye aperture and slides under a restored upper lash line.
-   - Gaze follows the DIRECTION to the pointer (elliptical, so diagonals read as diagonals);
-     up/down travel is asymmetric because the upper lid sits low on this face.
+   - Each eye aims at the pointer from its own position; travel is normalised per side of the
+     screen so the lower half is as lively as the upper. Over the chevron the eyes go cross-eyed.
    - Touch, reduced motion or any failed image → the untouched master portrait stays on screen.
    - Also owns portrait hit-testing, so bursts behind opaque pixels don't react. */
 (function (NS) {
   var cfg = NS.config.eyes;
   var svg, master, live, irises = [];
-  var target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
   var running = false, ready = false, raf = 0;
 
   function loadImage(src) {
@@ -51,6 +50,9 @@
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", rest);
     window.addEventListener("blur", rest);
+    var chev = document.getElementById("to-next");
+    chev.addEventListener("focus", function () { chevronFocus = chev.matches(":focus-visible"); });
+    chev.addEventListener("blur", function () { chevronFocus = false; });
     NS.media.reducedMotion.addEventListener("change", update);
     NS.media.finePointer.addEventListener("change", update);
 
@@ -66,39 +68,61 @@
     if (!on && running) { running = false; cancelAnimationFrame(raf); }
   }
 
-  function eyeLine() {
-    var b = svg.getBoundingClientRect();
-    var s = b.width / cfg.width;
-    return { x: b.left + 600 * s, y: b.top + 680 * s, s: s };  // midpoint between the pupils
-  }
+  /* Each eye aims at the pointer from its own screen position.
+     The distance to the pointer is normalised by the room left on THAT side of the eye
+     (eyes sit low on the cover, so there is far less room below than above) — every screen
+     edge maps to full travel, and diagonals stay diagonal.
+     Near the chevron the eyes converge and drop: a deliberate, slightly cross-eyed look. */
+  var pointer = null, chevron = null, chevronFocus = false;
 
   function onMove(e) {
     if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-    var c = eyeLine();
-    // normalise by an ellipse sized to the viewport, keep the direction, saturate softly with distance
-    var nx = (e.clientX - c.x) / (window.innerWidth * 0.42);
-    var ny = (e.clientY - c.y) / (window.innerHeight * 0.38);
-    var r = Math.hypot(nx, ny);
-    if (r < 1e-4) { target.x = target.y = 0; return; }
-    var k = Math.tanh(r * cfg.gain) / r;
-    target.x = nx * k;
-    target.y = ny * k;
+    pointer = { x: e.clientX, y: e.clientY };
   }
+  function rest() { pointer = null; }
 
-  function rest() { target.x = 0; target.y = 0; }
+  function aim(eye, b, s, px, py, vw, vh) {
+    var ex = b.left + eye.cx * s, ey = b.top + eye.cy * s;
+    var dx = px - ex, dy = py - ey;
+    var rx = (dx < 0 ? ex : vw - ex) * cfg.reach;
+    var ry = (dy < 0 ? ey : vh - ey) * cfg.reach;
+    var nx = dx / Math.max(40, rx), ny = dy / Math.max(40, ry);
+    var r = Math.hypot(nx, ny);
+    if (r < 1e-4) return { x: 0, y: 0 };
+    var k = Math.tanh(r * cfg.gain) / r;
+    return { x: nx * k, y: ny * k };
+  }
 
   function frame() {
     if (!running) return;
-    cur.x += (target.x - cur.x) * 0.14;
-    cur.y += (target.y - cur.y) * 0.14;
+    var b = svg.getBoundingClientRect(), s = b.width / cfg.width;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var p = pointer;
+    var c = 0;
+    if (!chevron) chevron = document.getElementById("to-next");
+    var cr = chevron.getBoundingClientRect();
+    var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+    if (chevronFocus && !p) p = { x: ccx, y: ccy };
+    if (p) {
+      var d = Math.hypot(p.x - ccx, p.y - ccy);
+      c = smooth(clamp(1 - (d - 18) / cfg.crossRadius, 0, 1));
+    }
     for (var i = 0; i < irises.length; i++) {
       var it = irises[i], eye = it.eye;
-      var dx = cur.x * eye.maxX;
-      var dy = cur.y * (cur.y > 0 ? eye.maxDown : eye.maxUp);
-      it.el.setAttribute("transform", "translate(" + dx.toFixed(2) + " " + dy.toFixed(2) + ")");
+      var t = p ? aim(eye, b, s, p.x, p.y, vw, vh) : { x: 0, y: 0 };
+      var side = eye.name === "left" ? 1 : -1;               // viewer's left eye turns right, and vice versa
+      t.x = t.x * (1 - c) + side * cfg.cross * c;
+      t.y = t.y * (1 - c) + 1 * c;
+      it.cx = (it.cx || 0) + (t.x - (it.cx || 0)) * 0.16;
+      it.cy = (it.cy || 0) + (t.y - (it.cy || 0)) * 0.16;
+      var ox = it.cx * eye.maxX;
+      var oy = it.cy * (it.cy > 0 ? eye.maxDown : eye.maxUp);
+      it.el.setAttribute("transform", "translate(" + ox.toFixed(2) + " " + oy.toFixed(2) + ")");
     }
     raf = requestAnimationFrame(frame);
   }
+
+  function smooth(v) { return v * v * (3 - 2 * v); }
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 

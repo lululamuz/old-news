@@ -31,9 +31,10 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
 ## Behaviour
 
 - **Gaze**: base portrait and iris sprites share one 1160×1355 SVG viewBox; each iris is masked
-  by its eye aperture and slides under a restored upper lash line. The pointer's direction from the
-  eyes is normalised on a viewport-sized ellipse (so diagonals read as diagonals) and softly
-  saturated; travel is 16 px sideways, 5 px up, 11 px down (source px), smoothed by lerp. Touch, reduced motion,
+  by its eye aperture and slides under a restored upper lash line. Each eye aims at the pointer
+  from its own position; distance is normalised by the room on that side of the eye (eyes sit low,
+  so there's less room below), so every screen edge reaches full travel: 19 px sideways, 6 up,
+  14 down (source px). Within ~170 px of the chevron the eyes drop and converge (cross-eyed). Touch, reduced motion,
   or a failed image load fall back to the static master portrait.
 - **Dots**: each column is its own looping track (pattern duplicated, wrapped by one period);
   neighbouring columns move in opposite directions. About 10% of dots (at least one per column)
@@ -56,7 +57,8 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
   rebuilds the lash band from the intact lashes either side, puts any retouch above the lid back to
   the original, trims the eye apertures to sit under the lid, and exports the lash band as an overlay
   drawn above the irises so they tuck under the lid when looking up.
-- Composition: the frame ends just under the chin (no neck) and the portrait is shifted ~1.9% left,
+- Composition: the portrait is 104svh tall and the frame cuts through the chin (phones crop a little
+  less so the chevron clears the lips). It is shifted ~1.9% left,
   because the face's axis is at x≈602 of 1160 while the neck leans left; this centres the chin on
   the page and the chevron.
 - The portrait's top edge is feathered with a CSS mask because the source crops the hair at the

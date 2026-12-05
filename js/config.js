@@ -32,10 +32,13 @@ OLDNEWS.config = {
   eyes: {
     width: 1160,
     height: 1355,
-    gain: 1.25,            // how quickly the gaze reaches full travel as the pointer moves away
+    gain: 1.35,            // how quickly the gaze reaches full travel as the pointer moves away
+    reach: 0.8,            // full travel is reached at 80% of the way to each screen edge
+    cross: 1,              // over the chevron each eye turns fully inward (cross-eyed)...
+    crossRadius: 170,      // ...ramping in within this many CSS px of it
     list: [
-      { name: "left",  cx: 454, cy: 681, irisSize: 58, maxX: 16, maxUp: 5, maxDown: 11 },
-      { name: "right", cx: 747, cy: 680, irisSize: 58, maxX: 16, maxUp: 5, maxDown: 11 }
+      { name: "left",  cx: 454, cy: 681, irisSize: 58, maxX: 19, maxUp: 6, maxDown: 14 },
+      { name: "right", cx: 747, cy: 680, irisSize: 58, maxX: 19, maxUp: 6, maxDown: 14 }
     ]
   }
 };

@@ -57,6 +57,31 @@ New magazine pages = a new `<section class="page">` plus its own css/js file.
   Open the page with `#annotation-slots` to see every planned slot outlined in pink.
 - Page 03 colour (and the colour under the page corner): `config.pages.next`.
 
+## Page 03 · The assignment (envelope → letter → briefing → pass → city)
+
+One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for testing with a hash:
+`#envelope`, `#letter`, `#briefing`, `#pass`, `#city`.
+
+- `js/envelope.js` + `css/envelope.css`: seal breaks → flap opens → letter rises → unfolds (FLIP).
+  `js/lining.js` fills the pink lining with the diagonal OLD NEWS masthead.
+- `js/briefing.js` + `css/briefing.css`: one clock for captions, progress and the cue.
+  **To use the real film:** put the MP4 in `assets/video/`, set `config.briefing.src` (and `poster`),
+  and set `cueAt` to the second the Usher glances up. The script lines/timings are in `config.briefing.script`.
+  "Skip to the press pass" jumps straight to the cue for testing.
+- `js/pass.js` + `css/pass.css`: lanyard drop and swing, the badge (`js/badge.js` renders edit/view/mini),
+  issue stamp + sheen, flight to the dock.
+- `js/photobooth.js` + `js/treatments.js`: camera only after "Use my camera" (getUserMedia), countdown,
+  capture, retake; upload / default avatar / skip. Four prints rendered on canvas from one capture:
+  B&W (auto-levels + S-curve + grain), BLUE INK (blue/white duotone), PINK PRINT (45° black halftone on
+  pink), AS YOU ARE. The stream stops on capture, cancel, close, tab hidden or page exit.
+- `js/pass-ui.js` + `css/passui.css`: the docked pass (hidden during cinematic scenes) opens to
+  Notebook (filters, add/remove notes), City (placeholder map), Identity (edit, delete photo+name, reset all).
+- `js/store.js`: everything is localStorage in this browser only (`oldnews.identity.v1`, `oldnews.notebook.v1`).
+  Notebook entries: `{ kind: interview|quote|observation|reflection, text, who, where, at }` — interviews
+  can call `OLDNEWS.store.addNote(...)` later.
+- Camera note: the claude.ai artifact viewer blocks camera access, so there the booth falls back to upload.
+  Serve the folder locally (`python3 -m http.server`, then http://localhost:8000) to use the camera.
+
 ## Asset notes
 
 - `assets/usher-portrait.png` and `assets/usher-eye-base.png` are the approved originals, unchanged.

@@ -72,6 +72,38 @@ OLDNEWS.config.pages = {
   next: { bg: "#3155FF", ink: "#FFFFFF" }   // temporary Page 03 colour, also shown under the page corner
 };
 
+// ---------- Page 03 · the assignment ----------
+OLDNEWS.config.briefing = {
+  // Drop the finished film in assets/video/ and set src (and optionally poster). Leave src empty for the placeholder.
+  src: "",                     // e.g. "assets/video/usher-briefing.mp4"
+  poster: "",
+  captions: true,              // show the script lines below the frame (also over a real video)
+  cueAt: 26.2,                 // seconds: the Usher glances up → the press pass drops
+  duration: 27.6,              // placeholder length (a real video uses its own duration)
+  script: [
+    { t: 0.4,  text: "Ah, there you are!" },
+    { t: 2.4,  text: "Welcome to OLD NEWS." },
+    { t: 4.6,  text: "For our very first issue, we’re taking a little trip down memory lane." },
+    { t: 8.6,  text: "Back in my day… Oh, don’t worry. I’ll spare you the lecture." },
+    { t: 12.6, text: "Instead, why don’t you go out and see for yourself?" },
+    { t: 15.6, text: "Meet people. Ask questions. Be nosy. And don’t be surprised if they have a few questions for you, too." },
+    { t: 20.4, text: "Your assignment is simple: find out what it means to grow old in 2060." },
+    { t: 23.8, text: "Now, let’s get you a press pass, shall we?" }
+  ]
+};
+
+OLDNEWS.config.pass = {
+  issue: "ISSUE NO. 001 / 2060",
+  theme: "BACK IN MY DAY…",
+  role: "GUEST REPORTER",
+  access: "ALL AGES. ALL AREAS.",
+  motto: "Officially authorized to be curious.",
+  photoSize: { w: 480, h: 600 }      // stored portrait size (kept small; it lives in localStorage)
+};
+
+// The city isn't designed yet: these are only empty pins for the placeholder map.
+OLDNEWS.config.city = { placeholderPins: 6 };
+
 OLDNEWS.media = {
   reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
   finePointer: window.matchMedia("(hover: hover) and (pointer: fine)")

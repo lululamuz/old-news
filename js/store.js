@@ -1,0 +1,44 @@
+/* Local-only storage for the reporter: identity and notebook live in this browser and nowhere else.
+   Every call is wrapped: private modes or blocked storage simply mean nothing is remembered. */
+(function (NS) {
+  var KEY_ID = "oldnews.identity.v1", KEY_NB = "oldnews.notebook.v1";
+
+  function read(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  var listeners = [];
+  function emit(what) { listeners.forEach(function (fn) { fn(what); }); }
+
+  NS.store = {
+    // identity: { name, photo (dataURL of the untreated portrait), look, issued, issuedAt }
+    identity: function () { return read(KEY_ID, { name: "", photo: "", look: "bw", issued: false }); },
+    saveIdentity: function (id) { var ok = write(KEY_ID, id); emit("identity"); return ok; },
+    forgetIdentity: function () {
+      var id = this.identity();
+      id.name = ""; id.photo = ""; id.look = "bw";
+      write(KEY_ID, id); emit("identity");
+    },
+
+    // notebook entries: { id, kind: interview|quote|observation|reflection, text, who, where, at }
+    notebook: function () { return read(KEY_NB, []); },
+    addNote: function (entry) {
+      var list = this.notebook();
+      entry.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      entry.at = entry.at || new Date().toISOString();
+      list.unshift(entry);
+      write(KEY_NB, list); emit("notebook");
+      return entry;
+    },
+    removeNote: function (id) {
+      write(KEY_NB, this.notebook().filter(function (e) { return e.id !== id; })); emit("notebook");
+    },
+
+    resetAll: function () { drop(KEY_ID); drop(KEY_NB); emit("identity"); emit("notebook"); },
+    on: function (fn) { listeners.push(fn); }
+  };
+})(window.OLDNEWS);

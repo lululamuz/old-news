@@ -12,4 +12,13 @@
   NS.footnotes.setup();
   NS.annotations.setup();
   NS.pageTurn.setup();
+
+  // Page 03 · the assignment
+  NS.lining.setup();
+  NS.envelope.setup();
+  NS.briefing.setup();
+  NS.photobooth.setup();
+  NS.pass.setup();
+  NS.passUI.setup();
+  NS.journey.setup();        // last: picks the opening scene and announces it to everyone above
 })(window.OLDNEWS);

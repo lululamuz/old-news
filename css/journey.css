@@ -1,0 +1,135 @@
+/* Page 03 — the assignment. One full-screen stage; scenes cross-fade (js/journey.js).
+   Each scene sets the stage colour: envelope on electric blue, the film in black, the city in white. */
+
+.journey {
+  --blue: #3155FF;
+  --pink: #FF007D;
+  --paper: #FFFFFF;
+  --ink-n: #000000;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  background: var(--next-bg, #3155FF);
+  color: var(--ink-n);
+  transition: background-color .8s ease;
+  isolation: isolate;
+}
+.journey:focus { outline: none; }
+.journey[data-scene="letter"]   { background: var(--next-bg, #3155FF); }
+.journey[data-scene="briefing"],
+.journey[data-scene="pass"]     { background: #000; }
+.journey[data-scene="city"]     { background: var(--paper); }
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .7s ease, visibility 0s linear .7s;
+}
+.scene.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .7s ease, visibility 0s;
+}
+/* the film stays behind the pass, dimmed, while the pass drops in */
+.journey[data-scene="pass"] .scene--briefing { opacity: .22; visibility: visible; transition: opacity 1s ease; }
+.journey[data-scene="pass"] .scene--briefing * { pointer-events: none; }
+
+.scene__hint {
+  position: absolute;
+  bottom: max(22px, 4svh);
+  left: 0; right: 0;
+  margin: 0;
+  text-align: center;
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: .02em;
+  color: #fff;
+  opacity: .85;
+}
+
+/* repeated OLD NEWS masthead lining (js/lining.js) — loud, pink, diagonal */
+.lining {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pink);
+}
+.lining__rows {
+  position: absolute;
+  left: -60%; top: -60%;
+  width: 220%; height: 220%;
+  transform: rotate(-24deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.lining__row {
+  white-space: nowrap;
+  font: 400 var(--lining-size, 28px)/1 var(--font-display);
+  color: #000;
+  transform: scaleY(1.7);
+  margin: calc(var(--lining-size, 28px) * .42) 0;
+  letter-spacing: .02em;
+}
+.lining__row:nth-child(even) { margin-left: calc(var(--lining-size, 28px) * -2.1); }
+
+/* shared buttons for this act (also used inside the pass interface) */
+.booth__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 600 15px/1.1 var(--font-text);
+  cursor: pointer;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease, color .2s ease;
+}
+.booth__btn:hover { transform: translateY(-2px); }
+.booth__btn--main { background: var(--ink-n); border-color: var(--ink-n); color: #fff; }
+.booth__btn--main:hover { background: var(--pink); border-color: var(--pink); }
+.booth__link {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14px/1.2 var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.booth__btn:focus-visible, .booth__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* ---------- city placeholder ---------- */
+.scene--city {
+  background-image:
+    linear-gradient(rgba(49, 85, 255, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(49, 85, 255, .14) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.city { max-width: min(980px, 90vw); text-align: left; }
+.city__kicker { margin: 0 0 10px; font: 700 13px/1 var(--font-text); letter-spacing: .02em; }
+.city__title {
+  margin: 0 0 .3em;
+  font: 400 clamp(64px, 13vw, 200px)/.86 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: max(1.2px, .01em) var(--ink-n);
+  transform: scaleY(1.25);
+  transform-origin: 0 0;
+  margin-bottom: .55em;
+}
+.city__note { margin: 0 0 1em; max-width: 34em; font: 400 clamp(18px, 1.6vw, 24px)/1.35 var(--font-text); }
+.city__hint { margin: 0; max-width: 34em; font: italic 400 16px/1.5 var(--font-text); }
+.city__hint strong { font-style: normal; color: var(--blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene.is-on { transition: none; }
+}

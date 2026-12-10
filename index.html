@@ -13,6 +13,11 @@
   <link rel="stylesheet" href="css/reveal.css">
   <link rel="stylesheet" href="css/footnotes.css">
   <link rel="stylesheet" href="css/curl.css">
+  <link rel="stylesheet" href="css/journey.css">
+  <link rel="stylesheet" href="css/envelope.css">
+  <link rel="stylesheet" href="css/briefing.css">
+  <link rel="stylesheet" href="css/pass.css">
+  <link rel="stylesheet" href="css/passui.css">
 </head>
 <body>
 
@@ -200,10 +205,221 @@
     </div>
   </section>
 
-  <!-- ============ PAGE 03 · placeholder (colour lives in js/config.js → pages.next) ============ -->
-  <section class="page page--next" id="page-03" aria-label="Page 03" tabindex="-1">
-    <p class="next__label">PAGE 03</p>
+  <!-- ============ PAGE 03 · THE ASSIGNMENT ============
+       One full-screen stage; js/journey.js switches its scenes:
+       envelope → letter → briefing → pass → city. Background colour per scene in css/journey.css. -->
+  <section class="page journey" id="page-03" aria-label="Your assignment" tabindex="-1" data-scene="envelope">
+
+    <!-- ---------- the envelope (js/envelope.js) ---------- -->
+    <div class="scene scene--envelope" data-scene-name="envelope">
+      <div class="env" id="env">
+        <div class="env__back"><div class="lining" data-lining></div></div>
+
+        <!-- the letter's top edge, waiting in the pocket -->
+        <div class="env__letter" aria-hidden="true">
+          <div class="mini-letter">
+            <p class="mini-letter__mast">OLD NEWS</p>
+            <p class="mini-letter__hired">YOU’RE HIRED.</p>
+          </div>
+        </div>
+
+        <svg class="env__pocket" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
+          <path class="env__paper" d="M0 0 L468 318 Q500 340 532 318 L1000 0 L1000 640 L0 640 Z"/>
+          <path class="env__fold" d="M0 640 L455 330 M1000 640 L545 330"/>
+          <path class="env__edge" d="M0 0 H1000 V640 H0 Z"/>
+        </svg>
+        <p class="env__to">To our curious reader.</p>
+        <p class="env__from">OLD NEWS · ISSUE NO. 001 · BY HAND</p>
+
+        <div class="env__flap" aria-hidden="true">
+          <svg class="env__flap-front" viewBox="0 0 1000 360" preserveAspectRatio="none">
+            <path d="M0 0 H1000 L540 345 Q500 372 460 345 Z"/>
+          </svg>
+          <div class="env__flap-back"><div class="lining" data-lining></div></div>
+        </div>
+
+        <button class="seal" id="seal" type="button" aria-label="Break the seal and open the envelope">
+          <span class="seal__half seal__half--l"><svg viewBox="-100 -100 200 200"><use href="#burst-shape"/></svg><span class="seal__text">OLD<br>NEWS</span></span>
+          <span class="seal__half seal__half--r"><svg viewBox="-100 -100 200 200"><use href="#burst-shape"/></svg><span class="seal__text">OLD<br>NEWS</span></span>
+        </button>
+      </div>
+      <p class="scene__hint" id="env-hint">Break the seal</p>
+    </div>
+
+    <!-- ---------- the letter ---------- -->
+    <div class="scene scene--letter" data-scene-name="letter">
+      <article class="letter" id="letter" aria-labelledby="letter-title" tabindex="-1">
+        <header class="letter__head">
+          <span class="letter__mast">OLD NEWS</span>
+          <span class="letter__meta">ISSUE NO. 001 · BACK IN MY DAY…</span>
+        </header>
+        <h2 class="letter__hired" id="letter-title">YOU’RE HIRED<span class="letter__dot">.</span></h2>
+        <div class="letter__body">
+          <p class="letter__dear">Dear curious reader,</p>
+          <p>For our very first issue, <strong class="letter__issue">BACK IN MY DAY…</strong>, we’re sending you out into the city to discover how much has changed in the past thirty years.</p>
+          <p class="letter__orders"><span>Meet people.</span> <span>Ask questions.</span> <span>Be nosy.</span></p>
+          <p class="letter__warn">And whatever you do, don’t let their age tell you who they are.</p>
+          <p class="letter__welcome">Welcome to OLD NEWS.</p>
+          <div class="letter__sign">
+            <span class="letter__usher" aria-hidden="true"></span>
+            <p>Yours truly,<br><span class="letter__name">The Usher</span></p>
+          </div>
+        </div>
+        <button class="accept" id="accept" type="button">Accept the assignment</button>
+        <div class="letter__stamp" aria-hidden="true">ACCEPTED</div>
+      </article>
+    </div>
+
+    <!-- ---------- the Usher's briefing (js/briefing.js) ---------- -->
+    <div class="scene scene--briefing" data-scene-name="briefing">
+      <div class="film" id="film">
+        <div class="film__frame">
+          <!-- a real MP4 goes here when config.briefing.src is set -->
+          <video class="film__video" id="film-video" playsinline preload="metadata" hidden></video>
+          <!-- placeholder: the Usher, still, with a glance up at the cue -->
+          <div class="film__placeholder" id="film-placeholder">
+            <svg class="film__usher" viewBox="0 0 1160 1355" aria-hidden="true">
+              <image href="assets/usher-eye-base.v2.png" width="1160" height="1355"/>
+              <g mask="url(#mask-eye-left)"><image class="film__iris" href="assets/iris-left.v2.png" x="425" y="652" width="58" height="58"/></g>
+              <g mask="url(#mask-eye-right)"><image class="film__iris" href="assets/iris-right.v2.png" x="718" y="651" width="58" height="58"/></g>
+              <image href="assets/eye-lid-left.png" width="1160" height="1355"/>
+              <image href="assets/eye-lid-right.png" width="1160" height="1355"/>
+            </svg>
+            <p class="film__tag">PLACEHOLDER · the final film replaces this frame</p>
+          </div>
+        </div>
+        <p class="film__caption" id="film-caption" aria-live="polite"></p>
+        <div class="film__controls">
+          <button class="film__btn" id="film-play" type="button" aria-label="Pause">❚❚</button>
+          <div class="film__bar" aria-hidden="true"><span class="film__progress" id="film-progress"></span><span class="film__cue" id="film-cue"></span></div>
+          <button class="film__btn film__btn--text" id="film-skip" type="button">Skip to the press pass →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- the press pass on its lanyard (js/pass.js) ---------- -->
+    <div class="scene scene--pass" data-scene-name="pass">
+      <div class="lanyard" id="lanyard">
+        <div class="lanyard__strap" aria-hidden="true"><span class="lanyard__l"></span><span class="lanyard__r"></span></div>
+        <div class="lanyard__clip" aria-hidden="true"></div>
+        <div class="badge" id="badge" data-pass></div>
+      </div>
+      <div class="pass-actions" id="pass-actions">
+        <button class="issue" id="issue" type="button">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#burst-shape"/></svg>
+          <span>Issue my pass</span>
+        </button>
+        <p class="pass-actions__hint">Add a photo and a name — or don’t. Guest reporters are welcome.</p>
+      </div>
+    </div>
+
+    <!-- ---------- the city (placeholder, js/city.js) ---------- -->
+    <div class="scene scene--city" data-scene-name="city">
+      <div class="city">
+        <p class="city__kicker">BACK IN MY DAY… · ISSUE NO. 001</p>
+        <h2 class="city__title">THE CITY, 2060</h2>
+        <p class="city__note">The map, its places and its people are still being drawn. This is where your exploration will begin.</p>
+        <p class="city__hint">Your press pass hangs at the top right — open it any time for your <strong>Notebook</strong>, the <strong>City</strong> and your <strong>Identity</strong>.</p>
+      </div>
+    </div>
+
+    <!-- the photo booth opens over the pass scene (js/photobooth.js) -->
+    <div class="booth" id="booth" role="dialog" aria-modal="true" aria-labelledby="booth-title" hidden>
+      <div class="booth__card">
+        <button class="booth__close" type="button" data-booth-close aria-label="Close the photo booth">×</button>
+        <h3 class="booth__title" id="booth-title">PHOTO BOOTH</h3>
+        <div class="booth__grid">
+          <div class="booth__frame">
+            <video class="booth__video" id="booth-video" playsinline muted hidden></video>
+            <canvas class="booth__canvas" id="booth-canvas" hidden></canvas>
+            <div class="booth__empty" id="booth-empty">
+              <svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#burst-shape"/></svg>
+              <span>Say cheese — or not.</span>
+            </div>
+            <div class="booth__count" id="booth-count" aria-hidden="true"></div>
+            <div class="booth__flash" id="booth-flash" aria-hidden="true"></div>
+          </div>
+          <div class="booth__side">
+            <p class="booth__msg" id="booth-msg" role="status">Your photo never leaves this device. Everything happens in your browser, and nothing is uploaded.</p>
+            <div class="booth__start" id="booth-start">
+              <button class="booth__btn booth__btn--main" type="button" data-act="camera">Use my camera</button>
+              <button class="booth__btn" type="button" data-act="upload">Upload a photo</button>
+              <input type="file" accept="image/*" id="booth-file" hidden>
+              <button class="booth__btn" type="button" data-act="avatar">Use the default avatar</button>
+              <button class="booth__link" type="button" data-act="skip">Skip the photo</button>
+            </div>
+            <div class="booth__live" id="booth-live" hidden>
+              <button class="booth__btn booth__btn--main" type="button" data-act="capture">Take the photo</button>
+              <button class="booth__link" type="button" data-act="back">Cancel</button>
+            </div>
+            <div class="booth__pick" id="booth-pick" hidden>
+              <p class="booth__label">Choose your print</p>
+              <div class="booth__looks" id="booth-looks" role="radiogroup" aria-label="Photo treatment"></div>
+              <button class="booth__btn booth__btn--main" type="button" data-act="use">Use this photo</button>
+              <button class="booth__link" type="button" data-act="retake">Retake / choose another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <!-- ---------- the pass, once issued: docked at the edge, opens into the game interface (js/pass-ui.js) ---------- -->
+  <div class="dock" id="dock" hidden>
+    <button class="dock__pass" id="dock-pass" type="button" aria-label="Open your press pass" aria-haspopup="dialog">
+      <span class="dock__strap" aria-hidden="true"></span>
+      <span class="badge badge--mini" data-pass-mini aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="passui" id="passui" role="dialog" aria-modal="true" aria-label="Press pass" hidden>
+    <div class="passui__card">
+      <div class="passui__tabs" role="tablist" aria-label="Press pass sections">
+        <button class="passui__tab" role="tab" type="button" id="tab-notebook" aria-controls="panel-notebook" aria-selected="true">Notebook</button>
+        <button class="passui__tab" role="tab" type="button" id="tab-city" aria-controls="panel-city" aria-selected="false" tabindex="-1">City</button>
+        <button class="passui__tab" role="tab" type="button" id="tab-identity" aria-controls="panel-identity" aria-selected="false" tabindex="-1">Identity</button>
+      </div>
+      <button class="passui__close" type="button" data-passui-close aria-label="Close the press pass">×</button>
+
+      <section class="passui__panel" id="panel-notebook" role="tabpanel" aria-labelledby="tab-notebook">
+        <div class="nb__filters" id="nb-filters"></div>
+        <ol class="nb__list" id="nb-list"></ol>
+        <form class="nb__add" id="nb-add">
+          <label class="nb__add-label" for="nb-text">Jot something down</label>
+          <textarea id="nb-text" rows="3" placeholder="An observation, a feeling, a question for later…"></textarea>
+          <div class="nb__add-row">
+            <select id="nb-type" aria-label="Kind of note">
+              <option value="observation">Observation</option>
+              <option value="reflection">Reflection</option>
+            </select>
+            <button type="submit" class="booth__btn booth__btn--main">Add to notebook</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="passui__panel" id="panel-city" role="tabpanel" aria-labelledby="tab-city" hidden>
+        <div class="citymap" id="citymap"></div>
+      </section>
+
+      <section class="passui__panel" id="panel-identity" role="tabpanel" aria-labelledby="tab-identity" hidden>
+        <div class="idv">
+          <div class="badge badge--id" data-pass-id aria-hidden="true"></div>
+          <div class="idv__side">
+            <p class="idv__line" id="idv-line"></p>
+            <button class="booth__btn booth__btn--main" type="button" data-id="edit">Edit my pass</button>
+            <button class="booth__btn" type="button" data-id="forget">Delete my photo and name</button>
+            <button class="booth__link" type="button" data-id="reset">Reset everything (pass + notebook)</button>
+            <p class="idv__privacy">Stored only in this browser on this device. Nothing is sent anywhere.</p>
+            <div class="idv__confirm" id="idv-confirm" hidden>
+              <p id="idv-confirm-text"></p>
+              <button class="booth__btn booth__btn--main" type="button" data-id="yes">Yes, delete</button>
+              <button class="booth__link" type="button" data-id="no">Keep it</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <!-- the page corner: shown while the Editor's Note is on screen -->
   <button class="curl" id="curl" type="button" aria-label="Turn the page" hidden>
@@ -227,6 +443,16 @@
   <script src="js/footnotes.js"></script>
   <script src="js/annotations.js"></script>
   <script src="js/page-turn.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/lining.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/envelope.js"></script>
+  <script src="js/briefing.js"></script>
+  <script src="js/treatments.js"></script>
+  <script src="js/badge.js"></script>
+  <script src="js/photobooth.js"></script>
+  <script src="js/pass.js"></script>
+  <script src="js/pass-ui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

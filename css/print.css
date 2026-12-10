@@ -1,0 +1,94 @@
+/* Analog print effects — applied to the actual letters, shapes and pictures, never as a blanket overlay.
+   Combine freely with any font role (css/type.css) and palette (css/palettes.css).
+
+   .fx-halftone      letters made of dots           (--dot size, --dot-r dot radius)
+   .fx-stipple       stochastic grain eats into ink  (canvas texture from js/print.js)
+   .fx-riso          riso: grainy ink, multiply, slightly off-register
+   .fx-misreg        second ink plate slightly out of register (--mis-x/--mis-y/--mis-color)
+   .fx-screen        screen-print: a colour layer under a key layer, offset (--fx-under)
+   .fx-rough         rough, distressed ink edges     (SVG filter #fx-rough)
+   .fx-crayon        crayon / dry brush: broken edges and waxy gaps (#fx-crayon)
+   .fx-bleed         ink spread into the paper        (#fx-bleed)
+   .fx-jitter        each letter rotated, resized, off the baseline (js/print.js; data-jitter=strength)
+   [data-pattern]    a field of repeating type        (js/print.js)
+   Hover transforms: .fx-hover-halftone (solid → dots) · .fx-hover-solid (dots → solid) · .fx-hover-rough */
+
+@property --dot-r { syntax: "<percentage>"; inherits: true; initial-value: 42%; }
+
+.fx-halftone, .fx-hover-halftone, .fx-hover-solid {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 var(--dot-r), transparent calc(var(--dot-r) + 14%));
+          mask-image: radial-gradient(circle at 50% 50%, #000 var(--dot-r), transparent calc(var(--dot-r) + 14%));
+  -webkit-mask-size: var(--dot, 6px) var(--dot, 6px);
+          mask-size: var(--dot, 6px) var(--dot, 6px);
+  transition: --dot-r .45s cubic-bezier(.22, 1, .36, 1);
+}
+.fx-hover-halftone { --dot-r: 80%; }                 /* reads as solid until hovered */
+.fx-hover-halftone:hover, .fx-hover-halftone:focus-visible, .fx-hover-halftone.is-hot { --dot-r: 40%; }
+.fx-hover-solid { --dot-r: 38%; }
+.fx-hover-solid:hover, .fx-hover-solid:focus-visible, .fx-hover-solid.is-hot { --dot-r: 80%; }
+
+.fx-stipple {
+  -webkit-mask-image: var(--tx-stipple);
+          mask-image: var(--tx-stipple);
+  -webkit-mask-size: 220px 220px;
+          mask-size: 220px 220px;
+}
+.fx-riso {
+  -webkit-mask-image: var(--tx-grain);
+          mask-image: var(--tx-grain);
+  -webkit-mask-size: 260px 260px;
+          mask-size: 260px 260px;
+  mix-blend-mode: multiply;
+  text-shadow: var(--mis-x, 2px) var(--mis-y, 1px) 0 color-mix(in srgb, var(--mis-color, #FF3022) 85%, transparent);
+}
+.fx-misreg { text-shadow: var(--mis-x, 3px) var(--mis-y, 2px) 0 var(--mis-color, #FF3022); }
+
+.fx-screen { position: relative; isolation: isolate; }
+.fx-screen::before {
+  content: attr(data-print);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--fx-under, #FFD000);
+  transform: translate(var(--mis-x, -4px), var(--mis-y, 3px));
+  white-space: inherit;
+  pointer-events: none;
+}
+.fx-screen { mix-blend-mode: multiply; }
+
+.fx-rough  { filter: url(#fx-rough); }
+.fx-crayon { filter: url(#fx-crayon); }
+.fx-bleed  { filter: url(#fx-bleed); }
+.fx-hover-rough { transition: filter .2s; }
+.fx-hover-rough:hover, .fx-hover-rough.is-hot { filter: url(#fx-rough); }
+
+.fx-jitter { display: inline-block; }
+.fx-jitter .jw { display: inline-block; white-space: nowrap; }
+.fx-jitter .jl {
+  display: inline-block;
+  transform: translateY(var(--jy, 0)) rotate(var(--jr, 0deg)) scale(var(--js, 1));
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.fx-jitter.is-calm .jl { --jy: 0; --jr: 0deg; --js: 1; }
+
+[data-pattern] { position: relative; overflow: hidden; }
+.pattern__rows {
+  position: absolute;
+  left: -50%; top: -50%;
+  width: 200%; height: 200%;
+  display: flex; flex-direction: column; justify-content: center;
+  transform: rotate(var(--pat-rot, -18deg));
+  pointer-events: none;
+}
+.pattern__row { white-space: nowrap; line-height: 1; margin: var(--pat-gap, .3em) 0; }
+.pattern__row:nth-child(even) { margin-left: var(--pat-shift, -1.6em); }
+
+/* halftone dot fields as a printed surface (not a page overlay) */
+.fx-dots-bg {
+  background-image: radial-gradient(circle, var(--dots-color, #FF3022) 34%, transparent 38%);
+  background-size: var(--dots-size, 10px) var(--dots-size, 10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-halftone, .fx-hover-halftone, .fx-hover-solid, .fx-jitter .jl { transition: none; }
+}

@@ -4,7 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OLD NEWS — Issue 001</title>
+  <!-- placeholder display fonts (all SIL OFL) — each role can be replaced by a licensed file, see css/type.css -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bowlby+One&family=Caveat+Brush&family=Chewy&family=Gochi+Hand&family=Pinyon+Script&display=swap">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/type.css">
+  <link rel="stylesheet" href="css/palettes.css">
+  <link rel="stylesheet" href="css/print.css">
   <link rel="stylesheet" href="css/cover.css">
   <link rel="stylesheet" href="css/dots.css">
   <link rel="stylesheet" href="css/saying.css">
@@ -17,7 +24,11 @@
   <link rel="stylesheet" href="css/envelope.css">
   <link rel="stylesheet" href="css/briefing.css">
   <link rel="stylesheet" href="css/pass.css">
-  <link rel="stylesheet" href="css/passui.css">
+  <link rel="stylesheet" href="css/go.css">
+  <link rel="stylesheet" href="css/city.css">
+  <link rel="stylesheet" href="css/interview.css">
+  <link rel="stylesheet" href="css/pocket.css">
+  <link rel="stylesheet" href="css/printlab.css">
 </head>
 <body>
 
@@ -313,14 +324,44 @@
       </div>
     </div>
 
-    <!-- ---------- the city (placeholder, js/city.js) ---------- -->
-    <div class="scene scene--city" data-scene-name="city">
-      <div class="city">
-        <p class="city__kicker">BACK IN MY DAY… · ISSUE NO. 001</p>
-        <h2 class="city__title">THE CITY, 2060</h2>
-        <p class="city__note">The map, its places and its people are still being drawn. This is where your exploration will begin.</p>
-        <p class="city__hint">Your press pass hangs at the top right — open it any time for your <strong>Notebook</strong>, the <strong>City</strong> and your <strong>Identity</strong>.</p>
+    <!-- ---------- GO SEE FOR YOURSELF. (js/go.js) ---------- -->
+    <div class="scene scene--go" data-scene-name="go">
+      <div class="go pal-gold-red" id="go">
+        <div class="go__eyes go__eyes--top" aria-hidden="true"><canvas></canvas></div>
+        <p class="go__line" role="heading" aria-level="2" aria-label="Go see for yourself.">
+          <span class="go__w go__w--go t-block fx-misreg" aria-hidden="true">GO</span>
+          <span class="go__w go__w--see t-cut fx-jitter" data-jitter="1.4" aria-hidden="true">SEE</span>
+          <span class="go__w go__w--for t-ink" aria-hidden="true">for</span>
+          <span class="go__w go__w--you t-stretch fx-halftone" aria-hidden="true">YOURSELF.</span>
+        </p>
+        <p class="go__sig t-ink">— The Usher</p>
+        <div class="go__eyes go__eyes--bottom" aria-hidden="true"><canvas></canvas></div>
+        <button class="go__skip" id="go-skip" type="button">Skip →</button>
       </div>
+    </div>
+
+    <!-- ---------- the city (js/city-data.js + js/city-map.js) ---------- -->
+    <div class="scene scene--city" data-scene-name="city">
+      <div class="citymap" id="citymap" tabindex="0" aria-label="City map. Drag or use the arrow keys to look around, plus and minus to zoom. Places marked PRESS can be visited.">
+        <div class="guide" aria-hidden="false">
+          <p class="guide__kicker">OLD NEWS · ISSUE NO. 001</p>
+          <h2 class="guide__title"><span class="t-stretch">CITY</span> <span class="t-ink">guide</span></h2>
+          <p class="guide__theme t-block fx-misreg">BACK IN MY DAY…</p>
+          <p class="guide__key"><span class="guide__press" aria-hidden="true">PRESS</span> Places expecting a reporter today. Everything else is just the city, going about its day.</p>
+        </div>
+        <div class="map-ctrl">
+          <button type="button" id="map-in" aria-label="Zoom in">+</button>
+          <button type="button" id="map-out" aria-label="Zoom out">−</button>
+          <button type="button" id="map-all" class="map-ctrl__all">Whole city</button>
+        </div>
+        <p class="map-tip" id="map-tip" role="status" hidden></p>
+        <p class="map-hint">Drag to look around · scroll or pinch to zoom</p>
+      </div>
+    </div>
+
+    <!-- ---------- an interview (placeholder, js/interview.js) ---------- -->
+    <div class="scene scene--interview" data-scene-name="interview">
+      <div class="iv" id="iv"></div>
     </div>
 
     <!-- the photo booth opens over the pass scene (js/photobooth.js) -->
@@ -364,67 +405,65 @@
     </div>
   </section>
 
-  <!-- ---------- the pass, once issued: docked at the edge, opens into the game interface (js/pass-ui.js) ---------- -->
-  <div class="dock" id="dock" hidden>
-    <button class="dock__pass" id="dock-pass" type="button" aria-label="Open your press pass" aria-haspopup="dialog">
-      <span class="dock__strap" aria-hidden="true"></span>
-      <span class="badge badge--mini" data-pass-mini aria-hidden="true"></span>
-    </button>
-  </div>
-
-  <div class="passui" id="passui" role="dialog" aria-modal="true" aria-label="Press pass" hidden>
-    <div class="passui__card">
-      <div class="passui__tabs" role="tablist" aria-label="Press pass sections">
-        <button class="passui__tab" role="tab" type="button" id="tab-notebook" aria-controls="panel-notebook" aria-selected="true">Notebook</button>
-        <button class="passui__tab" role="tab" type="button" id="tab-city" aria-controls="panel-city" aria-selected="false" tabindex="-1">City</button>
-        <button class="passui__tab" role="tab" type="button" id="tab-identity" aria-controls="panel-identity" aria-selected="false" tabindex="-1">Identity</button>
-      </div>
-      <button class="passui__close" type="button" data-passui-close aria-label="Close the press pass">×</button>
-
-      <section class="passui__panel" id="panel-notebook" role="tabpanel" aria-labelledby="tab-notebook">
-        <div class="nb__filters" id="nb-filters"></div>
-        <ol class="nb__list" id="nb-list"></ol>
-        <form class="nb__add" id="nb-add">
-          <label class="nb__add-label" for="nb-text">Jot something down</label>
-          <textarea id="nb-text" rows="3" placeholder="An observation, a feeling, a question for later…"></textarea>
-          <div class="nb__add-row">
-            <select id="nb-type" aria-label="Kind of note">
-              <option value="observation">Observation</option>
-              <option value="reflection">Reflection</option>
-            </select>
-            <button type="submit" class="booth__btn booth__btn--main">Add to notebook</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="passui__panel" id="panel-city" role="tabpanel" aria-labelledby="tab-city" hidden>
-        <div class="citymap" id="citymap"></div>
-      </section>
-
-      <section class="passui__panel" id="panel-identity" role="tabpanel" aria-labelledby="tab-identity" hidden>
-        <div class="idv">
-          <div class="badge badge--id" data-pass-id aria-hidden="true"></div>
-          <div class="idv__side">
-            <p class="idv__line" id="idv-line"></p>
-            <button class="booth__btn booth__btn--main" type="button" data-id="edit">Edit my pass</button>
-            <button class="booth__btn" type="button" data-id="forget">Delete my photo and name</button>
-            <button class="booth__link" type="button" data-id="reset">Reset everything (pass + notebook)</button>
-            <p class="idv__privacy">Stored only in this browser on this device. Nothing is sent anywhere.</p>
-            <div class="idv__confirm" id="idv-confirm" hidden>
-              <p id="idv-confirm-text"></p>
-              <button class="booth__btn booth__btn--main" type="button" data-id="yes">Yes, delete</button>
-              <button class="booth__link" type="button" data-id="no">Keep it</button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-
   <!-- the page corner: shown while the Editor's Note is on screen -->
   <button class="curl" id="curl" type="button" aria-label="Turn the page" hidden>
     <span class="curl__back" aria-hidden="true"></span>
   </button>
+
+  <!-- ---------- the Pocket Bar: always within reach while exploring (js/pocket.js) ---------- -->
+  <aside class="pocket" id="pocket" aria-label="Pocket" hidden>
+    <button class="pocket__tab" id="pocket-tab" type="button" aria-expanded="false" aria-controls="pocket-panel">
+      <span class="badge badge--mini" data-pass-mini aria-hidden="true"></span>
+      <span class="pocket__tab-label">POCKET</span>
+    </button>
+    <div class="pocket__panel" id="pocket-panel" inert>
+      <div class="pocket__nav" role="tablist" aria-label="Pocket">
+        <button class="pocket__navbtn t-ink" role="tab" type="button" id="pk-tab-notes" aria-controls="pk-notes" aria-selected="true">Pocket Notes</button>
+        <button class="pocket__navbtn t-stretch" role="tab" type="button" id="pk-tab-pass" aria-controls="pk-pass" aria-selected="false" tabindex="-1">REPORTER PASS</button>
+        <button class="pocket__navbtn t-block" role="tab" type="button" id="pk-tab-records" aria-controls="pk-records" aria-selected="false" tabindex="-1">Field Records</button>
+      </div>
+      <button class="pocket__close" type="button" id="pocket-close" aria-label="Put the pocket away">×</button>
+
+      <section class="pocket__sec pocket__sec--notes" id="pk-notes" role="tabpanel" aria-labelledby="pk-tab-notes">
+        <label class="sr-only" for="pk-text">Pocket notes</label>
+        <textarea class="pk-text" id="pk-text" spellcheck="true"></textarea>
+        <p class="pk-saved" id="pk-saved" aria-live="polite"></p>
+      </section>
+
+      <section class="pocket__sec pocket__sec--pass" id="pk-pass" role="tabpanel" aria-labelledby="pk-tab-pass" hidden>
+        <div class="flip" id="pk-flip">
+          <div class="flip__inner">
+            <div class="flip__face flip__face--front"><div class="badge badge--id" data-pass-id aria-hidden="true"></div></div>
+            <div class="flip__face flip__face--back">
+              <div class="passback">
+                <p class="passback__mast t-stretch">OLD NEWS</p>
+                <dl class="passback__dl" id="pk-details"></dl>
+                <div class="passback__acts">
+                  <button class="booth__btn booth__btn--main" type="button" data-pk="edit">Edit name &amp; photo</button>
+                  <button class="booth__btn" type="button" data-pk="forget">Delete photo &amp; name</button>
+                  <button class="booth__link" type="button" data-pk="reset">Reset everything</button>
+                </div>
+                <div class="idv__confirm" id="pk-confirm" hidden>
+                  <p id="pk-confirm-text"></p>
+                  <button class="booth__btn booth__btn--main" type="button" data-pk="yes">Yes, delete</button>
+                  <button class="booth__link" type="button" data-pk="no">Keep it</button>
+                </div>
+                <p class="passback__privacy">Kept only in this browser, on this device.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="pk-flipbtn" type="button" id="pk-flipbtn" aria-pressed="false">Turn the pass over ↻</button>
+      </section>
+
+      <section class="pocket__sec pocket__sec--records" id="pk-records" role="tabpanel" aria-labelledby="pk-tab-records" hidden>
+        <ol class="pk-records" id="pk-rec-list"></ol>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ---------- Print Lab: type roles × print effects × palettes, for art direction (open with #print-lab) ---------- -->
+  <section class="printlab" id="print-lab" aria-label="Print Lab" hidden></section>
 
   <!-- shared starburst symbol (generated geometry lives in js/burst-shape.js) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -433,6 +472,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/random.js"></script>
+  <script src="js/print.js"></script>
   <script src="js/burst-shape.js"></script>
   <script src="js/gaze.js"></script>
   <script src="js/dots.js"></script>
@@ -452,7 +492,12 @@
   <script src="js/badge.js"></script>
   <script src="js/photobooth.js"></script>
   <script src="js/pass.js"></script>
-  <script src="js/pass-ui.js"></script>
+  <script src="js/city-data.js"></script>
+  <script src="js/city-map.js"></script>
+  <script src="js/go.js"></script>
+  <script src="js/interview.js"></script>
+  <script src="js/pocket.js"></script>
+  <script src="js/printlab.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

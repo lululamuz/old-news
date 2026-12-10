@@ -1,0 +1,50 @@
+/* OLD NEWS — typography roles.
+   Two systems share these roles:
+     Editorial identity (the magazine): stretch + text, with ink/letter scripts for the editor's voice.
+     World identity (the city): every shop, service and poster picks whichever role suits it.
+
+   HOW TO SWAP IN A LICENSED FONT
+   Each role's stack starts with an "ON …" family that is not defined yet. Add an @font-face for it
+   (web licence required) and it takes over everywhere that role is used, e.g.
+
+     @font-face { font-family: "ON Block"; src: url("../fonts/licensed/Plox.woff2") format("woff2"); }
+
+   Until then: a Google Fonts placeholder (loaded in index.html), then a local file that is
+   bundled with the project, so the page never falls back to a system font.
+
+   role       reference you liked        placeholder now        local fallback
+   stretch    (OLD NEWS masthead)        Anton                  Anton
+   block      Plox                       Bagel Fat One          Archivo Black
+   cut        Paper Kuto                 Bowlby One + jitter    Archivo Black + jitter
+   hand       CS Hanoki                  Gochi Hand             Comic Relief
+   marker     MadInk                     Chewy                  Comic Relief Bold
+   ink        Strange Muse               Caveat Brush           Comic Relief + rough filter
+   letter     Onehart Script             Pinyon Script          Crimson-style italic
+   text       (body + interface)         DM Sans                DM Sans                           */
+
+@font-face { font-family: "ON Local Block"; src: url("../fonts/ArchivoBlack-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "ON Local Hand"; src: url("../fonts/ComicRelief-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "ON Local Hand"; src: url("../fonts/ComicRelief-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --f-stretch: "ON Stretch", "Anton", Impact, sans-serif;
+  --f-block:   "ON Block", "Bagel Fat One", "ON Local Block", sans-serif;
+  --f-cut:     "ON Cut", "Bowlby One", "ON Local Block", sans-serif;
+  --f-hand:    "ON Hand", "Gochi Hand", "ON Local Hand", cursive;
+  --f-marker:  "ON Marker", "Chewy", "ON Local Hand", cursive;
+  --f-ink:     "ON Ink", "Caveat Brush", "ON Local Hand", cursive;
+  --f-letter:  "ON Letter", "Pinyon Script", "Crimson Text", Georgia, serif;
+  --f-text:    "ON Text", "DM Sans", system-ui, sans-serif;
+}
+
+.t-stretch { font-family: var(--f-stretch); font-weight: 400; }
+.t-block   { font-family: var(--f-block);   font-weight: 400; }
+.t-cut     { font-family: var(--f-cut);     font-weight: 400; }
+.t-hand    { font-family: var(--f-hand);    font-weight: 400; }
+.t-marker  { font-family: var(--f-marker);  font-weight: 700; }
+.t-ink     { font-family: var(--f-ink);     font-weight: 400; }
+.t-letter  { font-family: var(--f-letter);  font-weight: 400; }
+.t-text    { font-family: var(--f-text); }
+
+/* a stretched masthead look for any role */
+.t-tall { display: inline-block; transform: scaleY(var(--sy, 1.45)); transform-origin: 0 100%; }

@@ -96,15 +96,15 @@
     setTimeout(toDock, NS.media.reducedMotion.matches ? 300 : 1900);
   }
 
-  // shrink into the top-right corner, where the docked pass takes over
+  // shrink into the pocket tab at the right edge, where the pass lives from now on
   function toDock() {
-    var target = NS.passUI.dockRect();
+    var target = NS.pocket.dockRect();
     var from = badgeEl.getBoundingClientRect();
     var s = target.width / from.width;
     var dx = target.left - from.left, dy = target.top - from.top;
     var done = function () {
-      NS.journey.go("city");
-      NS.passUI.arrive();
+      NS.pocket.arrive();
+      NS.go.play();                       // GO SEE FOR YOURSELF. → the city
       lanyard.classList.remove("is-dropping");
       lanyard.style.opacity = "0";
       editing = false;

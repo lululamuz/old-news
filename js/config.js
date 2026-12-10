@@ -101,8 +101,12 @@ OLDNEWS.config.pass = {
   photoSize: { w: 480, h: 600 }      // stored portrait size (kept small; it lives in localStorage)
 };
 
-// The city isn't designed yet: these are only empty pins for the placeholder map.
-OLDNEWS.config.city = { placeholderPins: 6 };
+// The city (map data lives in js/city-data.js). Which places a reporter can walk into is decided here:
+// add or remove ids freely — every other building simply stays part of the city.
+OLDNEWS.config.city = {
+  interviews: ["care", "kitchen", "dogpark", "afterhours"],      // placeholders until the locations are final
+  go: { line: ["GO", "SEE", "FOR", "YOURSELF."], signature: "— The Usher" }
+};
 
 OLDNEWS.media = {
   reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),

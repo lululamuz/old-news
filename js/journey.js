@@ -1,10 +1,10 @@
-/* Page 03 scene controller: envelope → letter → briefing → pass → city.
+/* Page 03 scene controller: envelope → letter → briefing → pass → go → city ⇄ interview.
    - go(name) cross-fades scenes and tells everyone (event: oldnews:scene).
    - Cinematic scenes hide the docked press pass; exploration scenes show it.
-   - Test any scene directly with a hash: #envelope, #letter, #briefing, #pass, #city. */
+   - Test any scene directly with a hash: #envelope, #letter, #briefing, #pass, #go, #city. */
 (function (NS) {
-  var SCENES = ["envelope", "letter", "briefing", "pass", "city"];
-  var CINEMATIC = { envelope: 1, letter: 1, briefing: 1, pass: 1, interview: 1 };
+  var SCENES = ["envelope", "letter", "briefing", "pass", "go", "city", "interview"];
+  var CINEMATIC = { envelope: 1, letter: 1, briefing: 1, pass: 1, go: 1, interview: 1 };
   var stage, current = null, inView = false;
 
   function setup() {
@@ -16,7 +16,7 @@
 
     var start = NS.store.identity().issued ? "city" : "envelope";
     var fromHash = location.hash.slice(1);
-    if (SCENES.indexOf(fromHash) > -1) {
+    if (SCENES.indexOf(fromHash) > -1 && fromHash !== "interview") {
       start = fromHash;
       requestAnimationFrame(function () {
         document.documentElement.style.scrollBehavior = "auto";
@@ -27,7 +27,7 @@
     go(start, true);
     window.addEventListener("hashchange", function () {
       var h = location.hash.slice(1);
-      if (SCENES.indexOf(h) > -1) { window.scrollTo(0, stage.offsetTop); go(h); }
+      if (SCENES.indexOf(h) > -1 && h !== "interview") { window.scrollTo(0, stage.offsetTop); go(h); }
     });
   }
 

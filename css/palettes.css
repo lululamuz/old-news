@@ -1,0 +1,22 @@
+/* Palettes. Each sets four inks: --c-bg (paper), --c-ink (key colour), --c-a and --c-b (spot colours).
+   Pages, buildings and posters pick one; nothing is forced to be pink and blue. HEX values are design
+   approximations of the reference moods, easy to tune here. (Mirrored in js/config.js → palettes.) */
+
+.pal-oldnews        { --c-bg: #FFFFFF; --c-ink: #0C0D10; --c-a: #FF007D; --c-b: #3155FF; }   /* the magazine itself */
+.pal-acid-pop       { --c-bg: #FFD000; --c-ink: #171313; --c-a: #FF3022; --c-b: #FF91B5; }
+.pal-strange-muse   { --c-bg: #899875; --c-ink: #171313; --c-a: #FF9DBB; --c-b: #F5EBD7; }
+.pal-organic-ink    { --c-bg: #F6EBD1; --c-ink: #174B32; --c-a: #F16A32; --c-b: #E9C424; }
+.pal-weird-editorial{ --c-bg: #3155FF; --c-ink: #171313; --c-a: #C7E52A; --c-b: #FF4FA3; }
+.pal-soft-collision { --c-bg: #F9E6D5; --c-ink: #C62B27; --c-a: #A5BFF5; --c-b: #B6BDA4; }
+.pal-printed-candy  { --c-bg: #FF9DBB; --c-ink: #606B20; --c-a: #E94B2F; --c-b: #D9DC25; }
+/* the pairings from the brief */
+.pal-gold-red       { --c-bg: #F2B807; --c-ink: #171313; --c-a: #E5281E; --c-b: #FFF3D6; }
+.pal-olive-pink     { --c-bg: #6E7A3A; --c-ink: #171313; --c-a: #FFA8C5; --c-b: #F3EEDC; }
+.pal-forest-cream   { --c-bg: #F3EAD3; --c-ink: #1E4A33; --c-a: #1E4A33; --c-b: #D9C79E; }
+.pal-orange-black   { --c-bg: #171313; --c-ink: #F26A2E; --c-a: #F26A2E; --c-b: #8E8A84; }
+.pal-blue-chartreuse{ --c-bg: #3155FF; --c-ink: #C7F000; --c-a: #C7F000; --c-b: #171313; }
+.pal-powder-red     { --c-bg: #A9C3F2; --c-ink: #C9262A; --c-a: #C9262A; --c-b: #FFFFFF; }
+.pal-acid-coral     { --c-bg: #E3F04A; --c-ink: #5E6B1E; --c-a: #FF6F59; --c-b: #FFFFFF; }
+
+[class*="pal-"] { --c-paper: var(--c-bg); }
+.pal-surface { background: var(--c-bg); color: var(--c-ink); }

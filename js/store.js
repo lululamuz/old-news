@@ -1,7 +1,8 @@
 /* Local-only storage for the reporter: identity and notebook live in this browser and nowhere else.
    Every call is wrapped: private modes or blocked storage simply mean nothing is remembered. */
 (function (NS) {
-  var KEY_ID = "oldnews.identity.v1", KEY_NB = "oldnews.notebook.v1";
+  var KEY_ID = "oldnews.identity.v1", KEY_NB = "oldnews.notebook.v1",
+      KEY_POCKET = "oldnews.pocket.v1", KEY_REC = "oldnews.records.v1";
 
   function read(key, fallback) {
     try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
@@ -38,7 +39,31 @@
       write(KEY_NB, this.notebook().filter(function (e) { return e.id !== id; })); emit("notebook");
     },
 
-    resetAll: function () { drop(KEY_ID); drop(KEY_NB); emit("identity"); emit("notebook"); },
+    /* Pocket Notes: one free, blank page of text. Older notebook entries are folded into it once. */
+    pocket: function () {
+      var t = read(KEY_POCKET, null);
+      if (t === null) {
+        var old = read(KEY_NB, []);
+        t = old.length ? old.slice().reverse().map(function (e) { return e.text; }).join("\n\n") : "";
+        write(KEY_POCKET, t);
+        if (old.length) drop(KEY_NB);
+      }
+      return t;
+    },
+    savePocket: function (text) { return write(KEY_POCKET, text); },
+
+    /* Field Records: what actually happened — places visited, choices, first assumptions, answers.
+       { type: visit|choice|assumption|response, place, placeId, text, at } */
+    records: function () { return read(KEY_REC, []); },
+    record: function (entry) {
+      var list = this.records();
+      entry.at = entry.at || new Date().toISOString();
+      list.push(entry);
+      write(KEY_REC, list); emit("records");
+      return entry;
+    },
+
+    resetAll: function () { [KEY_ID, KEY_NB, KEY_POCKET, KEY_REC].forEach(drop); emit("identity"); emit("notebook"); emit("records"); emit("pocket"); },
     on: function (fn) { listeners.push(fn); }
   };
 })(window.OLDNEWS);

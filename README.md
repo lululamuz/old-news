@@ -74,13 +74,45 @@ One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for te
   capture, retake; upload / default avatar / skip. Four prints rendered on canvas from one capture:
   B&W (auto-levels + S-curve + grain), BLUE INK (blue/white duotone), PINK PRINT (45° black halftone on
   pink), AS YOU ARE. The stream stops on capture, cancel, close, tab hidden or page exit.
-- `js/pass-ui.js` + `css/passui.css`: the docked pass (hidden during cinematic scenes) opens to
-  Notebook (filters, add/remove notes), City (placeholder map), Identity (edit, delete photo+name, reset all).
+- The docked pass menu from the previous build was replaced by the Pocket Bar (below).
 - `js/store.js`: everything is localStorage in this browser only (`oldnews.identity.v1`, `oldnews.notebook.v1`).
   Notebook entries: `{ kind: interview|quote|observation|reflection, text, who, where, at }` — interviews
   can call `OLDNEWS.store.addNote(...)` later.
 - Camera note: the claude.ai artifact viewer blocks camera access, so there the booth falls back to upload.
   Serve the folder locally (`python3 -m http.server`, then http://localhost:8000) to use the camera.
+
+## Art direction systems (Experimental Editorial × Analog Print × Playful Surrealism)
+
+- `css/type.css` — font **roles** (stretch, block, cut, hand, marker, ink, letter, text). Each stack starts
+  with an undefined "ON …" family: add an `@font-face` for it (licensed web font in `fonts/licensed/`) and the
+  role switches everywhere. Placeholders now: Google Fonts (OFL) loaded in index.html, then bundled local
+  fallbacks (Anton, Archivo Black, Comic Relief, DM Sans). References: Plox, Paper Kuto, CS Hanoki, MadInk,
+  Strange Muse, Onehart — visual references only, no font files included.
+- `css/palettes.css` — 14 palettes as `.pal-*` classes (four inks each). Pink/blue is only the magazine's own.
+- `css/print.css` + `js/print.js` — print effects that live in the type/shapes themselves:
+  halftone, stipple, riso, misregistration, screen-print layers, rough ink, crayon, ink bleed, irregular
+  lettering (`.fx-jitter`), type patterns (`[data-pattern]`), and hover transforms. Textures are generated
+  on canvas at load; filters are inline SVG. `NS.print.jitterValues()` also drives the map's signs.
+- **Print Lab**: open the page with `#print-lab` — every role × effect × palette, plus sample posters.
+
+## The city (Page 03, after the pass is issued)
+
+- **GO SEE FOR YOURSELF.** (`js/go.js`, `css/go.css`): four roles stamped in, the Usher's eyes as red
+  halftone strips, the sheet lifts off to reveal the map. `#go` to test.
+- **Map** (`js/city-data.js` = all content, `js/city-map.js` = drawing + life, `css/city.css`):
+  ~30 buildings and places with their own identities (font role, colours, signage, billboards), roads,
+  HOP! lanes, a river with bridges, park, pond, dog park, plaza. Ambient life: HOP! buses, POP! pods,
+  people of all ages, dogs, a boat, birds, clouds, flags, steam, neon, marquee bulbs, lights in windows.
+  Pan (drag/arrows, with momentum), zoom (wheel/pinch/+ −/“Whole city”). Depth bands keep vehicles
+  behind the buildings in front of them. `#city` to test.
+- **Interview places** are just ids in `config.city.interviews` (placeholders now: care, kitchen, dogpark,
+  afterhours). They get a PRESS sticker, hover lift, keyboard access; everything else is simply city.
+- **Interview scene** (`js/interview.js`): placeholder title card in the place's own identity; records the
+  visit. Future scripts call `NS.interview.recordChoice(type, text)` → Field Records.
+- **Pocket Bar** (`js/pocket.js`, `css/pocket.css`): right edge, hidden in cinematic scenes.
+  Pocket Notes (one blank page, autosaved, no prompts) · Reporter Pass (turn over to edit / delete / reset)
+  · Field Records (visits, choices, first assumptions, answers — no quotes, scores or achievements).
+  Old notebook entries are folded into Pocket Notes once.
 
 ## Asset notes
 

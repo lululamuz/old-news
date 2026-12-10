@@ -1,6 +1,7 @@
 /* Boot order matters: shape → portrait (hit-test) → dots → saying overlay → pager → Page 02. */
 (function (NS) {
   NS.burstShape.install();
+  NS.print.setup();          // textures + filters first: later modules draw with them
   NS.gaze.setup();
   NS.dots.setup();
   NS.saying.setup();
@@ -19,6 +20,10 @@
   NS.briefing.setup();
   NS.photobooth.setup();
   NS.pass.setup();
-  NS.passUI.setup();
+  NS.pocket.setup();
+  NS.go.setup();
+  NS.cityMap.setup();
+  NS.interview.setup();
   NS.journey.setup();        // last: picks the opening scene and announces it to everyone above
+  NS.printLab.setup();
 })(window.OLDNEWS);

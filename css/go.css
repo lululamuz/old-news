@@ -1,0 +1,101 @@
+/* GO SEE FOR YOURSELF. — four type roles, three inks, one instruction. */
+
+.scene--go { z-index: 6; }
+.scene--go.is-peeling {
+  visibility: visible;
+  opacity: 0;
+  transform: translateY(-104%) rotate(-4deg);
+  transform-origin: 0 0;
+  transition: transform 1.05s cubic-bezier(.6, 0, .3, 1), opacity .5s ease .7s, visibility 0s linear 1.2s;
+}
+
+.go {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  align-items: center;
+  overflow: hidden;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+/* paper tooth on the yellow, part of the print not a screen overlay */
+.go::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--tx-speck) 0 0 / 200px 200px;
+  opacity: .12;
+  pointer-events: none;
+}
+
+.go__eyes { position: relative; height: 96px; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.go__eyes canvas { display: block; animation: eyes-run 40s linear infinite; }
+.go__eyes--bottom canvas { animation-direction: reverse; animation-duration: 46s; }
+@keyframes eyes-run { to { transform: translateX(-50%); } }
+.go.s4 .go__eyes { opacity: 1; }
+
+.go__line {
+  margin: 0;
+  padding: 0 4vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 .18em;
+  font-size: clamp(56px, 11.5vw, 190px);
+  line-height: .9;
+  text-align: center;
+}
+.go__w {
+  display: inline-block;
+  opacity: 0;
+  transform: scale(2.3) rotate(var(--r, -8deg));
+}
+.go__w--go  { color: var(--c-a); --mis-color: var(--c-ink); --mis-x: .05em; --mis-y: .04em; --r: -6deg; font-size: 1.05em; }
+.go__w--see { color: var(--c-ink); --r: 5deg; }
+.go__w--for { color: var(--c-ink); font-size: .62em; --r: -10deg; transform-origin: 50% 80%; }
+.go__w--you { color: var(--c-ink); font-size: 1.12em; --dot: .085em; transform: scale(2.3) scaleY(1.25); --r: 0deg; }
+.go.s1 .go__w--go,
+.go.s2 .go__w--see,
+.go.s3 .go__w--for,
+.go.s4 .go__w--you {
+  opacity: 1;
+  transform: rotate(calc(var(--r) * .35));
+  transition: transform .28s cubic-bezier(.2, 1.6, .4, 1), opacity .08s linear;
+}
+.go.s4 .go__w--you { transform: scaleY(1.25); }
+
+.go__sig {
+  margin: .2em 0 .6em;
+  text-align: right;
+  padding-right: 8vw;
+  font-size: clamp(26px, 3.4vw, 50px);
+  color: var(--c-a);
+  clip-path: inset(0 100% 0 0);
+}
+.go.s5 .go__sig { clip-path: inset(0 0 0 0); transition: clip-path 1.1s cubic-bezier(.45, 0, .2, 1); }
+
+.go__skip {
+  position: absolute;
+  right: 16px; top: 14px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-ink);
+  font: 600 14px/1 var(--f-text);
+  cursor: pointer;
+}
+.go__skip:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .go__line { flex-direction: column; align-items: center; font-size: 22vw; }
+  .go__eyes { height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go__w { opacity: 1; transform: none; }
+  .go__eyes, .go__sig { opacity: 1; clip-path: none; }
+  .go__eyes canvas { animation: none; }
+}

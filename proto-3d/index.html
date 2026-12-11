@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OLD NEWS — Integrated Residence (3D prototype)</title>
+  <link rel="stylesheet" href="css/proto.css">
+  <!-- Three.js r160 (pinned) from jsDelivr; swap these two URLs for local copies in ./vendor/ if needed -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive architectural model of an Integrated Residence. Drag to rotate, scroll to zoom, right-drag to pan."></canvas>
+
+  <!-- location labels, projected from 3D each frame -->
+  <div class="labels" id="labels" aria-label="Spaces in the building"></div>
+
+  <header class="top">
+    <p class="mark"><span class="mark__on">OLD NEWS</span> <span class="mark__sub">City model · prototype</span></p>
+    <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+  </header>
+
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
+  <p class="hint" id="hint" aria-hidden="true"></p>
+
+  <footer class="bar">
+    <button type="button" class="pill pill--main" id="toggle-open">Open the building</button>
+    <button type="button" class="pill" id="reset">Reset view</button>
+    <button type="button" class="pill" id="toggle-ao" aria-pressed="true">Soft shadows: on</button>
+    <p class="bar__help">Drag to turn · scroll to zoom · right-drag to pan · Esc to step back</p>
+  </footer>
+
+  <!-- the cinematic encounter (placeholder until the footage exists) -->
+  <section class="cinema" id="cinema" aria-label="Interview" hidden>
+    <div class="cinema__frame">
+      <video class="cinema__video" playsinline controls hidden></video>
+      <div class="cinema__placeholder">
+        <p class="cinema__kicker">INTERVIEW</p>
+        <h2 class="cinema__title"></h2>
+        <p class="cinema__note">Placeholder — the film for this encounter replaces this frame.</p>
+      </div>
+    </div>
+    <button type="button" class="pill pill--light" data-act="leave">← Back to the model</button>
+  </section>
+
+  <div class="loading" id="loading">
+    <p class="loading__mark">OLD NEWS</p>
+    <p class="loading__status" id="loading-status">Loading…</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

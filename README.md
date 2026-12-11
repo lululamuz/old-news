@@ -150,3 +150,31 @@ One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for te
 - The sclera retouch is still a flat tone and the iris sprite edge is crisp at full zoom.
 - The dots' scale was set by eye; the fashion polka-dot reference wasn't part of this handoff.
 - Reserved later-page palettes (Retro Pop, Electric Maximalism, blue/red dots) are not applied.
+
+## 3D prototype — Integrated Residence (`proto-3d/`)
+
+A separate development route. It does not touch the existing city map or any earlier page.
+Open `proto-3d/index.html` over http (for example `python3 -m http.server`). ES modules do not load from file://.
+Three.js r160 loads from jsDelivr through the import map in `index.html`.
+
+Flow (fully reversible: Esc, the breadcrumbs or "Back"):
+City overview → click the building / "Open the building" → façades slide away floor by floor → choose a space (label or click in the model) → Global Kitchen → "Go in" → cinematic placeholder.
+
+| File | Role |
+|---|---|
+| `js/config.js` | Everything tunable: model source, camera stations and orbit limits, locations (name, floor, anchor, camera view, `interview`), cutaway motion, cinema video URLs |
+| `js/stage.js` | Renderer, camera, OrbitControls, lights, studio environment, optional GTAO (off by default; toggled with "Soft shadows") |
+| `js/director.js` | Camera state machine and eased flights. Composed for 16:10 frames and steps back automatically in narrower windows |
+| `js/cutaway.js` | Staggered slide and fade of façade panels; works on any component's children |
+| `js/ui.js` | Labels, pick volumes, breadcrumbs, info card, cinema overlay |
+| `js/model/source.js` | **The only file that knows how the model is made** (procedural or GLB) |
+| `js/model/residence.js`, `kit.js`, `surroundings.js` | The procedural scale model |
+
+### Swapping in a Blender model
+1. In Blender, name the top node `IntegratedResidence` and its children `Roof, FrontFacade, SideFacade, StructuralFrame, PrivateApartments, IntegratedCare, SharedAmenities, GlobalKitchen, MarketAndPharmacy, Elevator, RooftopGarden`.
+   Façades that open should have one child per panel or floor.
+2. Export as GLB to `proto-3d/assets/integrated-residence.glb`.
+3. In `config.js` set `model.source: "glb"`. If the names differ, map them with `model.nameMap: { FrontFacade: "Facade_South" }`.
+Cameras, labels, cutaway and the interview flow stay as they are. Adjust only `locations[].anchor` / `view` if the geometry moves.
+
+Add `?debug` to the URL for an fps and state readout.

@@ -178,3 +178,11 @@ City overview → click the building / "Open the building" → façades slide aw
 Cameras, labels, cutaway and the interview flow stay as they are. Adjust only `locations[].anchor` / `view` if the geometry moves.
 
 Add `?debug` to the URL for an fps and state readout.
+
+### Plan B — Blender → GLB (tested)
+- `proto-3d/blender/build_residence.py` builds the residence in Blender 4.x–5.x and exports `integrated-residence.glb` and `.blend`. It was run in Blender 5.3.1.
+  Fixes over the first draft: glass is BLENDED so it exports as alphaMode BLEND; the emission socket name works across versions; the lift car carries `levels` as glTF extras; the script prints a component check; the output goes to `~/Downloads/OLD-NEWS-Blender-Test`.
+- Command line: `blender -b --factory-startup --python build_residence.py -- /abs/path/proto-3d/assets`
+- The artifact host cannot serve `.glb`, so `tools/glb_to_gltf_json.py` writes the same model as `assets/integrated-residence.gltf.json`, with its buffer embedded. `source.js` rebuilds that into a GLB in memory. Self-hosted, point `glbUrl` at the `.glb` directly.
+- `?model=glb` (default) or `?model=procedural`. The "Model" button reloads the same camera station with the other model.
+- GLB runtime metadata: the lift car (`Elevator_Car`) is reconnected with `config.elevatorLevels`, and interior lights come from `config.interiorLights`, because Blender lights are not exported.

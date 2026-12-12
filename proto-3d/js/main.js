@@ -12,6 +12,9 @@ import { UI } from "./ui.js";
 const status = document.getElementById("loading-status");
 const say = (t) => { if (status) status.textContent = t; };
 
+const params = new URLSearchParams(location.search);
+if (params.get("model") === "glb" || params.get("model") === "procedural") config.model.source = params.get("model");
+
 async function boot() {
   try { await document.fonts.load("600 64px 'DM Sans'"); } catch (e) {}
   say("Setting up the studio…");
@@ -44,6 +47,31 @@ async function boot() {
     aoBtn.setAttribute("aria-pressed", aoOn ? "true" : "false");
     aoBtn.textContent = aoOn ? "Soft shadows: on" : "Soft shadows: off";
   });
+
+  // compare models under the same camera and light: reload the same station with the other source
+  const modelBtn = document.getElementById("toggle-model");
+  const isGlb = model.source === "glb";
+  modelBtn.textContent = isGlb ? "Model: Blender GLB" : "Model: Procedural";
+  document.getElementById("model-info").textContent =
+    (isGlb ? "Blender GLB" : "Procedural") + ` · ${model.info.meshes} meshes · ${Math.round(model.info.triangles / 1000)}k tris` +
+    (model.components.Elevator && model.components.Elevator.userData.car ? " · lift connected" : " · lift missing") +
+    (model.info.fallback ? " · GLB failed (" + model.info.fallback.slice(0, 80) + "), showing procedural" : "");
+  modelBtn.addEventListener("click", () => {
+    const q = new URLSearchParams(location.search);
+    q.set("model", isGlb ? "procedural" : "glb");
+    const st = director.state === "cinema" ? "location" : director.state;
+    q.set("view", st);
+    if (director.location) q.set("loc", director.location); else q.delete("loc");
+    location.search = q.toString();
+  });
+  const startView = params.get("view"), startLoc = params.get("loc");
+  if (startView === "building" || startView === "cutaway") {
+    director.stack = startView === "cutaway" ? [{ state: "overview" }, { state: "building" }] : [{ state: "overview" }];
+    director.go(startView, null, { push: false });
+  } else if (startView === "location" && config.locations.some((l) => l.id === startLoc)) {
+    director.stack = [{ state: "overview" }, { state: "building" }, { state: "cutaway" }];
+    director.go("location", startLoc, { push: false });
+  }
 
   // small signs of life: the lift travels between floors, a HOP! shuttle passes by
   const car = model.components.Elevator && model.components.Elevator.userData.car;

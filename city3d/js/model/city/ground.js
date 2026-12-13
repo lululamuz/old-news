@@ -25,7 +25,7 @@ export function buildGround(M) {
   root.add(base.build({ castShadow: false }));
   // paving in world-metre UVs (the textured paver material repeats every 2.4 m)
   if (M.pavingV2) { for (const k of ["map", "roughnessMap", "normalMap"]) M.pavingV2[k].repeat.set(1, 1); }
-  root.add(plane(M, M.pavingV2 ? "pavingV2" : "stone", X0, Z0, X1, Z1, 0, 2.4));
+  root.add(M.stoneTile ? plane(M, "stoneTile", X0, Z0, X1, Z1, 0, 6) : plane(M, M.pavingV2 ? "pavingV2" : "stone", X0, Z0, X1, Z1, 0, 2.4));
 
   // asphalt: avenues A, B full width; cross streets C, D split around the avenues so no two layers coincide
   const asph = M.asphaltV2 ? "asphaltV2" : "asphalt";

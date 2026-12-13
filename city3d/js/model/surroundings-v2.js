@@ -25,6 +25,14 @@ function pbr(name, metres, { normal = 0.5, rough = 1, color = 0xffffff } = {}) {
 export function v2Materials(M) {
   M.pavingV2 = pbr("square_concrete_pavers", 2.4, { normal: 0.45 });
   M.asphaltV2 = pbr("asphalt_floor", 2.0, { normal: 0.35 });
+  // the city floor: pale marble slabs in a random ashlar pattern (one picture ≈ 6 m × 7.25 m); the picture doubles as
+  // a faint bump map so the joints read as slightly sunk
+  {
+    const t = new THREE.TextureLoader().load(`${TEX}stone_tiles_diff.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 6 / 7.25); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+    const bmp = t.clone(); bmp.colorSpace = THREE.NoColorSpace;
+    M.stoneTile = new THREE.MeshStandardMaterial({ color: 0xffffff, map: t, bumpMap: bmp, bumpScale: 0.6, roughness: 0.72, envMapIntensity: 0.55 });
+  }
   const std = (color, roughness = 0.9, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness, envMapIntensity: 0.5 }, o));
   Object.assign(M, {
     clothV2: [0xb8b2a6, 0x58616d, 0x8c6a58, 0x6b7563, 0xd8d3c8, 0x3a3c40, 0xa08d72, 0x7a5a60].map((c) => std(c, 0.92)),
@@ -124,7 +132,7 @@ export function addV2Surroundings(root, M) {
   // paving and road: swap the materials of the existing meshes (geometry and heights stay as fixed)
   root.traverse((o) => {
     if (!o.isMesh) return;
-    if (o.name === "ModelBase_stone") o.material = M.pavingV2;
+    if (o.name === "ModelBase_stone") o.material = M.stoneTile || M.pavingV2;
   });
   // the street as one textured plane (world-metre UVs), sitting in the asphalt layer
   const road = new THREE.Mesh(new THREE.PlaneGeometry(88.8, 8.2), M.asphaltV2);

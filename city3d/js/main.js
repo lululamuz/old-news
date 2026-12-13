@@ -245,7 +245,7 @@ async function boot() {
     if (k === "g") {
       const list = [0xffffff, 0xf0dcb8, 0xbdbab3, 0xe8b4a0, 0xc3cfb0, 0x6e6c69];
       reviewGround = (reviewGround + 1) % list.length;
-      for (const m of [M.pavingV2, M.stone]) if (m && m.color) m.color.setHex(list[reviewGround]);
+      for (const m of [M.stoneTile, M.pavingV2, M.stone]) if (m && m.color) m.color.setHex(list[reviewGround]);
     }
     // review only: Shift+B tries other paper colours around the model (not saved; reload to go back)
     if (k === "b") {

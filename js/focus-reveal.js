@@ -106,6 +106,7 @@
           var ch = document.createElement("span");
           ch.className = "r-ch";
           ch.textContent = words[w][k];
+          dealPattern(ch, blocks[b]);
           ws.appendChild(ch);
           items.push({ el: ch, kind: "ch" });
         }
@@ -114,6 +115,53 @@
       blocks[b].insertBefore(sr, inner);
     }
     total = items.length;
+  }
+
+  /* ---------- patterns and stickers ---------- */
+  var PATTERNS = ["solid", "dots", "stripes", "rings", "check", "solid", "dots"];
+  var lastPat = "";
+  function dealPattern(ch, block) {
+    var p;
+    do { p = PATTERNS[Math.floor(Math.random() * PATTERNS.length)]; } while (p === lastPat);
+    lastPat = p;
+    ch.dataset.pat = p;
+    ch.style.setProperty("--tilt", (Math.random() * 16 - 8).toFixed(1) + "deg");
+    // the second ink is the other magazine colour
+    ch.style.setProperty("--fill2", block.dataset.fill === "pink" ? "#C9D4FF" : "#FFC2DF");
+  }
+
+  var stickerLayer, stickers = 0;
+  var SHAPES = {
+    burst: '<use href="#burst-shape"/>',
+    dot: '<circle r="90"/>',
+    star: '<path d="M0-100 C12-24 24-12 100 0 C24 12 12 24 0 100 C-12 24-24 12-100 0 C-24-12-12-24 0-100Z"/>',
+    ring: '<circle r="78"/>',
+    half: '<path d="M-95 10 A95 95 0 0 1 95 10Z"/>'
+  };
+  var SHAPE_NAMES = Object.keys(SHAPES);
+  var STICKER_INKS = ["#FF007D", "#3155FF", "#F1F65B", "#FF2E2E", "#9FBFFF"];
+  function sticker(it) {
+    if (stickers >= (cfg.maxStickers || 18) || Math.random() > (cfg.stickerChance || 0.16)) return;
+    if (!stickerLayer) {
+      stickerLayer = document.createElement("div");
+      stickerLayer.className = "note-stickers";
+      stickerLayer.setAttribute("aria-hidden", "true");
+      note.appendChild(stickerLayer);
+    }
+    stickers++;
+    var r = it.el.getBoundingClientRect(), nr = note.getBoundingClientRect();
+    var name = SHAPE_NAMES[Math.floor(Math.random() * SHAPE_NAMES.length)];
+    var el = document.createElement("span");
+    el.className = "sticker sticker--" + name;
+    var size = r.height * (0.18 + Math.random() * 0.2);
+    // sit on a corner of the letter, half on it, half off
+    var cx = r.left - nr.left + (Math.random() < .5 ? r.width * 0.15 : r.width * 0.85);
+    var cy = r.top - nr.top + (Math.random() < .5 ? r.height * 0.22 : r.height * 0.8);
+    el.style.cssText = "left:" + cx.toFixed(0) + "px;top:" + cy.toFixed(0) + "px;--s:" + size.toFixed(0) + "px;--c:" +
+      STICKER_INKS[Math.floor(Math.random() * STICKER_INKS.length)] + ";--r0:" + (Math.random() * 360).toFixed(0) + "deg;--spin:" +
+      (18 + Math.random() * 20).toFixed(0) + "s;--dir:" + (Math.random() < .5 ? "360deg" : "-360deg");
+    el.innerHTML = '<svg viewBox="-100 -100 200 200">' + SHAPES[name] + "</svg>";
+    stickerLayer.appendChild(el);
   }
 
   // document-space centres, bucketed into a coarse grid for quick lookups
@@ -155,6 +203,7 @@
     if (it.on) return;
     it.on = true;
     it.el.classList.add(it.kind === "ch" ? "is-filled" : "is-clear");
+    if (it.kind === "ch") sticker(it);
     done++;
     if (done >= total) finish();
   }

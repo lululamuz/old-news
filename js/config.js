@@ -45,6 +45,8 @@ OLDNEWS.config = {
 
 // ---------- Page 02 · Editor's Note ----------
 OLDNEWS.config.note = {
+  stickerChance: 0.16,   // share of display letters that pop out a little printed shape when they fill
+  maxStickers: 18,       // at most this many shapes on the page
   focusRadius: 125,        // CSS px around the cursor that comes into focus
   touchRadius: 95,         // the same for a finger
   autoRevealAt: 0.7,       // once 70% has been read, the rest sharpens by itself

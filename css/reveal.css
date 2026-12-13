@@ -30,25 +30,72 @@
   transition-delay: 0s, 0s, .55s;
 }
 
-/* outlined display letters fill from the baseline up with solid blue */
+/* outlined display letters: each one is stamped with a print pattern (dots, stripes, rings, a solid
+   burst from the middle) in a quick pop — js/focus-reveal.js deals the patterns and the second ink */
+@property --k { syntax: "<number>"; inherits: true; initial-value: 0; }
+
 .r-ch {
+  --k: 0;
+  --ink2: var(--fill2, var(--pink));
+  display: inline-block;
   /* glyphs overhang their advance box: widen the painted area without moving the letters */
   padding: .14em .12em;
   margin: 0 -.12em;
-  background-image: linear-gradient(to top, var(--fill, var(--blue)) 50%, transparent 50%);
-  background-size: 100% 200%;
-  background-position: 0 0;
   -webkit-background-clip: text;
           background-clip: text;
   -webkit-text-fill-color: transparent;
-  transition:
-    background-position 1.25s cubic-bezier(.65, 0, .35, 1),
-    -webkit-text-stroke-color 1.1s ease .35s;
+  transition: --k .38s cubic-bezier(.3, 1.4, .5, 1), -webkit-text-stroke-color .2s ease;
 }
 .r-ch.is-filled {
-  background-position: 0 100%;
+  --k: 1;
   -webkit-text-stroke-color: var(--fill, var(--blue));
+  animation: r-stamp .42s cubic-bezier(.3, 1.6, .5, 1) both;
 }
+@keyframes r-stamp {
+  0%   { transform: scale(1.22) rotate(var(--tilt, -6deg)); }
+  100% { transform: none; }
+}
+/* solid: a disc of ink bursts out from the middle of the letter */
+.r-ch[data-pat="solid"] {
+  background-image: radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) calc(var(--k) * 75%), transparent calc(var(--k) * 75% + .5%));
+}
+/* dots: polka dots that swell into place, on a pale second ink */
+.r-ch[data-pat="dots"] {
+  background-image:
+    radial-gradient(circle, var(--fill, var(--blue)) calc(var(--k) * 34%), transparent calc(var(--k) * 34% + 4%)),
+    linear-gradient(color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent), color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent));
+  background-size: .19em .19em, 100% 100%;
+}
+/* stripes: diagonal bars that thicken */
+.r-ch[data-pat="stripes"] {
+  background-image: repeating-linear-gradient(-45deg, var(--fill, var(--blue)) 0 calc(var(--k) * .065em), transparent calc(var(--k) * .065em) .11em);
+}
+/* rings: concentric circles, like a target */
+.r-ch[data-pat="rings"] {
+  background-image: repeating-radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) 0 calc(var(--k) * .06em), transparent calc(var(--k) * .06em) .12em);
+}
+/* check: a two-ink chequer that snaps in */
+.r-ch[data-pat="check"] {
+  --a: color-mix(in srgb, var(--fill, var(--blue)) calc(var(--k) * 100%), transparent);
+  --b: color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent);
+  background-image: conic-gradient(var(--a) 25%, var(--b) 0 50%, var(--a) 0 75%, var(--b) 0);
+  background-size: calc(.22em * (2 - var(--k))) calc(.22em * (2 - var(--k)));
+}
+
+/* stickers: small printed shapes that pop out of a few letters and stay on the page */
+.note-stickers { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.sticker {
+  position: absolute;
+  width: var(--s); height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  color: var(--c);
+  mix-blend-mode: multiply;
+  animation: sticker-pop .5s cubic-bezier(.3, 1.7, .5, 1) both, sticker-turn var(--spin, 26s) linear .5s infinite;
+}
+.sticker svg { display: block; width: 100%; height: 100%; fill: currentColor; overflow: visible; }
+.sticker--ring svg { fill: none; stroke: currentColor; stroke-width: 22; }
+@keyframes sticker-pop { 0% { transform: scale(0) rotate(var(--r0)); } 100% { transform: scale(1) rotate(var(--r0)); } }
+@keyframes sticker-turn { from { rotate: 0deg; } to { rotate: var(--dir, 360deg); } }
 
 /* the OLD NEWS wordmark goes pink, like the masthead's price bursts */
 .wordmark .r-w.is-clear { color: var(--pink); transition-delay: 0s, 0s, .55s; }
@@ -117,6 +164,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .r-w { filter: none; -webkit-text-fill-color: currentColor; }
+  .r-ch, .r-ch.is-filled { transition: none; animation: none; }
+  .sticker { animation: none; }
 }
 
 @media (max-width: 760px) {

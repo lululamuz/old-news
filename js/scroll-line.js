@@ -93,7 +93,7 @@
     if (sig) {
       var sr = sig.getBoundingClientRect();
       if (pts.length) pts.pop();                         // the sign-off block itself is replaced by the name
-      pts.push({ x: sr.left - nr.left + sr.width * 0.35, y: sr.top - nr.top - 30 });
+      pts.push({ x: Math.min(W - 16, sr.right - nr.left + 46), y: sr.top - nr.top - 18 });   // come in from the right
       pts.push({ x: sr.right - nr.left + 26, y: sr.top - nr.top + sr.height * 0.5 });
     }
     pts = pts.filter(function (p, i) { return i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 30; });
@@ -119,10 +119,11 @@
     var cut = "";
     Array.prototype.forEach.call(note.querySelectorAll(".ink-paper"), function (el) {
       var lh = parseFloat(getComputedStyle(el).lineHeight) || 0;
+      var tight = !!el.closest(".signoff");               // the sign-off: cut out just the ink, not the script's tall box
       Array.prototype.forEach.call(el.getClientRects(), function (r) {
         if (r.width < 1) return;
-        var extra = Math.max(3, (lh - r.height) / 2 + 2);
-        cut += '<rect x="' + f(r.left - nr.left - 6) + '" y="' + f(r.top - nr.top - extra) + '" width="' + f(r.width + 12) + '" height="' + f(r.height + extra * 2) + '" rx="4"/>';
+        var extra = tight ? -r.height * 0.18 : Math.max(3, (lh - r.height) / 2 + 2), side = tight ? 2 : 6;
+        cut += '<rect x="' + f(r.left - nr.left - side) + '" y="' + f(r.top - nr.top - extra) + '" width="' + f(r.width + side * 2) + '" height="' + f(r.height + extra * 2) + '" rx="4"/>';
       });
     });
     shapesG_mask.innerHTML = cut;

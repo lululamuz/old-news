@@ -49,8 +49,8 @@ export function build(M) {
 
   // ---- kindergarten (west): two floors, low windows, a fenced playground on the garden side
   const k = new Builder("Kindergarten", M);
-  k.slab("plasterWarm", -46, -18, -22, 8, 3.6, 3.6, 1.2); k.slab("plasterWarm", -46, -18, -22, 8, 7.0, 3.2, 1.2);
-  k.slab("roofGrey", -46.4, -18.4, -21.6, 8.4, 7.4, 0.4, 1.4);
+  k.slab("facOchre", -46, -18, -22, 8, 3.6, 3.6, 1.2); k.slab("facRose", -46, -18, -22, 8, 7.0, 3.2, 1.2);   // kindergarten: ochre and rose
+  k.slab("grass", -46.4, -18.4, -21.6, 8.4, 7.4, 0.4, 1.4);
   windowBand(k, -45, -23, 0.6, 2.2, 8.02, { seed: 61, lit: 0.4, frame: "timber" });
   windowBand(k, -45, -23, 4.2, 2.0, 8.02, { seed: 62, lit: 0.4, frame: "timber" });
   windowBand(k, -17, 7, 0.6, 2.2, -21.98, { face: "x", seed: 63, lit: 0.4, frame: "timber" });
@@ -62,8 +62,8 @@ export function build(M) {
   plate(root, "child", -34, 3.0, 8.06, 0.8, 0, "#c8892a");
   // ---- residential care home (east): three floors, a terrace that opens onto the garden path
   const c = new Builder("CareHome", M);
-  for (let f = 0; f < 3; f++) c.slab(f === 0 ? "stoneBase" : "plasterCool", 30, -26, 50, 22, f * 3.4 + 3.4, 3.4, 1.4);
-  c.slab("roofGrey", 29.6, -26.4, 50.4, 22.4, 10.6, 0.4, 1.6);
+  for (let f = 0; f < 3; f++) c.slab(f === 0 ? "stoneBase" : "facSage", 30, -26, 50, 22, f * 3.4 + 3.4, 3.4, 1.4);   // care home: sage
+  c.slab("roofDeck", 29.6, -26.4, 50.4, 22.4, 10.6, 0.4, 1.6);
   for (let f = 0; f < 3; f++) windowBand(c, -24, 20, 0.7 + f * 3.4, 2.2, 29.98, { face: "x", seed: 70 + f, lit: 0.55 });
   c.slab("timber", 26, -10, 30, 6, 0.25, 0.25, 0.3);
   for (let f = 1; f < 3; f++) { c.box("glassRail", 29.6, f * 3.4, -22, 0.04, 1.0, 40); c.box("alu", 29.55, f * 3.4 + 1.0, -22, 0.08, 0.05, 40); }

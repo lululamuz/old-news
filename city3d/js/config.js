@@ -152,13 +152,13 @@ export const config = {
   // ---------------------------------------------------------------- light: narrative time of day (no real clock)
   // bg: the bright paper around the model, matched to the magazine (day = the cover's lemon yellow)
   times: {
-    morning: { clock: "08:10", sun: [-120, 70, 90], sunColor: 0xffe2c0, sun_i: 2.3, hemiSky: 0xeef0f4, hemiGround: 0x8a7e6c, hemi_i: 0.8, bg: 0xf6f8ae, exposure: 0.86,
+    morning: { fog: 0xe6e5e0, clock: "08:10", sun: [-120, 70, 90], sunColor: 0xffe2c0, sun_i: 2.3, hemiSky: 0xeef0f4, hemiGround: 0x8a7e6c, hemi_i: 0.8, bg: 0xf6f8ae, exposure: 0.86,
       windows: 0.15, lamps: 0, neon: 0, interior: 0.7, env: 0.9 },
-    day: { clock: "13:20", sun: [-60, 120, 70], sunColor: 0xfff1de, sun_i: 2.8, hemiSky: 0xf4efe6, hemiGround: 0x857a68, hemi_i: 0.85, bg: 0xf1f65b, exposure: 0.84,
+    day: { fog: 0xe2e0da, clock: "13:20", sun: [-60, 120, 70], sunColor: 0xfff1de, sun_i: 2.8, hemiSky: 0xf4efe6, hemiGround: 0x857a68, hemi_i: 0.85, bg: 0xf1f65b, exposure: 0.84,
       windows: 0.05, lamps: 0, neon: 0, interior: 0.6, env: 1 },
-    evening: { clock: "18:40", sun: [140, 40, 60], sunColor: 0xffa060, sun_i: 1.7, hemiSky: 0xd8b8a8, hemiGround: 0x5a4a44, hemi_i: 0.55, bg: 0xff9f86, exposure: 0.92,
+    evening: { fog: 0xcfc0b6, clock: "18:40", sun: [140, 40, 60], sunColor: 0xffa060, sun_i: 1.7, hemiSky: 0xd8b8a8, hemiGround: 0x5a4a44, hemi_i: 0.55, bg: 0xff9f86, exposure: 0.92,
       windows: 0.7, lamps: 0.7, neon: 0.5, interior: 1.1, env: 0.45 },
-    night: { clock: "22:50", sun: [80, 140, -60], sunColor: 0x8ea4d8, sun_i: 0.35, hemiSky: 0x3a4566, hemiGround: 0x15161c, hemi_i: 0.26, bg: 0x1d2750, exposure: 1.0,
+    night: { fog: 0x1d2750, clock: "22:50", sun: [80, 140, -60], sunColor: 0x8ea4d8, sun_i: 0.35, hemiSky: 0x3a4566, hemiGround: 0x15161c, hemi_i: 0.26, bg: 0x1d2750, exposure: 1.0,
       windows: 1.0, lamps: 1.0, neon: 1.0, interior: 1.6, env: 0.12 }
   },
 

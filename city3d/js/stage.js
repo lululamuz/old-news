@@ -17,7 +17,7 @@ export async function createStage(canvas, config) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf1f65b);
-  scene.fog = new THREE.Fog(0xf1f65b, 520, 1150);
+  scene.fog = new THREE.Fog(0xe2e0da, 520, 1150);
 
   // a neutral studio environment for reflections in glass and metal
   const pmrem = new THREE.PMREMGenerator(renderer);

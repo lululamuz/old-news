@@ -21,15 +21,15 @@ export function build(M) {
     s.box("glassRail", -8, y, -10, 16, 1.05, 0.04); s.box("glassRail", -8, y, 9.96, 16, 1.05, 0.04);
     s.box("glassRail", -8, y, -10, 0.04, 1.05, 20); s.box("glassRail", 7.96, y, -10, 0.04, 1.05, 20);
   }
-  s.slab("roofGrey", X0, Z0, X1, Z1, L[3] + 0.45, 0.45, 1.2);
+  s.slab("grass", X0, Z0, X1, Z1, L[3] + 0.45, 0.45, 1.2);   // a green roof over the mall
   s.box("glass", -8, L[3] + 0.45, -10, 16, 0.9, 20);                                    // skylight
   for (let i = 0; i <= 8; i++) s.box("alu", -8 + i * 2, L[3] + 1.3, -10, 0.06, 0.06, 20);
   // back and side walls: pale concrete with window bands
   for (let f = 0; f < 3; f++) {
     const y = L[f];
-    s.box("concretePale", X0 - 0.3, y, Z0, 0.3, 4.4, Z1 - Z0);
-    s.box("concretePale", X1, y, Z0, 0.3, 4.4, Z1 - Z0);
-    s.box("concretePale", X0, y, Z0 - 0.3, X1 - X0, 4.4, 0.3);
+    s.box("facTerracotta", X0 - 0.3, y, Z0, 0.3, 4.4, Z1 - Z0);      // terracotta cladding on the sides and back
+    s.box("facTerracotta", X1, y, Z0, 0.3, 4.4, Z1 - Z0);
+    s.box("facTerracotta", X0, y, Z0 - 0.3, X1 - X0, 4.4, 0.3);
     if (f > 0) {
       windowBand(s, Z0 + 2, Z1 - 4, y + 1.2, 2.2, X0 - 0.31, { face: "x", seed: 11 + f, lit: 0.5 });
       windowBand(s, Z0 + 2, Z1 - 4, y + 1.2, 2.2, X1 + 0.31, { face: "x", seed: 21 + f, lit: 0.5 });

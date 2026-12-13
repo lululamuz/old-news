@@ -17,7 +17,7 @@ export class TimeOfDay {
     return {
       sun: new THREE.Vector3(...p.sun), sunColor: new THREE.Color(p.sunColor), sun_i: p.sun_i,
       hemiSky: new THREE.Color(p.hemiSky), hemiGround: new THREE.Color(p.hemiGround), hemi_i: p.hemi_i,
-      bg: new THREE.Color(p.bg), exposure: p.exposure, windows: p.windows, lamps: p.lamps, neon: p.neon, interior: p.interior,
+      bg: new THREE.Color(p.bg), fog: new THREE.Color(p.fog === undefined ? 0xe2e0da : p.fog), exposure: p.exposure, windows: p.windows, lamps: p.lamps, neon: p.neon, interior: p.interior,
       env: p.env === undefined ? 1 : p.env
     };
   }
@@ -45,7 +45,7 @@ export class TimeOfDay {
   }
   presetLike(c) {
     return { sun: c.sun.toArray(), sunColor: c.sunColor.getHex(), sun_i: c.sun_i, hemiSky: c.hemiSky.getHex(), hemiGround: c.hemiGround.getHex(), hemi_i: c.hemi_i,
-      bg: c.bg.getHex(), exposure: c.exposure, windows: c.windows, lamps: c.lamps, neon: c.neon, interior: c.interior, env: c.env };
+      bg: c.bg.getHex(), fog: c.fog.getHex(), exposure: c.exposure, windows: c.windows, lamps: c.lamps, neon: c.neon, interior: c.interior, env: c.env };
   }
   update(dt) {
     if (this.t >= 1 || !this.to) return;
@@ -53,7 +53,7 @@ export class TimeOfDay {
     const e = this.t * this.t * (3 - 2 * this.t), a = this.from, b = this.to, c = this.cur;
     c.sun.lerpVectors(a.sun, b.sun, e);
     c.sunColor.copy(a.sunColor).lerp(b.sunColor, e); c.hemiSky.copy(a.hemiSky).lerp(b.hemiSky, e);
-    c.hemiGround.copy(a.hemiGround).lerp(b.hemiGround, e); c.bg.copy(a.bg).lerp(b.bg, e);
+    c.hemiGround.copy(a.hemiGround).lerp(b.hemiGround, e); c.bg.copy(a.bg).lerp(b.bg, e); c.fog.copy(a.fog).lerp(b.fog, e);
     for (const k of ["sun_i", "hemi_i", "exposure", "windows", "lamps", "neon", "interior", "env"]) c[k] = lerp(a[k], b[k], e);
     this.apply();
   }
@@ -61,7 +61,7 @@ export class TimeOfDay {
     const { stage, M } = this, c = this.cur;
     stage.sun.position.copy(c.sun).setLength(320); stage.sun.color.copy(c.sunColor); stage.sun.intensity = c.sun_i;
     stage.hemi.color.copy(c.hemiSky); stage.hemi.groundColor.copy(c.hemiGround); stage.hemi.intensity = c.hemi_i;
-    stage.scene.background.copy(c.bg); if (stage.scene.fog) stage.scene.fog.color.copy(c.bg);
+    stage.scene.background.copy(c.bg); if (stage.scene.fog) stage.scene.fog.color.copy(c.fog);   // haze is neutral, not the paper colour
     stage.renderer.toneMappingExposure = c.exposure;
     const N = this.night || M.nightMats || {};
     for (const m of N.windows || []) m.emissiveIntensity = 3.0 * c.windows;

@@ -19,15 +19,15 @@ export function build(M) {
   s.box("stoneBase", X0 - 0.3, 0.3, Z0, 0.3, H1 - 0.3, Z1 - Z0); s.box("stoneBase", X1, 0.3, Z0, 0.3, H1 - 0.3, Z1 - Z0);
   for (let i = 0; i <= 104; i++) s.box("timber", X0 + i * 0.5 - 0.03, H1, Z0 - 0.35, 0.06, H2 - H1, 0.12);
   for (let i = 0; i <= 88; i++) { s.box("timber", X0 - 0.4, H1, Z0 + i * 0.5 - 0.03, 0.12, H2 - H1, 0.06); s.box("timber", X1 + 0.28, H1, Z0 + i * 0.5 - 0.03, 0.12, H2 - H1, 0.06); }
-  s.box("plasterWarm", X0 - 0.1, H1, Z0 - 0.2, X1 - X0 + 0.2, H2 - H1, 0.1);
-  s.box("plasterWarm", X0 - 0.2, H1, Z0, 0.1, H2 - H1, Z1 - Z0); s.box("plasterWarm", X1 + 0.1, H1, Z0, 0.1, H2 - H1, Z1 - Z0);
+  s.box("timberDark", X0 - 0.1, H1, Z0 - 0.2, X1 - X0 + 0.2, H2 - H1, 0.1);      // upper walls in dark timber
+  s.box("timberDark", X0 - 0.2, H1, Z0, 0.1, H2 - H1, Z1 - Z0); s.box("timberDark", X1 + 0.1, H1, Z0, 0.1, H2 - H1, Z1 - Z0);
   windowBand(s, Z0 + 3, Z1 - 3, 1.2, 1.8, X0 - 0.31, { face: "x", seed: 41, lit: 0.6 });
   // a low, deep roof with a soft overhang (the sentō silhouette, without ornament)
   const roofG = new THREE.Group(); roofG.name = "Bath_Roof";
   const r = new Builder("Bath_RoofPanel", M);
-  r.slab("roofGrey", X0 - 2.4, Z0 - 2.4, X1 + 2.4, Z1 + 2.4, H2 + 0.5, 0.5, 2.2);
+  r.slab("facCharcoal", X0 - 2.4, Z0 - 2.4, X1 + 2.4, Z1 + 2.4, H2 + 0.5, 0.5, 2.2);   // a dark slate roof
   r.slab("timber", X0 - 2.3, Z0 - 2.3, X1 + 2.3, Z1 + 2.3, H2 + 0.02, 0.06, 2.1);
-  r.box("roofGrey", -8, H2 + 0.5, -6, 16, 1.2, 12);                                        // a raised lantern for steam
+  r.box("timber", -8, H2 + 0.5, -6, 16, 1.2, 12);                                        // a raised lantern for steam
   windowBand(r, -8, 8, H2 + 0.6, 0.9, 6.02, { seed: 4, lit: 0.8 });
   r.cyl("concretePale", 14, H2 + 0.5, -12, 0.5, 0.6, 5.5, 16);                               // the chimney of the bath boilers
   const roofPanel = { obj: r.build({ cloneMaterials: true }), move: [0, 11, -6], delay: 0.18 };
@@ -48,7 +48,7 @@ export function build(M) {
     b.box("timber", X0, H1 - 0.6, Z1 - 0.1, X1 - X0, 0.12, 0.2);
   }, [0, -0.3, 9], 0.08));
   panels.push(panel("Bath_Front_L1", M, (b) => {
-    b.box("plasterWarm", X0, H1, Z1 - 0.2, X1 - X0, H2 - H1, 0.1);
+    b.box("timberDark", X0, H1, Z1 - 0.2, X1 - X0, H2 - H1, 0.1);
     for (let i = 0; i <= 104; i++) b.box("timber", X0 + i * 0.5 - 0.03, H1, Z1, 0.06, H2 - H1, 0.12);
   }, [0, -0.3, 9], 0));
   panels.slice(1).forEach((p) => root.add(p.obj));

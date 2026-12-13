@@ -6,9 +6,14 @@ import { Builder, roundedSlab, leafBall } from "../kit.js";
 import { windowBand, plate } from "../places/common.js";
 
 const FL = 3.2;   // floor height
+// ordinary homes get a façade colour each (by seed): muted mineral tones, with a contrasting band at the base
+const FACADES = ["facTerracotta", "facSage", "facDustyBlue", "facOchre", "facRose", "facCream", "facTeal", "facSlate", "facBrick", "facCharcoal"];
+const DOORS = ["doorRed", "doorBlue", "doorGreen", "doorYellow"];
+const pick = (list, seed) => list[((seed * 7 + 3) % list.length + list.length) % list.length];
 
 // front: which side faces the street: "+z" | "-z" | "+x" | "-x"
 function apartments(b, x0, z0, x1, z1, floors, seed, mat = "plasterWarm", front = "+z") {
+  if (mat === "plasterWarm" || mat === "plasterCool") mat = pick(FACADES, seed);   // the plain ones get a colour
   b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 1.6), "stoneBase", 0, -0.06, 0);
   for (let f = 0; f < floors; f++) {
     const y = 0.5 + f * FL;
@@ -24,16 +29,45 @@ function apartments(b, x0, z0, x1, z1, floors, seed, mat = "plasterWarm", front 
       const fz = front === "-z" ? z0 - 1.2 : z1;
       b.box("concretePale", x0 + 2, y - 0.04, fz, x1 - x0 - 4, 0.14, 1.2);
       b.box("glassRail", x0 + 2, y + 0.1, front === "-z" ? z0 - 1.2 : z1 + 1.16, x1 - x0 - 4, 0.9, 0.04);
+      // planters along some balconies
+      if ((seed + f) % 3 === 0) for (let px = x0 + 3; px < x1 - 3; px += 4.5) b.box("grass", px, y + 0.1, front === "-z" ? z0 - 1.0 : z1 + 0.6, 1.2, 0.35, 0.4);
     }
   }
-  b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.4, 1.5), "roofGrey", 0, 0.5 + floors * FL - 0.06, 0);
+  // entrance: a coloured door and canopy on the street side
+  {
+    const fz = front === "-z" ? z0 - 0.06 : z1 + 0.02, cx = (x0 + x1) / 2, door = pick(DOORS, seed + 1);
+    b.box(door, cx - 1.1, 0.5, fz, 2.2, 2.5, 0.06);
+    b.box(door, cx - 1.8, 3.1, front === "-z" ? z0 - 1.4 : z1, 3.6, 0.14, 1.4);
+  }
+  const top = 0.5 + floors * FL - 0.06;
+  b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.4, 1.5), "roofGrey", 0, top, 0);
+  roof(b, x0, z0, x1, z1, top + 0.4, seed);
   return 0.5 + floors * FL + 0.4;
+}
+
+// what's on the roof: a green roof, solar panels, or a shared terrace with a pergola (by seed); plus a plant room
+function roof(b, x0, z0, x1, z1, y, seed) {
+  const w = x1 - x0, d = z1 - z0, kind = ((seed * 5) % 3 + 3) % 3;
+  if (kind === 0) {                                   // green roof with a path
+    b.box("grass", x0 + 1, y, z0 + 1, w - 2, 0.12, d - 2);
+    b.box("concretePale", x0 + 1, y + 0.02, z0 + d / 2 - 0.6, w - 2, 0.13, 1.2);
+  } else if (kind === 1) {                            // rows of solar panels, tilted south
+    for (let zz = z0 + 1.5; zz < z1 - 2; zz += 2.6)
+      b.add(new THREE.BoxGeometry(w - 4, 0.08, 1.6), "solar", (x0 + x1) / 2, y + 0.55, zz + 0.8, 0, -0.35, 0);
+  } else {                                            // shared terrace: timber deck, pergola, a few planters
+    b.box("roofDeck", x0 + 1.5, y, z0 + 1.5, Math.min(14, w - 3), 0.1, d - 3);
+    const px0 = x0 + 2, pz0 = z0 + 2, pw = Math.min(10, w - 6), pd = Math.min(6, d - 4);
+    for (const [px, pz] of [[px0, pz0], [px0 + pw, pz0], [px0, pz0 + pd], [px0 + pw, pz0 + pd]]) b.box("timber", px, y, pz, 0.2, 2.4, 0.2);
+    for (let i = 0; i <= 6; i++) b.box("timber", px0, y + 2.4, pz0 + (pd * i) / 6, pw + 0.2, 0.12, 0.12);
+    for (let i = 0; i < 3; i++) b.box("grass", x1 - 3.5 - i * 2.2, y, z1 - 2.6, 1.6, 0.6, 1.6);
+  }
+  b.box("concretePale", x1 - 6, y, z0 + 1, 4, 2.2, 3);   // stair / plant room
 }
 
 function shopRow(b, x0, z0, x1, z1, seed, front = "+z", accents = ["accentLime", "accentOrange", "accentBlue", "fabricSage"]) {
   const fz = front === "-z" ? z0 : z1, dir = front === "-z" ? -1 : 1;
   b.add(roundedSlab(x0, z0, x1, z1, 3.6, 0.8), "plasterCool", 0, 0, 0);
-  b.add(roundedSlab(x0, z0, x1, z1, 2.8, 0.8), "plasterWarm", 0, 3.7, 0);
+  b.add(roundedSlab(x0, z0, x1, z1, 2.8, 0.8), pick(FACADES, seed + 5), 0, 3.7, 0);
   b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.3, 0.9), "roofGrey", 0, 6.5, 0);
   const n = Math.max(1, Math.round((x1 - x0) / 7)), w = (x1 - x0) / n;
   for (let i = 0; i < n; i++) {
@@ -107,9 +141,19 @@ export function buildBackground(M) {
   add("apts-s2", "Apartments", "Ordinary homes; people of every age live here.", 70, 104, 150, 126, apartments(b, 70, 108, 150, 126, 2, 17, "plasterCool", "-z"));
   add("apts-s3", "Apartments", "Ordinary homes; people of every age live here.", -42, 106, 46, 126, apartments(b, -42, 110, 46, 126, 2, 18, "brickWarm", "-z"));
 
-  // a few street trees, restrained
+  // street trees: rows along every pavement, gaps at crossings and around the residence plaza
   const t = new Builder("StreetTrees", M);
   const trees = [[-130, 13], [-90, 13], [-30, 27], [40, 27], [90, 13], [130, 13], [-120, -68], [-40, -55], [30, -68], [120, -55], [-50.4, 60], [52, -30], [-50.4, -90], [52, 90]];
+  const near = (x, z, d) => trees.some(([a, c]) => Math.hypot(a - x, c - z) < d);
+  const crossX = [-57.9, 57.9], crossZ = [19.6, -61.9];
+  for (const z of [13, 27, -68, -55]) for (let x = -156; x <= 156; x += 17) {
+    if (crossX.some((c) => Math.abs(x - c) < 11) || (Math.abs(x) < 36 && z > 0) || near(x, z, 9)) continue;
+    trees.push([x, z]);
+  }
+  for (const x of [-50.4, -65.4, 50.2, 65.6]) for (let z = -122; z <= 126; z += 17) {
+    if (crossZ.some((c) => Math.abs(z - c) < 11) || near(x, z, 9)) continue;
+    trees.push([x, z]);
+  }
   trees.forEach(([x, z], i) => {
     t.cyl("barkV2", x, 0, z, 0.08, 0.13, 3.4, 8);
     t.add(leafBall(1.4, i * 3 + 1, 1), i % 4 === 0 ? "blossomV2" : "leafV2", x, 4.4, z);

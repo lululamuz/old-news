@@ -7,6 +7,7 @@ import { createStage } from "./stage.js";
 import { makeMaterials } from "./materials.js";
 import { loadResidence, setOpacity } from "./model/source.js";
 import { buildSurroundings } from "./model/surroundings.js";
+import { v2Materials } from "./model/surroundings-v2.js";
 import { cityMaterials } from "./model/places/common.js";
 import { buildGround, buildStops } from "./model/city/ground.js";
 import { buildBackground } from "./model/city/background.js";
@@ -51,6 +52,7 @@ async function boot() {
   say("Setting up the studio…");
   const stage = await createStage(document.getElementById("stage"), config);
   const M = makeMaterials(stage.renderer);
+  v2Materials(M);   // the people and paving materials, before anything is built
 
   say("Building the Integrated Residence…");
   const resCfg = { ...config, model: { ...config.model, urls: config.model.urls, source: params.get("model") || "procedural" } };

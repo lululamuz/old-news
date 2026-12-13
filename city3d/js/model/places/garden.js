@@ -110,7 +110,7 @@ export function build(M) {
   // round sandpit with a parasol and buckets
   k.cyl("timber", -25.6, 0, 13.5, 2.2, 2.2, 0.36, 36); k.cyl("sand", -25.6, 0, 13.5, 1.95, 1.95, 0.38, 36);
   k.cyl("metalDark", -24.4, 0, 12.6, 0.04, 0.04, 2.7, 6); k.add(new THREE.ConeGeometry(1.7, 0.55, 10), "playRed", -24.4, 2.9, 12.6);
-  k.cyl("playBlue", -26.3, 0.38, 14.2, 0.16, 0.12, 0.22, 10); k.cyl("playYellow", -25.1, 0.38, 14.6, 0.14, 0.11, 0.2, 10);
+  k.cyl("playBlue", -27.2, 0.38, 13.0, 0.16, 0.12, 0.22, 10); k.cyl("playYellow", -25.1, 0.38, 14.6, 0.14, 0.11, 0.2, 10);
   // spring riders
   [[-31.4, 15.3, "kgMint"], [-29.2, 15.5, "playYellow"]].forEach(([x, z, m]) => {
     k.cyl("metalDark", x, 0.08, z, 0.07, 0.07, 0.42, 8);
@@ -143,8 +143,8 @@ export function build(M) {
 
   // ---- people: gardeners of all ages, children from next door, a care-home resident on the terrace
   const P = [
-    [-13, 0, -20.6, Math.PI, "older", false], [-8.6, 0, -14.1, Math.PI, "older", false], [-4, 0, -20.6, Math.PI, "child", false], [-3, 0, -19.6, Math.PI, "adult", false],
-    [10, 0, -14.1, Math.PI, "older", false], [14.6, 0, -7.6, Math.PI, "adult", false], [18.6, 0, -20.6, Math.PI, "older", false], [15, 0, 9.6, 0, "older", true],
+    [-13, 0, -19.8, Math.PI, "older", false], [-8.6, 0, -13.3, Math.PI, "older", false], [-4, 0, -19.8, Math.PI, "child", false], [-3, 0, -19.6, Math.PI, "adult", false],
+    [10, 0, -13.3, Math.PI, "older", false], [14.6, 0, -6.8, Math.PI, "adult", false], [18.6, 0, -19.8, Math.PI, "older", false], [15, 0, 9.6, 0, "older", true],
     [17.4, 0, 9.6, 0, "adult", true], [16, 0, 11.4, Math.PI, "older", true], [-11, 0.35, 9.4, 0, "older", false], [-29.4, 0.1, 14.3, 0.4, "child", false], [-39, 1.57, 10.5, 0, "child", false], [-34.3, 0.11, 12.4, 0, "child", false], [-24.6, 0.38, 13.9, -2.4, "child", false], [-23.3, 0.06, 10.6, -Math.PI / 2, "older", true],
     [-26.5, 0.38, 14.6, 2.2, "child", false], [27.6, 0.25, -2, -Math.PI / 2, "older", true], [27.4, 0.25, 2, -Math.PI / 2, "older", false], [-2, 0, -4, Math.PI, "older", true]
   ];

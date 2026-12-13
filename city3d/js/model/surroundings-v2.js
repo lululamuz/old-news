@@ -2,7 +2,7 @@
 // real CC0 paving and asphalt (Poly Haven, toned), proportioned figures of different ages, a few natural trees,
 // timber benches on concrete blocks, and one HOP! vehicle. The rest of the base stays as it was.
 import * as THREE from "three";
-import { Builder, leafBall } from "./kit.js";
+import { Builder, leafBall, hooks } from "./kit.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const TEX = "assets/tex/";
@@ -23,6 +23,7 @@ function pbr(name, metres, { normal = 0.5, rough = 1, color = 0xffffff } = {}) {
 }
 
 export function v2Materials(M) {
+  if (M.clothV2) return;
   M.pavingV2 = pbr("square_concrete_pavers", 2.4, { normal: 0.45 });
   M.asphaltV2 = pbr("asphalt_floor", 2.0, { normal: 0.35 });
   // the city floor: pale marble slabs in a random ashlar pattern (one picture ≈ 6 m × 7.25 m); the picture doubles as
@@ -33,9 +34,16 @@ export function v2Materials(M) {
     const bmp = t.clone(); bmp.colorSpace = THREE.NoColorSpace;
     M.stoneTile = new THREE.MeshStandardMaterial({ color: 0xffffff, map: t, bumpMap: bmp, bumpScale: 0.6, roughness: 0.72, envMapIntensity: 0.55 });
   }
+  // pavements along the streets: irregular flagstones (one picture ≈ 2.6 m × 5.2 m), joints sunk with the same trick
+  {
+    const t = new THREE.TextureLoader().load(`${TEX}flagstone_walk_diff.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.5); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+    const bmp = t.clone(); bmp.colorSpace = THREE.NoColorSpace;
+    M.walkStone = new THREE.MeshStandardMaterial({ color: 0xd9d2c6, map: t, bumpMap: bmp, bumpScale: 1.0, roughness: 0.9, envMapIntensity: 0.45 });
+  }
   const std = (color, roughness = 0.9, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness, envMapIntensity: 0.5 }, o));
   Object.assign(M, {
-    clothV2: [0xb8b2a6, 0x58616d, 0x8c6a58, 0x6b7563, 0xd8d3c8, 0x3a3c40, 0xa08d72, 0x7a5a60].map((c) => std(c, 0.92)),
+    clothV2: [0xd9a441, 0x4f6f9c, 0xc8664f, 0x6f8f62, 0xe9e2d3, 0x3a3c40, 0xb08ab0, 0x7fb3b0].map((c) => std(c, 0.92)),
     skinV2: [0xe3bfa2, 0xc99d7c, 0x9c6b4a, 0x6a4631].map((c) => std(c, 0.6)),
     hairV2: [0xd8d6d0, 0xa7a59f, 0x2a2420, 0x5e432c].map((c) => std(c, 0.8)),
     shoeV2: std(0x2c2a28, 0.7),
@@ -55,45 +63,56 @@ export function v2Materials(M) {
 }
 
 // a figure with human proportions (head ≈ 1/7.5 of height); ages: child, adult, older (grey hair, slight stoop, stick)
+// people: small blocky toy figures (an original design): block legs and shoes, a squared torso, block arms with
+// square hands, a big rounded-cube head with two dot eyes and a small mouth, a hair cap. Children are smaller with
+// bigger heads; older people sometimes carry a cane or wear a flat cap. Front is local +z.
 export function figure(b, x, y, z, ry = 0, { age = "adult", seated = false, seed = 1 } = {}) {
   const r = (k) => { const s = Math.sin(seed * 9301 + k * 49297) * 233280; return s - Math.floor(s); };
-  const h = age === "child" ? 1.12 : age === "older" ? 1.56 + r(1) * 0.14 : 1.62 + r(1) * 0.18;
-  const cloth = `clothV2${Math.floor(r(2) * 8)}`, legs = `clothV2${[1, 5, 6, 3][Math.floor(r(3) * 4)]}`;
-  const skin = `skinV2${Math.floor(r(4) * 4)}`, hair = age === "older" ? "hairV20" : `hairV2${1 + Math.floor(r(5) * 3)}`;
+  const k = age === "child" ? 0.6 : age === "older" ? 0.94 + r(1) * 0.05 : 0.98 + r(1) * 0.08, S = (v) => v * k;
+  const cloth = `clothV2${Math.floor(r(2) * 8)}`, legs = `clothV2${[1, 5, 3, 6][Math.floor(r(3) * 4)]}`;
+  const skin = `skinV2${Math.floor(r(4) * 4)}`, hair = age === "older" ? (r(5) < 0.5 ? "hairV20" : "hairV21") : `hairV2${1 + Math.floor(r(5) * 3)}`;
   const c = Math.cos(ry), s = Math.sin(ry);
-  const at = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
-  const hu = h / 7.5, stoop = age === "older" ? 0.05 : 0;
-  let hip;
+  const RB = (w, h, d, rad) => new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2.01, h / 2.01, d / 2.01));
+  const put = (geo, mat, dx, yy, dz) => b.add(geo, mat, x + dx * c + dz * s, yy, z - dx * s + dz * c, ry);
+  let hipY;
   if (seated) {
-    hip = y + 0.46;
+    const seat = y + 0.44;
     for (const sd of [-1, 1]) {
-      let [px, pz] = at(sd * 0.09, 0.24); b.add(new THREE.CylinderGeometry(0.05, 0.045, 0.44, 10), legs, px, y + 0.22, pz);
-      [px, pz] = at(sd * 0.09, 0.05); b.add(new RoundedBoxGeometry(0.13, 0.13, 0.42, 2, 0.05), legs, px, hip - 0.0, pz, ry);
+      put(RB(S(0.17), S(0.16), S(0.44), 0.03), legs, sd * S(0.1), seat + S(0.08), S(0.12));          // thigh
+      put(RB(S(0.16), seat - y - 0.06, S(0.17), 0.03), legs, sd * S(0.1), y + 0.06 + (seat - y - 0.06) / 2, S(0.3));   // shin
+      put(RB(S(0.18), 0.07, S(0.27), 0.025), "shoeV2", sd * S(0.1), y + 0.035, S(0.35));
     }
+    hipY = seat + S(0.16);
   } else {
-    hip = y + h * 0.47;
+    const legH = S(0.72);
     for (const sd of [-1, 1]) {
-      let [px, pz] = at(sd * 0.085, 0); b.add(new THREE.CylinderGeometry(0.068, 0.048, hip - y - 0.06, 10), legs, px, y + 0.06 + (hip - y - 0.06) / 2, pz);
-      [px, pz] = at(sd * 0.085, 0.04); b.add(new RoundedBoxGeometry(0.1, 0.07, 0.25, 2, 0.03), "shoeV2", px, y + 0.035, pz, ry);
+      put(RB(S(0.17), legH, S(0.2), 0.03), legs, sd * S(0.1), y + S(0.06) + legH / 2, 0);
+      put(RB(S(0.19), S(0.07), S(0.28), 0.025), "shoeV2", sd * S(0.1), y + S(0.035), S(0.035));
     }
+    hipY = y + S(0.06) + legH;
   }
-  const th = h * 0.3;
-  const torso = new THREE.CylinderGeometry(0.17, 0.15, th, 14); torso.scale(1, 1, 0.6);
-  torso.rotateX(stoop);
-  let [tx, tz] = at(0, -stoop * 0.6);
-  b.add(torso, cloth, tx, hip + th / 2, tz, ry);
+  put(RB(S(0.4), S(0.1), S(0.23), 0.03), legs, 0, hipY + S(0.05), 0);                                  // hips
+  const tb = hipY + S(0.1), th = S(0.5), top = tb + th;
+  put(RB(S(0.44), th, S(0.24), 0.05), cloth, 0, tb + th / 2, 0);                                        // torso
   for (const sd of [-1, 1]) {
-    const [ax, az] = at(sd * 0.215, -stoop + (seated ? 0.1 : 0));
-    b.add(new THREE.CylinderGeometry(0.05, 0.042, th * 0.78, 8), cloth, ax, hip + th * 0.6, az);
-    b.add(new THREE.SphereGeometry(0.038, 8, 6), skin, ax, hip + th * 0.18, az);
+    const fwd = seated ? S(0.08) : 0;
+    put(RB(S(0.12), S(0.42), S(0.15), 0.045), cloth, sd * S(0.29), top - S(0.23), fwd);                 // arm
+    put(RB(S(0.1), S(0.1), S(0.11), 0.03), skin, sd * S(0.29), top - S(0.49), fwd + S(0.01));           // hand
   }
-  const [nx, nz] = at(0, -stoop * 1.3);
-  b.add(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), skin, nx, hip + th + 0.04, nz);
-  const head = new THREE.SphereGeometry(hu * 0.5, 16, 12); head.scale(0.9, 1.08, 1);
-  b.add(head, skin, nx, hip + th + 0.09 + hu * 0.52, nz);
-  const cap = new THREE.SphereGeometry(hu * 0.53, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5); cap.scale(0.9, 1.05, 1); cap.rotateX(-0.25);
-  b.add(cap, hair, nx, hip + th + 0.09 + hu * 0.6, nz, ry);
-  if (age === "older" && !seated) { const [sx, sz] = at(0.28, 0.14); b.cyl("metalDark", sx, y, sz, 0.012, 0.012, hip - y + 0.05, 6); }
+  b.add(new THREE.CylinderGeometry(S(0.07), S(0.08), S(0.06), 10), skin, x, top + S(0.03), z);           // neck
+  const hs = S(0.3) * (age === "child" ? 1.3 : 1), hc = top + S(0.06) + hs / 2;
+  put(RB(hs, hs * 1.02, hs * 0.94, hs * 0.24), skin, 0, hc, 0);                                         // head
+  for (const sd of [-1, 1]) put(new THREE.SphereGeometry(hs * 0.055, 8, 6), "shoeV2", sd * hs * 0.19, hc + hs * 0.06, hs * 0.47);
+  put(RB(hs * 0.24, hs * 0.04, hs * 0.03, 0.01), "shoeV2", 0, hc - hs * 0.18, hs * 0.465);             // mouth
+  if (age === "older" && r(6) < 0.3) {                                                                    // a flat cap
+    put(RB(hs * 1.08, hs * 0.22, hs * 1.04, hs * 0.1), legs, 0, hc + hs * 0.58, 0);
+    put(RB(hs * 0.8, hs * 0.05, hs * 0.3, 0.02), legs, 0, hc + hs * 0.5, hs * 0.6);
+  } else {
+    put(RB(hs * 1.07, hs * 0.26, hs * 1.03, hs * 0.12), hair, 0, hc + hs * 0.44, -hs * 0.01);           // hair cap
+    const long = r(7) < 0.4 ? 0.75 : 0.5;
+    put(RB(hs * 1.07, hs * long, hs * 0.22, hs * 0.1), hair, 0, hc + hs * (0.52 - long / 2), -hs * 0.44);   // back
+  }
+  if (age === "older" && !seated && r(8) < 0.55) { const dx = S(0.36), dz = S(0.12); b.cyl("metalDark", x + dx * c + dz * s, y, z - dx * s + dz * c, 0.014, 0.014, top - S(0.5) - y, 6); }
 }
 
 function tree(b, x, z, kind, seed) {
@@ -152,8 +171,8 @@ export function addV2Surroundings(root, M) {
 
   const p = new Builder("PeopleV2", M);
   const ppl = [
-    [-8, 10.5, 0.3, "older"], [-7.3, 10.7, 0.2, "adult"], [-6.9, 11.3, 0, "child"], [4.6, 12.2, 2.8, "adult"], [5.3, 12.0, 3.1, "older"],
-    [12, 10.8, 1.6, "adult"], [16, 12.6, -1.5, "adult"], [-16, 11.5, 1.4, "older"], [-19.5, 13.4, -1.7, "adult"], [22.5, 12.6, 0.5, "child"],
+    [-8, 10.5, 0.3, "older"], [-7.3, 10.7, 0.2, "adult"], [-6.6, 10.1, 0, "child"], [4.6, 12.2, 2.8, "adult"], [5.3, 12.0, 3.1, "older"],
+    [12, 10.8, 1.6, "adult"], [16, 12.6, -1.5, "adult"], [-16, 11.5, 1.4, "older"], [-19.5, 13.4, -1.7, "adult"], [22.5, 14.3, 0.5, "child"],
     [-26, 14.0, 1.5, "adult"], [1.6, 9.9, 3.14, "older"], [2.2, 10.4, 3.0, "adult"], [-33, 10, 0.8, "adult"], [35, 12, -0.9, "older"]
   ];
   ppl.forEach(([x, z, ry, age], i) => figure(p, x, 0, z, ry, { age, seed: i + 11 }));
@@ -166,3 +185,5 @@ export function addV2Surroundings(root, M) {
   root.add(shuttle);
   return shuttle;
 }
+
+hooks.figure = figure;   // the residence's own people use the same figures

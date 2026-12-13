@@ -40,6 +40,12 @@ export function buildGround(M) {
   }
   for (const [x0, z0, x1, z1] of segs) root.add(plane(M, asph, x0, z0, x1, z1, 0.012, 2.0));
 
+  // pavements: a 3.6 m flagstone strip along both kerbs of every street (under the asphalt where streets cross)
+  if (M.walkStone) {
+    const W = 3.6;
+    for (const k of ["A", "B"]) { root.add(plane(M, "walkStone", X0, STREETS[k].c0 - W, X1, STREETS[k].c0, 0.006, 2.6)); root.add(plane(M, "walkStone", X0, STREETS[k].c1, X1, STREETS[k].c1 + W, 0.006, 2.6)); }
+    for (const k of ["C", "D"]) { root.add(plane(M, "walkStone", STREETS[k].c0 - W, Z0, STREETS[k].c0, Z1, 0.006, 2.6)); root.add(plane(M, "walkStone", STREETS[k].c1, Z0, STREETS[k].c1 + W, Z1, 0.006, 2.6)); }
+  }
   // kerbs, lines, crossings
   const g = new Builder("Streetscape", M);
   const kerbX = (z, xa, xb) => g.box("stoneEdge", xa, 0, z - 0.15, xb - xa, 0.12, 0.3);

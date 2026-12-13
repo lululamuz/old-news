@@ -163,15 +163,16 @@ export const config = {
   },
 
   // ---------------------------------------------------------------- mobility on the avenues (lane centre lines, metres)
+  // POPs ride in their own lane along the kerb, clear of the street trees, lamps, planters and people on the pavement
   mobility: {
     routes: {
       loopA: { points: [[-150, 21.6], [150, 21.6], [150, 17.6], [-150, 17.6]], closed: true },
       loopB: { points: [[-150, -60.0], [150, -60.0], [150, -63.8], [-150, -63.8]], closed: true },
       crossC: { points: [[-56, -120], [-56, 125], [-59.8, 125], [-59.8, -120]], closed: true },
       crossD: { points: [[59.8, -120], [59.8, 125], [56, 125], [56, -120]], closed: true },
-      walkA: { points: [[-140, 13.2], [140, 13.2]], closed: false, pingpong: true },
-      walkB: { points: [[-140, 26.0], [140, 26.0]], closed: false, pingpong: true },
-      walkC: { points: [[-50.6, -100], [-50.6, 110]], closed: false, pingpong: true }
+      walkA: { points: [[-140, 15.95], [140, 15.95]], closed: false, pingpong: true },
+      walkB: { points: [[-140, 23.25], [140, 23.25]], closed: false, pingpong: true },
+      walkC: { points: [[-54.35, -100], [-54.35, 110]], closed: false, pingpong: true }
     },
     fleet: [
       { type: "hopPlus", route: "loopA", speed: 5.5, offset: 0.05 },

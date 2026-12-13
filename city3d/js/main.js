@@ -235,7 +235,7 @@ async function boot() {
     if (d) { tod.set(d, 0); ui.render(); }
     // review only: Shift+B tries other paper colours around the model (not saved; reload to go back)
     if (k === "b") {
-      const list = [0x9fbfff, 0xf1f65b, 0xff9dbb, 0x3155ff, 0xf9e6d5, 0xf2b807];
+      const list = [0xf1f65b, 0x9fbfff, 0xff9dbb, 0x3155ff, 0xf9e6d5, 0xf2b807];
       reviewBg = (reviewBg + 1) % list.length;
       for (const n of ["morning", "day", "evening"]) if (config.times[n]) config.times[n].bg = list[reviewBg];
       tod.set(tod.name, 0); ui.render();

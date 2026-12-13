@@ -150,11 +150,11 @@ export const config = {
   },
 
   // ---------------------------------------------------------------- light: narrative time of day (no real clock)
-  // bg: the bright paper around the model, matched to the magazine (day = the sky blue of GO SEE FOR YOURSELF.)
+  // bg: the bright paper around the model, matched to the magazine (day = the cover's lemon yellow)
   times: {
-    morning: { clock: "08:10", sun: [-120, 70, 90], sunColor: 0xffe2c0, sun_i: 2.3, hemiSky: 0xeef0f4, hemiGround: 0x8a7e6c, hemi_i: 0.8, bg: 0xbcd2ff, exposure: 0.86,
+    morning: { clock: "08:10", sun: [-120, 70, 90], sunColor: 0xffe2c0, sun_i: 2.3, hemiSky: 0xeef0f4, hemiGround: 0x8a7e6c, hemi_i: 0.8, bg: 0xf6f8ae, exposure: 0.86,
       windows: 0.15, lamps: 0, neon: 0, interior: 0.7, env: 0.9 },
-    day: { clock: "13:20", sun: [-60, 120, 70], sunColor: 0xfff1de, sun_i: 2.8, hemiSky: 0xf4efe6, hemiGround: 0x857a68, hemi_i: 0.85, bg: 0x9fbfff, exposure: 0.84,
+    day: { clock: "13:20", sun: [-60, 120, 70], sunColor: 0xfff1de, sun_i: 2.8, hemiSky: 0xf4efe6, hemiGround: 0x857a68, hemi_i: 0.85, bg: 0xf1f65b, exposure: 0.84,
       windows: 0.05, lamps: 0, neon: 0, interior: 0.6, env: 1 },
     evening: { clock: "18:40", sun: [140, 40, 60], sunColor: 0xffa060, sun_i: 1.7, hemiSky: 0xd8b8a8, hemiGround: 0x5a4a44, hemi_i: 0.55, bg: 0xff9f86, exposure: 0.92,
       windows: 0.7, lamps: 0.7, neon: 0.5, interior: 1.1, env: 0.45 },

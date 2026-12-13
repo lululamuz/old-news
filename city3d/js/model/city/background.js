@@ -81,11 +81,22 @@ function shopRow(b, x0, z0, x1, z1, seed, front = "+z", accents = ["accentLime",
   return 6.8;
 }
 
+// which way each building faces (plan x, z): the camera comes in from that side, a little off-axis, so a click
+// always lands on the street front, the entrance, or (for corner buildings) the corner on the crossroads
+const N = [0.45, -1], S = [0.45, 1];
+const FACE = {
+  "corner-shops": N, "apts-c1": N, "apts-w1": N, clinic: N, civic: N,
+  school: S, "pharmacy-w": S, "apts-w2": S, "apts-e1": S, "apts-e2": S,
+  "apts-n1": S, "shops-nw": S, "apts-n2": S, "apts-n3": S, "shops-n": S, "apts-n4": S, hospital: S,
+  "apts-s1": N, "apts-s2": N, "apts-s3": N,
+  library: [-0.75, 1]   // the entrance side and the corner on the crossroads to its south-west
+};
+
 export function buildBackground(M) {
   const root = new THREE.Group(); root.name = "CityBackground";
   const b = new Builder("CityBg", M);
   const reg = [];
-  const add = (id, name, blurb, x0, z0, x1, z1, h) => reg.push({ id, name, blurb, center: [(x0 + x1) / 2, h / 2, (z0 + z1) / 2], size: [x1 - x0, h, z1 - z0] });
+  const add = (id, name, blurb, x0, z0, x1, z1, h) => reg.push({ id, name, blurb, center: [(x0 + x1) / 2, h / 2, (z0 + z1) / 2], size: [x1 - x0, h, z1 - z0], face: FACE[id] });
 
   // ---- centre block, behind the residence
   add("corner-shops", "Corner shops", "A bakery, a florist, a key cutter and a café with two tables outside.", -48, -54, -22, -42, shopRow(b, -48, -54, -22, -42, 1, "-z"));
@@ -107,12 +118,12 @@ export function buildBackground(M) {
     plate(root, "cross", -84, 5.2, -11.9, 1.0, 0, "#2f9a5e"); }
   add("apts-w2", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", -98, -4, -68, 10, horizontal(b, root, -98, -4, -68, 10, 3, 7, "+z"));
   // ---- east centre
-  {   // public services hall: plain concrete, a deep colonnade on the street
-    const h = shopRow(b, 68, -54, 108, -28, 3, "+z", ["concrete"], { low: "concrete", up: "concrete" });
-    b.box("concrete", 68, 0, -28, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concrete", 70 + i * 4.5, 0, -25, 0.3, 0.3, 6.5, 14);
-    b.box("concrete", 67.6, 6.5, -28.4, 40.8, 0.5, 4.8);
+  {   // public services hall: plain concrete, a deep colonnade on the street (it faces north, onto the open street)
+    const h = shopRow(b, 68, -50, 108, -24, 3, "-z", ["concrete"], { low: "concrete", up: "concrete" });
+    b.box("concrete", 68, 0, -54, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concrete", 70 + i * 4.5, 0, -53, 0.3, 0.3, 6.5, 14);
+    b.box("concrete", 67.6, 6.5, -54.4, 40.8, 0.5, 4.8);
     add("civic", "Public services hall", "Pensions, housing, transport passes and a person to help with the forms.", 68, -54, 108, -24, h);
-    plate(root, "civic", 88, 7.6, -23.55, 1.4, 0, "#3d3b38"); }
+    plate(root, "civic", 88, 7.6, -54.45, 1.4, Math.PI, "#3d3b38"); }
   {   // library: a beige ground block under a curved reading room that floats round it, wrapped in
       // pale beige timber slats over glass (warm light behind them at dusk), set in a meadow of tall grass
     const cx = 136, cz = -41, RX = 17, RZ = 11.5, y1 = 4.4, y2 = 9.0;

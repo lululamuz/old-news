@@ -10,6 +10,7 @@ import { buildSurroundings } from "./model/surroundings.js";
 import { cityMaterials } from "./model/places/common.js";
 import { buildGround, buildStops } from "./model/city/ground.js";
 import { buildBackground } from "./model/city/background.js";
+import { makeSeeThrough } from "./seethrough.js";
 import * as Exchange from "./model/places/exchange.js";
 import * as Bathhouse from "./model/places/bathhouse.js";
 import * as AfterHours from "./model/places/afterhours.js";
@@ -105,8 +106,8 @@ async function boot() {
     const c = V(b.center), s = V(b.size), box = new THREE.Box3().setFromCenterAndSize(c, s);
     const r = Math.max(s.x, s.z) * 1.3 + 24, dir = new THREE.Vector3(0.55, 0.62, 1).normalize();
     const target = c.clone(); target.y = s.y * 0.45;
-    const facing = b.center[2] > 0 && b.center[2] > 60 ? -1 : 1;        // look at the street side
-    dir.z *= facing;
+    if (b.face) dir.set(b.face[0], 0, b.face[1]).normalize().multiplyScalar(Math.hypot(0.55, 1)).setY(0.62).normalize();   // the building's front
+    else if (b.center[2] > 60) dir.z *= -1;
     return { ...b, box, view: { position: target.clone().addScaledVector(dir, r).toArray(), target: target.toArray() } };
   });
   // locations in world coordinates
@@ -193,6 +194,7 @@ async function boot() {
   let liftFrom = 0, liftTo = 3, liftT = 0, liftWait = 2;
   const bmin = V(config.bounds.min), bmax = V(config.bounds.max);
   const clock = new THREE.Clock();
+  const see = makeSeeThrough(stage.scene);   // buildings in the way of the one in focus turn see-through
   document.body.classList.add("is-ready");
   startChapter(narrative.chapter, 1.5);
 
@@ -219,6 +221,11 @@ async function boot() {
     // keep depth precision where we look: the near plane follows the viewing distance
     const dist = stage.camera.position.distanceTo(stage.controls.target), near = THREE.MathUtils.clamp(dist * 0.01, 0.2, 4);
     if (Math.abs(near - stage.camera.near) / stage.camera.near > 0.15) { stage.camera.near = near; stage.camera.updateProjectionMatrix(); }
+    {
+      const st = director.state, cx = director.ctx || {};
+      const box = st === "focus" ? (cx.bg ? (background.find((b) => b.id === cx.bg) || {}).box : cx.place && places[cx.place] && places[cx.place].box) : null;
+      see.update(dt, stage.camera.position, box || null);
+    }
     ui.placeLabels();
     stage.render();
   });

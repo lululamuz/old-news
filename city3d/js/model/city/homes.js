@@ -10,7 +10,7 @@
 // ramps, small public forecourts, restrained planting. Older brick blocks keep their character, with new curved parts.
 // Simplified geometry, merged per material; no interiors.
 import * as THREE from "three";
-import { roundedSlab, ringSlab, leafBall } from "../kit.js";
+import { roundedSlab, roundedRectShape, ringSlab, leafBall } from "../kit.js";
 import { plate } from "../places/common.js";
 
 const GF = 4.4, FL = 3.2;
@@ -168,18 +168,39 @@ function gardenCourt(b, x0, z0, x1, z1, seed) {
 // Every neighbourhood has one: an almost entirely glass pavilion (floor-to-ceiling panes, slim white mullions),
 // rounded corners, a thin white roof that overhangs, a blue cross. Warm light inside; it glows at night.
 export function carePavilion(b, root, x0, z0, x1, z1, floors, front = "+z", seed = 1) {
+  // glass on every side (full-height clear panes, slim aluminium mullions, thin white floor plates), and a big
+  // glazed "+" cut into the middle of the roof so the pavilion reads as care & health from anywhere in the city
   const { fz, dir } = faceOf(z0, z1, front), r = Math.min(x1 - x0, z1 - z0) * 0.3, H = 3.8, rr = rnd(seed * 13 + 5);
   b.add(roundedSlab(x0 - 0.6, z0 - 0.6, x1 + 0.6, z1 + 0.6, 0.3, r + 0.6), "white", 0, 0, 0);
+  b.add(roundedSlab(x0 + 0.4, z0 + 0.4, x1 - 0.4, z1 - 0.4, 0.05, Math.max(0.2, r - 0.4)), "concretePale", 0, 0.3, 0);   // pale floor inside
   let y = 0.3;
   for (let f = 0; f < floors; f++, y += H) {
+    const ph = H - 0.22;
     for (const [px, pz, ang] of around(x0, z0, x1, z1, r, 1.6)) {
-      b.add(new THREE.BoxGeometry(1.52, H - 0.35, 0.05), rr() < 0.45 ? "winWarm" : "winDay", px, y + (H - 0.35) / 2, pz, ang);
-      b.add(new THREE.BoxGeometry(0.07, H - 0.35, 0.12), "white", px + Math.cos(ang) * 0.8, y + (H - 0.35) / 2, pz - Math.sin(ang) * 0.8, ang);
+      b.add(new THREE.BoxGeometry(1.56, ph, 0.04), rr() < 0.3 ? "winWarm" : "careGlass", px, y + ph / 2, pz, ang);
+      b.add(new THREE.BoxGeometry(0.05, ph, 0.08), "alu", px + Math.cos(ang) * 0.79, y + ph / 2, pz - Math.sin(ang) * 0.79, ang);
     }
-    b.add(roundedSlab(x0 - 1.4, z0 - 1.4, x1 + 1.4, z1 + 1.4, 0.35, r + 1.4), "white", 0, y + H - 0.35, 0);   // thin floor / roof plate
+    const last = f === floors - 1;
+    if (!last) b.add(roundedSlab(x0 - 0.5, z0 - 0.5, x1 + 0.5, z1 + 0.5, 0.22, r + 0.5), "white", 0, y + ph, 0);   // thin floor plate
   }
-  plate(root, "cross", (x0 + x1) / 2, y - 0.2, fz + dir * 1.45, 1.4, dir > 0 ? 0 : Math.PI, "#2f6fbe");
-  return y;
+  // the roof: a white plate with a cross-shaped opening, glazed in blue glass and edged in blue
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.min(x1 - x0, z1 - z0) * 0.8, t = L / 3, rt = y - 0.22;
+  const sh = roundedRectShape(x0 - 0.7, z0 - 0.7, x1 + 0.7, z1 + 0.7, r + 0.7), hole = new THREE.Path();
+  const pts = [[cx - t / 2, cz - L / 2], [cx + t / 2, cz - L / 2], [cx + t / 2, cz - t / 2], [cx + L / 2, cz - t / 2], [cx + L / 2, cz + t / 2], [cx + t / 2, cz + t / 2],
+    [cx + t / 2, cz + L / 2], [cx - t / 2, cz + L / 2], [cx - t / 2, cz + t / 2], [cx - L / 2, cz + t / 2], [cx - L / 2, cz - t / 2], [cx - t / 2, cz - t / 2]];
+  pts.forEach(([px, pz], i) => i ? hole.lineTo(px, -pz) : hole.moveTo(px, -pz));
+  sh.holes.push(hole);
+  const roof = new THREE.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false, curveSegments: 14 }); roof.rotateX(-Math.PI / 2);
+  b.add(roof, "white", 0, rt, 0);
+  const top = rt + 0.4;
+  b.box("skyGlass", cx - t / 2, top - 0.12, cz - L / 2, t, 0.06, L); b.box("skyGlass", cx - L / 2, top - 0.12, cz - t / 2, (L - t) / 2, 0.06, t);
+  b.box("skyGlass", cx + t / 2, top - 0.12, cz - t / 2, (L - t) / 2, 0.06, t);                                                 // the glazing
+  pts.forEach(([ax, az], i) => {                                                                                              // a blue rim round the "+"
+    const [bx, bz] = pts[(i + 1) % pts.length], w = 0.32;
+    b.box("crossBlue", Math.min(ax, bx) - w / 2, top - 0.02, Math.min(az, bz) - w / 2, Math.abs(bx - ax) + w, 0.14, Math.abs(bz - az) + w);
+  });
+  plate(root, "cross", cx, rt - 0.5, fz + dir * 1.0, 1.4, dir > 0 ? 0 : Math.PI, "#2f6fbe");
+  return top;
 }
 
 // ---------------------------------------------------------------- vertical neighbourhood

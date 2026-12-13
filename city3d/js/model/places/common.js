@@ -50,11 +50,17 @@ export function cityMaterials(M) {
     solar: std(0x26375a, 0.28, { metalness: 0.5, envMapIntensity: 1.1 }), roofDeck: std(0xa98a68, 0.7),
     doorRed: std(0xc8553d, 0.5), doorBlue: std(0x3e64a8, 0.5), doorGreen: std(0x4f7a5c, 0.5), doorYellow: std(0xe0b43c, 0.5),
     crossGreen: std(0x2f9a5e, 0.5, { emissive: new THREE.Color(0x2f9a5e), emissiveIntensity: 0.25 }),
-    crossBlue: std(0x2f6fbe, 0.5, { emissive: new THREE.Color(0x2f6fbe), emissiveIntensity: 0.25 })
+    crossBlue: std(0x2f6fbe, 0.5, { emissive: new THREE.Color(0x2f6fbe), emissiveIntensity: 0.25 }),
+    // care & health pavilions: clear blue-green glass all round, and the "+" skylight in the roof
+    careGlass: std(0x9fcfe0, 0.08, { metalness: 0.35, envMapIntensity: 1.3, transparent: true, opacity: 0.5 }),
+    skyGlass: std(0x4f93ea, 0.06, { metalness: 0.15, envMapIntensity: 1.2, transparent: true, opacity: 0.8, emissive: new THREE.Color(0x2f6fbe), emissiveIntensity: 0.25 }),
+    // the kindergarten and its playground: soft rubber, candy colours
+    rubber: std(0xe9a58b, 0.95), rubberMint: std(0x9fd3bd, 0.95), kgCream: std(0xf6e6c6, 0.85), kgMint: std(0xa8d5c0, 0.8),
+    kgLilac: std(0xbfaedc, 0.8), playGreen: std(0x7fb878, 0.6), rope: std(0x8a6a48, 0.9)
   });
   M.nightMats = {
     windows: [M.winWarm, M.winCool], lamps: [M.lampGlow, M.signLight, M.frost],
-    neon: [M.neonPink, M.neonBlue, M.neonAmber], crosses: [M.crossGreen, M.crossBlue]
+    neon: [M.neonPink, M.neonBlue, M.neonAmber], crosses: [M.crossGreen, M.crossBlue, M.skyGlass]
   };
   // tag them: clones (façade panels that fade) carry the tag and follow the time of day too
   for (const [kind, list] of Object.entries(M.nightMats)) for (const m of list) m.userData.night = kind;

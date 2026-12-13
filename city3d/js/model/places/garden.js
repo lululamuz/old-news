@@ -1,7 +1,7 @@
 // Community Garden — shared beds between a kindergarten (west) and a residential care home (east).
 // Outdoors: no cutaway; the camera simply goes there. Local coordinates, the avenue side at +z.
 import * as THREE from "three";
-import { Builder, F, leafBall } from "../kit.js";
+import { Builder, F, leafBall, roundedSlab } from "../kit.js";
 import { figure } from "../surroundings-v2.js";
 import { windowBand, plate } from "./common.js";
 
@@ -47,19 +47,82 @@ export function build(M) {
   }
   for (const [x, z] of [[-2, -4.6], [10, -4.6]]) F.bench(b, x, 0, z, 2.4, 0, "timber");
 
-  // ---- kindergarten (west): two floors, low windows, a fenced playground on the garden side
+  // ---- kindergarten (west): a soft, rounded building: a ground floor with big round corners, three barrel
+  // vaults on top in candy colours with half-moon windows, a round tower with a dome, arched windows, a round door
   const k = new Builder("Kindergarten", M);
-  k.slab("facOchre", -46, -18, -22, 8, 3.6, 3.6, 1.2); k.slab("facRose", -46, -18, -22, 8, 7.0, 3.2, 1.2);   // kindergarten: ochre and rose
-  k.slab("grass", -46.4, -18.4, -21.6, 8.4, 7.4, 0.4, 1.4);
-  windowBand(k, -45, -23, 0.6, 2.2, 8.02, { seed: 61, lit: 0.4, frame: "timber" });
-  windowBand(k, -45, -23, 4.2, 2.0, 8.02, { seed: 62, lit: 0.4, frame: "timber" });
-  windowBand(k, -17, 7, 0.6, 2.2, -21.98, { face: "x", seed: 63, lit: 0.4, frame: "timber" });
-  k.box("playYellow", -36, 0, 8, 4, 0.12, 2.4);
-  k.box("sand", -30, 0, 12, 5, 0.12, 4); k.box("timber", -30.2, 0, 11.8, 5.4, 0.3, 0.2);
-  k.add(new THREE.BoxGeometry(0.7, 0.06, 3.2), "playRed", -40, 0.9, 13, 0, 0, 0.5); k.box("playBlue", -41.6, 0, 12.4, 1.2, 1.7, 1.2);
-  for (const x of [-35.5, -33]) { k.box("metalDark", x, 0, 13, 0.06, 2.2, 0.06); } k.box("metalDark", -35.5, 2.2, 13, 2.6, 0.06, 0.06);
-  for (let i = 0; i < 12; i++) k.box("timber", -46 + i * 2, 0, 16.6, 1.6, 1.0, 0.08);
-  plate(root, "child", -34, 3.0, 8.06, 0.8, 0, "#c8892a");
+  k.slab("facOchre", -46, -18, -22, 8, 3.6, 3.6, 5);
+  k.slab("kgCream", -46.4, -18.4, -21.6, 8.4, 3.9, 0.3, 5.4);
+  const vaultMats = ["facRose", "kgCream", "kgMint"], VR = 3.9;
+  [-42, -34, -26].forEach((vx, i) => {
+    const vault = new THREE.CylinderGeometry(VR, VR, 24, 32, 1, false, Math.PI / 2, Math.PI);
+    k.add(vault, vaultMats[i], vx, 3.9, -5, 0, Math.PI / 2, 0);
+    for (const [fzz, ry] of [[7.04, 0], [-17.04, Math.PI]]) {
+      k.add(new THREE.CircleGeometry(VR - 0.5, 28, 0, Math.PI), i === 1 ? "winWarm" : "winDay", vx, 3.9, fzz, ry);   // half-moon window
+      for (const a of [-0.8, 0, 0.8]) k.add(new THREE.BoxGeometry(0.09, VR - 0.5, 0.06), "timber", vx + Math.sin(a) * (VR - 0.5) / 2 * (ry ? -1 : 1), 3.9 + Math.cos(a) * (VR - 0.5) / 2, fzz + (ry ? -0.03 : 0.03), ry, 0, ry ? a : -a);
+    }
+  });
+  // arched windows: on the playground front and on the garden side
+  const arch = (x, z, ry, lit) => {
+    const dx = Math.cos(ry), dz = -Math.sin(ry);
+    k.add(new THREE.BoxGeometry(1.6, 1.5, 0.05), lit ? "winWarm" : "winDay", x, 1.35, z, ry);
+    k.add(new THREE.CircleGeometry(0.8, 18, 0, Math.PI), lit ? "winWarm" : "winDay", x, 2.1, z + 0.001, ry);
+    k.add(new THREE.BoxGeometry(1.8, 0.12, 0.2), "kgCream", x, 0.55, z, ry);   // a little sill
+  };
+  for (const x of [-41, -38, -30, -27]) arch(x, 8.03, 0, x === -38 || x === -27);
+  for (const z of [-11, -7, -3, 1]) arch(-21.97, z, Math.PI / 2, z === -7);
+  // the round front door under a half-moon canopy
+  k.box("doorYellow", -34.9, 0, 7.98, 1.8, 2.0, 0.06); k.add(new THREE.CircleGeometry(0.9, 18, 0, Math.PI), "doorYellow", -34, 2.0, 8.02);
+  k.add(new THREE.CylinderGeometry(2.0, 2.0, 0.16, 28, 1, false, -Math.PI / 2, Math.PI), "playYellow", -34, 3.1, 8.02);
+  // a round tower with a dome and porthole windows
+  k.cyl("kgLilac", -24.6, 0, -15.4, 2.6, 2.6, 9.2, 32);
+  k.add(new THREE.SphereGeometry(2.8, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), "facRose", -24.6, 9.2, -15.4);
+  k.cyl("kgCream", -24.6, 9.0, -15.4, 2.85, 2.85, 0.25, 32);
+  for (const [y, a] of [[5.2, 0.6], [7.2, 1.4], [5.2, 2.2]]) k.add(new THREE.CircleGeometry(0.55, 18), "winWarm", -24.6 + Math.sin(a) * 2.62, y, -15.4 + Math.cos(a) * 2.62, a);
+
+  // ---- the playground in front: soft rubber ground, a path with hopscotch, swings, a slide tower,
+  // a climbing dome, a round sandpit with a parasol, a seesaw, spring riders, a bench and a tree
+  k.add(roundedSlab(-45.6, 8.9, -22.4, 16.3, 0.06, 2.2), "rubber", 0, 0, 0);
+  k.cyl("rubberMint", -29.5, 0, 11.9, 2.4, 2.4, 0.1, 36);
+  k.box("concretePale", -35, 0, 8, 2, 0.11, 8.7);
+  ["playYellow", "playRed", "playBlue", "playGreen", "playYellow"].forEach((m, i) => k.box(m, -34.35, 0.11, 10 + i * 0.8, 0.7, 0.01, 0.7));
+  // swings: two A-frames and a top bar
+  for (const x of [-44.9, -41.1]) for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.12, 2.7, 0.12), "playRed", x, 1.28, 11.5 + s * 0.45, 0, s * 0.33, 0);
+  k.box("playRed", -45, 2.5, 11.44, 4, 0.12, 0.12);
+  for (const [x, m] of [[-43.9, "kgLilac"], [-42.1, "playYellow"]]) {
+    for (const dx of [-0.28, 0.28]) k.box("rope", x + dx, 0.6, 11.48, 0.03, 1.9, 0.03);
+    k.rbox(m, x, 0.52, 11.5, 0.66, 0.07, 0.3, 0.03);
+  }
+  // slide tower: posts, a deck, a pointed red roof, steps at the back, a blue slide to the front
+  for (const [x, z] of [[-39.8, 9.7], [-38.2, 9.7], [-39.8, 11.3], [-38.2, 11.3]]) k.box("playYellow", x - 0.06, 0, z - 0.06, 0.12, 2.7, 0.12);
+  k.box("timber", -39.9, 1.45, 9.6, 1.8, 0.12, 1.8);
+  k.add(new THREE.ConeGeometry(1.35, 1.1, 4), "playRed", -39, 3.25, 10.5, Math.PI / 4);
+  for (let i = 0; i < 4; i++) k.box("timber", -39.6, 0, 9.55 - (i + 1) * 0.42, 1.2, 1.45 - i * 0.36, 0.42);
+  k.add(new THREE.BoxGeometry(0.8, 0.06, 3.1), "playBlue", -39, 0.84, 12.7, 0, 0.48, 0);
+  for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.06, 0.22, 3.1), "playBlue", -39 + s * 0.4, 0.95, 12.7, 0, 0.48, 0);
+  // seesaw
+  k.cyl("playYellow", -42.5, 0, 15, 0.18, 0.25, 0.45, 12);
+  k.add(new THREE.BoxGeometry(3.4, 0.08, 0.32), "kgMint", -42.5, 0.5, 15, 0, 0, 0.16);
+  for (const s of [-1, 1]) k.box("playRed", -42.5 + s * 1.35 - 0.03, 0.5 + s * 0.2, 14.98, 0.06, 0.4, 0.06);
+  // climbing dome: three arches and a ring
+  ["playRed", "playYellow", "playBlue"].forEach((m, i) => k.add(new THREE.TorusGeometry(1.7, 0.055, 6, 36, Math.PI), m, -29.5, 0.08, 11.9, i * Math.PI / 3));
+  k.add(new THREE.TorusGeometry(1.36, 0.05, 6, 36), "playGreen", -29.5, 1.1, 11.9, 0, Math.PI / 2, 0);
+  // round sandpit with a parasol and buckets
+  k.cyl("timber", -25.6, 0, 13.5, 2.2, 2.2, 0.36, 36); k.cyl("sand", -25.6, 0, 13.5, 1.95, 1.95, 0.38, 36);
+  k.cyl("metalDark", -24.4, 0, 12.6, 0.04, 0.04, 2.7, 6); k.add(new THREE.ConeGeometry(1.7, 0.55, 10), "playRed", -24.4, 2.9, 12.6);
+  k.cyl("playBlue", -26.3, 0.38, 14.2, 0.16, 0.12, 0.22, 10); k.cyl("playYellow", -25.1, 0.38, 14.6, 0.14, 0.11, 0.2, 10);
+  // spring riders
+  [[-31.4, 15.3, "kgMint"], [-29.2, 15.5, "playYellow"]].forEach(([x, z, m]) => {
+    k.cyl("metalDark", x, 0.08, z, 0.07, 0.07, 0.42, 8);
+    k.add(new THREE.SphereGeometry(0.34, 14, 10).scale(1.3, 0.9, 0.9), m, x, 0.74, z);
+    k.sphere(m, x + 0.42, 1.0, z, 0.22, 12);
+  });
+  F.bench(k, -23.3, 0.06, 10.6, 2.0, -Math.PI / 2, "timber");
+  k.cyl("barkV2", -23.6, 0, 15.2, 0.08, 0.12, 2.3, 8); k.add(leafBall(1.0, 7, 1), "leafV2", -23.6, 3.0, 15.2);
+  // a low picket fence round the front, with a gate on the path
+  for (let i = 0; i < 12; i++) if (i !== 5 && i !== 6) k.box("timber", -46 + i * 2, 0, 16.6, 1.6, 0.9, 0.08);
+  for (let z = 9.2; z < 16.4; z += 2) for (const x of [-46.1, -21.98]) k.box("timber", x, 0, z, 0.08, 0.9, 1.6);
+  for (const x of [-35.3, -32.9]) k.cyl("playYellow", x, 0, 16.64, 0.12, 0.12, 1.2, 10);
+  plate(root, "child", -37.2, 2.6, 8.06, 0.7, 0, "#c8892a");
   // ---- residential care home (east): three floors, a terrace that opens onto the garden path
   const c = new Builder("CareHome", M);
   for (let f = 0; f < 3; f++) c.slab(f === 0 ? "stoneBase" : "facSage", 30, -26, 50, 22, f * 3.4 + 3.4, 3.4, 1.4);   // care home: sage
@@ -73,8 +136,8 @@ export function build(M) {
   const P = [
     [-13, 0, -20.6, Math.PI, "older", false], [-8.6, 0, -14.1, Math.PI, "older", false], [-4, 0, -20.6, Math.PI, "child", false], [-3, 0, -19.6, Math.PI, "adult", false],
     [10, 0, -14.1, Math.PI, "older", false], [14.6, 0, -7.6, Math.PI, "adult", false], [18.6, 0, -20.6, Math.PI, "older", false], [15, 0, 9.6, 0, "older", true],
-    [17.4, 0, 9.6, 0, "adult", true], [16, 0, 11.4, Math.PI, "older", true], [-11, 0.35, 9.4, 0, "older", false], [-30, 0.12, 13.6, 0.6, "child", false],
-    [-28.6, 0.12, 14.6, 2.2, "child", false], [27.6, 0.25, -2, -Math.PI / 2, "older", true], [27.4, 0.25, 2, -Math.PI / 2, "older", false], [-2, 0, -4, Math.PI, "older", true]
+    [17.4, 0, 9.6, 0, "adult", true], [16, 0, 11.4, Math.PI, "older", true], [-11, 0.35, 9.4, 0, "older", false], [-29.4, 0.1, 14.3, 0.4, "child", false], [-39, 1.57, 10.5, 0, "child", false], [-34.3, 0.11, 12.4, 0, "child", false], [-24.6, 0.38, 13.9, -2.4, "child", false], [-23.3, 0.06, 10.6, -Math.PI / 2, "older", true],
+    [-26.5, 0.38, 14.6, 2.2, "child", false], [27.6, 0.25, -2, -Math.PI / 2, "older", true], [27.4, 0.25, 2, -Math.PI / 2, "older", false], [-2, 0, -4, Math.PI, "older", true]
   ];
   P.forEach(([x, y, z, ry, age, seated], i) => figure(b, x, y, z, ry, { age, seated, seed: 900 + i }));
   root.add(b.build(), k.build(), c.build());

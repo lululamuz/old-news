@@ -105,6 +105,13 @@
     if (!b) return;
     var a = b.dataset.pk;
     if (a === "edit") { toggle(false); NS.pass.edit(); }
+    // replay the Usher's briefing (the pass and notes are kept); it ends, as before, with the pass dropping in
+    if (a === "usher") {
+      toggle(false);
+      window.scrollTo({ top: NS.journey.stage().offsetTop, behavior: "auto" });
+      NS.journey.go("briefing");
+      NS.briefing.replay();
+    }
     if (a === "forget" || a === "reset") {
       pending = a;
       document.getElementById("pk-confirm-text").textContent = a === "forget"

@@ -126,8 +126,7 @@
     lastPat = p;
     ch.dataset.pat = p;
     ch.style.setProperty("--tilt", (Math.random() * 16 - 8).toFixed(1) + "deg");
-    // the second ink is the other magazine colour
-    ch.style.setProperty("--fill2", block.dataset.fill === "pink" ? "#C9D4FF" : "#FFC2DF");
+
   }
 
   var stickerLayer, stickers = 0;
@@ -141,7 +140,7 @@
   var SHAPE_NAMES = Object.keys(SHAPES);
   var STICKER_INKS = ["#FF007D", "#3155FF", "#F1F65B", "#FF2E2E", "#9FBFFF"];
   function sticker(it) {
-    if (stickers >= (cfg.maxStickers || 18) || Math.random() > (cfg.stickerChance || 0.16)) return;
+    if (stickers >= (cfg.maxStickers || 18) || Math.random() >= (cfg.stickerChance === undefined ? 0.16 : cfg.stickerChance)) return;
     if (!stickerLayer) {
       stickerLayer = document.createElement("div");
       stickerLayer.className = "note-stickers";

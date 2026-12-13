@@ -55,31 +55,31 @@
   0%   { transform: scale(1.22) rotate(var(--tilt, -6deg)); }
   100% { transform: none; }
 }
+/* patterns are a fixed size (not scaled with the letter), so a giant headline gets a fine texture, not
+   giant dots; one ink on white. The last layer is white paper, so the guide line never shows through a letter. */
+.r-ch { --paper-l: linear-gradient(#fff, #fff); background-image: var(--paper-l); }
 /* solid: a disc of ink bursts out from the middle of the letter */
-.r-ch[data-pat="solid"] {
-  background-image: radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) calc(var(--k) * 75%), transparent calc(var(--k) * 75% + .5%));
+.r-ch.is-filled[data-pat="solid"] {
+  background-image: radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) calc(var(--k) * 75%), transparent calc(var(--k) * 75% + .5%)), var(--paper-l);
 }
-/* dots: polka dots that swell into place, on a pale second ink */
-.r-ch[data-pat="dots"] {
-  background-image:
-    radial-gradient(circle, var(--fill, var(--blue)) calc(var(--k) * 34%), transparent calc(var(--k) * 38%)),
-    linear-gradient(color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent), color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent));
-  background-size: .19em .19em, 100% 100%;
+/* dots: small polka dots that swell into place */
+.r-ch.is-filled[data-pat="dots"] {
+  background-image: radial-gradient(circle, var(--fill, var(--blue)) calc(var(--k) * 32%), transparent calc(var(--k) * 36%)), var(--paper-l);
+  background-size: 11px 11px, 100% 100%;
 }
-/* stripes: diagonal bars that thicken */
-.r-ch[data-pat="stripes"] {
-  background-image: repeating-linear-gradient(-45deg, var(--fill, var(--blue)) 0 calc(var(--k) * .065em), transparent calc(var(--k) * .065em) .11em);
+/* stripes: thin diagonal bars that thicken */
+.r-ch.is-filled[data-pat="stripes"] {
+  background-image: repeating-linear-gradient(-45deg, var(--fill, var(--blue)) 0 calc(var(--k) * 4.5px), transparent calc(var(--k) * 4.5px) 8px), var(--paper-l);
 }
-/* rings: concentric circles, like a target */
-.r-ch[data-pat="rings"] {
-  background-image: repeating-radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) 0 calc(var(--k) * .06em), transparent calc(var(--k) * .06em) .12em);
+/* rings: fine concentric circles */
+.r-ch.is-filled[data-pat="rings"] {
+  background-image: repeating-radial-gradient(circle at 50% 55%, var(--fill, var(--blue)) 0 calc(var(--k) * 3.5px), transparent calc(var(--k) * 3.5px) 8px), var(--paper-l);
 }
-/* check: a two-ink chequer that snaps in */
-.r-ch[data-pat="check"] {
+/* check: a small chequer that snaps in */
+.r-ch.is-filled[data-pat="check"] {
   --a: color-mix(in srgb, var(--fill, var(--blue)) calc(var(--k) * 100%), transparent);
-  --b: color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent);
-  background-image: conic-gradient(var(--a) 25%, var(--b) 0 50%, var(--a) 0 75%, var(--b) 0);
-  background-size: calc(.22em * (2 - var(--k))) calc(.22em * (2 - var(--k)));
+  background-image: conic-gradient(var(--a) 25%, transparent 0 50%, var(--a) 0 75%, transparent 0), var(--paper-l);
+  background-size: calc(14px * (2 - var(--k))) calc(14px * (2 - var(--k))), 100% 100%;
 }
 
 /* stickers: small printed shapes that pop out of a few letters and stay on the page */

@@ -24,7 +24,13 @@
     svg = document.createElementNS(NS_SVG, "svg");
     svg.setAttribute("class", "note-line");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = '<path class="note-line__path"/><g class="note-line__shapes"></g><circle class="note-line__tip" r="5"/>';
+    var sparks = "";
+    [[-16, -14, 0], [17, -12, .25], [-14, 14, .5], [16, 15, .75], [0, -22, .4]].forEach(function (k) {
+      sparks += '<path class="note-line__spark" style="--tx:' + k[0] + 'px;--ty:' + k[1] + 'px;--d:' + k[2] + 's" d="M0-5 C.6-1.2 1.2-.6 5 0 C1.2.6.6 1.2 0 5 C-.6 1.2-1.2.6-5 0 C-1.2-.6-.6-1.2 0-5Z"/>';
+    });
+    svg.innerHTML = '<path class="note-line__path"/><g class="note-line__shapes"></g>' +
+      '<g class="note-line__tip">' + sparks + '<path class="note-line__heart" d="M0 9 C-2-1 -12-2 -12-8 C-12-13 -6-15 0-9 C6-15 12-13 12-8 C12-2 2-1 0 9Z"/></g>';
+    wrapText();
     note.insertBefore(svg, note.firstChild);
     path = svg.querySelector(".note-line__path");
     tip = svg.querySelector(".note-line__tip");
@@ -36,6 +42,19 @@
     document.addEventListener("oldnews:layout", function () { clearTimeout(t); t = setTimeout(build, 200); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
     window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // white paper only right behind the words: every line of text is wrapped in an inline .ink-paper span
+  function wrapText() {
+    var list = note.querySelectorAll("p, li, h3, h4, blockquote, figcaption");
+    Array.prototype.forEach.call(list, function (el) {
+      if (el.closest(".disp, .fn-layer, .sr-only, .ink-paper") || el.querySelector("p, li, h3, h4, blockquote")) return;
+      if (!el.textContent.trim()) return;
+      var w = document.createElement("span");
+      w.className = "ink-paper";
+      while (el.firstChild) w.appendChild(el.firstChild);
+      el.appendChild(w);
+    });
   }
 
   // a seeded random, so the line keeps its shape between rebuilds
@@ -64,6 +83,14 @@
     // white paper, so the curve is only seen in the open space between them, going from one into the next.
     var rects = blockRects();
     var pts = rects.map(function (b) { return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 }; });
+    // ... and on to the editor's signature: the line ends just after "Na Zhuomalamu", where the heart lands
+    var sig = note.querySelector(".signoff__name .ink-paper") || note.querySelector(".signoff__name");
+    if (sig) {
+      var sr = sig.getBoundingClientRect();
+      if (pts.length) pts.pop();                         // the sign-off block itself is replaced by the name
+      pts.push({ x: sr.left - nr.left + sr.width * 0.35, y: sr.top - nr.top - 30 });
+      pts.push({ x: sr.right - nr.left + 26, y: sr.top - nr.top + sr.height * 0.5 });
+    }
     pts = pts.filter(function (p, i) { return i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 30; });
     if (pts.length < 2) { path.setAttribute("d", ""); samples = []; return; }
     path.setAttribute("d", centripetal(pts));
@@ -80,13 +107,19 @@
     }
     path.style.strokeDasharray = total + " " + total;
 
-    // shapes only where the line is out in the open, and never touching a text box
+    // shapes only where the line is out in the open, never touching a word or a letter
+    var ink = [];
+    Array.prototype.forEach.call(note.querySelectorAll(".ink-paper, .r-ch, .disp__inner, .note__head, hr"), function (el) {
+      Array.prototype.forEach.call(el.getClientRects(), function (r) {
+        ink.push({ l: r.left - nr.left, r: r.right - nr.left, t: r.top - nr.top, b: r.bottom - nr.top });
+      });
+    });
     function clear(x, y, r) {
-      for (var i = 0; i < rects.length; i++) {
-        var b = rects[i], m = halo + r + 6;
+      for (var i = 0; i < ink.length; i++) {
+        var b = ink[i], m = r + 14;
         if (x > b.l - m && x < b.r + m && y > b.t - m && y < b.b + m) return false;
       }
-      return x > r && x < W - r;
+      return x > r + 4 && x < W - r - 4;
     }
     shapesG.innerHTML = ""; marks = [];
     var every = cfg.shapeEvery || 420, lastAt = -1e9;
@@ -141,6 +174,9 @@
     if (!samples.length) return;
     var nr = note.getBoundingClientRect();
     target = lengthAtY(window.innerHeight * (cfg.follow || 0.62) - nr.top);
+    // the page snaps on before the tip could reach the bottom: once the signature is fully in view, finish
+    var sig = note.querySelector(".signoff__name");
+    if (sig) { var r = sig.getBoundingClientRect(); if (r.bottom < window.innerHeight - 12 && r.top > 0) target = total; }
     if (!raf) raf = requestAnimationFrame(loop);
   }
 
@@ -156,8 +192,9 @@
   function paint() {
     path.style.strokeDashoffset = (total - shown).toFixed(1);
     var p = path.getPointAtLength(Math.max(0, shown));
-    tip.setAttribute("cx", p.x.toFixed(1)); tip.setAttribute("cy", p.y.toFixed(1));
-    tip.style.opacity = shown > 2 && shown < total - 2 ? 1 : 0;
+    tip.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+    tip.style.opacity = shown > 2 ? 1 : 0;
+    tip.classList.toggle("is-home", shown >= total - 3);   // arrived at the signature: wiggle and sparkle
     for (var i = 0; i < marks.length; i++) {
       var on = shown >= marks[i].at;
       if (on !== marks[i].on) { marks[i].on = on; marks[i].el.classList.toggle("is-on", on); }

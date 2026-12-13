@@ -200,7 +200,7 @@
 }
 
 .signoff { grid-column: 9 / 13; grid-row: 17; padding-top: 12px; border-top: 1px solid var(--ink-n); }
-.signoff__name { font: italic 300 clamp(26px, 2.3vw, 38px)/1.1 var(--font-text); letter-spacing: -.02em; }
+.signoff__name { font: 400 clamp(38px, 3.4vw, 56px)/1.15 var(--f-letter); letter-spacing: 0; margin-top: .1em; }   /* signed by hand */
 
 /* ---------- small screens: one column; the big type and the tilt still break the measure ---------- */
 @media (max-width: 760px) {
@@ -222,14 +222,31 @@
 .note__leaf { isolation: isolate; }
 .note-line { position: absolute; left: 0; top: 0; width: 100%; z-index: -1; pointer-events: none; overflow: visible; }
 .note-line__path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.note-line__tip { fill: var(--blue); transition: opacity .2s ease; }
-/* every block of text sits on its own white paper, so the line runs underneath and only shows in the gaps */
-.note__leaf { --halo: 12px; }
-.note__leaf :is(.note__head, .disp, .lede, .col, .aside, .nowork, .nest-word, .signoff) {
-  background-color: var(--paper);
-  box-shadow: 0 0 0 var(--halo) var(--paper);
+/* the head of the line: a little red heart; it wiggles and sparkles once it reaches the signature */
+.note-line__tip { color: #FF2E2E; transition: opacity .2s ease; }
+.note-line__heart { fill: currentColor; transform-box: fill-box; transform-origin: 50% 60%; }
+.note-line__tip.is-home .note-line__heart { animation: heart-wiggle 1.6s ease-in-out infinite; }
+@keyframes heart-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  10% { transform: rotate(-14deg) scale(1.18); }
+  20% { transform: rotate(12deg) scale(1.1); }
+  30% { transform: rotate(-8deg) scale(1.15); }
+  40% { transform: rotate(0) scale(1); }
 }
-.note__leaf :is(.col, .aside, .lede) :is(.col, .aside, .nowork, .nest-word) { box-shadow: none; }
-.note-line__pop { transform: scale(0) rotate(var(--rot)); transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
-.note-line__shape.is-on .note-line__pop { transform: scale(1) rotate(var(--rot)); }
-@media (prefers-reduced-motion: reduce) { .note-line__pop { transition: none; } }
+.note-line__spark { fill: #F1F65B; stroke: #FF2E2E; stroke-width: .6; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.note-line__tip.is-home .note-line__spark { animation: spark 1.6s ease-out infinite; animation-delay: var(--d); }
+@keyframes spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2) rotate(0); }
+  25% { opacity: 1; }
+  70% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1) rotate(90deg); }
+  100% { opacity: 0; }
+}
+/* the line passes under the words: each line of text has white paper right behind it (js/scroll-line.js
+   wraps the text in .ink-paper), the display letters are filled white under their pattern */
+.ink-paper {
+  background: var(--paper);
+  box-shadow: 0 0 0 .22em var(--paper);
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}
+@media (prefers-reduced-motion: reduce) { .note-line__pop { transition: none; } .note-line__tip.is-home .note-line__heart, .note-line__tip.is-home .note-line__spark { animation: none; } }

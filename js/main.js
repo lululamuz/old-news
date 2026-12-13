@@ -10,6 +10,7 @@
   // Page 02 · Editor's Note (stretch first: the reveal splits text inside the stretched boxes)
   NS.stretch.setup();
   NS.focusReveal.setup();
+  NS.scrollLine.setup();
   NS.footnotes.setup();
   NS.annotations.setup();
   NS.pageTurn.setup();

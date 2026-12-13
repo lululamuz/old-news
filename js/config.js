@@ -47,6 +47,11 @@ OLDNEWS.config = {
 OLDNEWS.config.note = {
   stickerChance: 0.16,   // share of display letters that pop out a little printed shape when they fill
   maxStickers: 18,       // at most this many shapes on the page
+  // the curvy guide line that grows with the scroll (js/scroll-line.js)
+  line: { follow: 0.62,      // its tip follows this point of the screen height
+          loops: 0.34,       // chance of a curl between two paragraphs
+          shapeEvery: 520,   // roughly one shape per this many px of line
+          seed: 2060 },      // change for a differently drawn line
   focusRadius: 125,        // CSS px around the cursor that comes into focus
   touchRadius: 95,         // the same for a finger
   autoRevealAt: 0.7,       // once 70% has been read, the rest sharpens by itself

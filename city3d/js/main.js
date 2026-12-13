@@ -122,6 +122,10 @@ async function boot() {
   stage.scene.add(mobility.root);
 
   // light, story, encounters
+  let reviewBg = 0;
+  // review only: #bg=RRGGBB previews another paper colour around the model (morning/day/evening); nothing is saved
+  const bgHash = (location.hash.match(/bg=([0-9a-f]{6})/i) || [])[1];
+  if (bgHash) for (const k of ["morning", "day", "evening"]) if (config.times[k]) config.times[k].bg = parseInt(bgHash, 16);
   const tod = new TimeOfDay(stage, M, config.times);
   const storyClock = new StoryClock(document.getElementById("clock"), tod, config.times);
   const pool = new LightPool(stage.scene, 8);
@@ -229,6 +233,13 @@ async function boot() {
     if (k === "t") { const i = (order.indexOf(tod.name) + 1) % order.length; tod.set(order[i], 2.5); ui.render(); }
     const d = { Digit1: "morning", Digit2: "day", Digit3: "evening", Digit4: "night" }[e.code];
     if (d) { tod.set(d, 0); ui.render(); }
+    // review only: Shift+B tries other paper colours around the model (not saved; reload to go back)
+    if (k === "b") {
+      const list = [0x9fbfff, 0xf1f65b, 0xff9dbb, 0x3155ff, 0xf9e6d5, 0xf2b807];
+      reviewBg = (reviewBg + 1) % list.length;
+      for (const n of ["morning", "day", "evening"]) if (config.times[n]) config.times[n].bg = list[reviewBg];
+      tod.set(tod.name, 0); ui.render();
+    }
     if (k === "n") { const a = narrative.chapter.advance; if (a) narrative.go(a.next); }
   });
   document.getElementById("reset-story").addEventListener("click", () => { narrative.restart(); director.stack = []; director.go("overview", {}, { push: false }); });

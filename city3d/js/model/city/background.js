@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { Builder, roundedSlab, leafBall } from "../kit.js";
 import { windowBand, plate } from "../places/common.js";
+import { vertical, horizontal, adapted } from "./homes.js";
 
 const FL = 3.2;   // floor height
 // ordinary homes get a façade colour each (by seed): muted mineral tones, with a contrasting band at the base
@@ -88,9 +89,9 @@ export function buildBackground(M) {
 
   // ---- centre block, behind the residence
   add("corner-shops", "Corner shops", "A bakery, a florist, a key cutter and a café with two tables outside.", -48, -54, -22, -42, shopRow(b, -48, -54, -22, -42, 1, "-z"));
-  add("apts-c1", "Apartments", "Ordinary homes; people of every age live here.", 22, -54, 50, -34, apartments(b, 22, -54, 50, -34, 6, 2, "plasterCool", "-z"));
+  add("apts-c1", "Vertical neighbourhood", "Homes above a grocer, a pharmacy and a care station, with a shared kitchen and lounge on the first floor and a terrace higher up.", 22, -54, 50, -34, vertical(b, root, 22, -54, 50, -34, 6, 2, "-z"));
   // ---- west centre
-  add("apts-w1", "Apartments", "Ordinary homes; people of every age live here.", -156, -54, -118, -34, apartments(b, -156, -54, -118, -34, 8, 3, "brickWarm", "-z"));
+  add("apts-w1", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", -156, -54, -118, -34, adapted(b, root, -156, -54, -118, -34, 7, 3, "-z"));
   {   // school: an L of three floors around a yard with a running track
     const h = apartments(b, -156, -22, -104, -8, 3, 4, "plasterCool", "+z");
     apartments(b, -156, -8, -140, 10, 3, 5, "plasterCool", "+z");
@@ -104,7 +105,7 @@ export function buildBackground(M) {
   {   const h = shopRow(b, -98, -24, -70, -12, 2, "+z", ["accentGreen"]);
     add("pharmacy-w", "Pharmacy", "Open late; the pharmacist knows most people by name.", -98, -24, -70, -12, h);
     plate(root, "cross", -84, 5.2, -11.9, 1.0, 0, "#2f9a5e"); }
-  add("apts-w2", "Apartments", "Ordinary homes; people of every age live here.", -98, -4, -68, 10, apartments(b, -98, -4, -68, 10, 5, 7, "plasterWarm", "+z"));
+  add("apts-w2", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -98, -4, -68, 10, horizontal(b, root, -98, -4, -68, 10, 3, 7, "+z"));
   // ---- east centre
   {   const h = shopRow(b, 68, -54, 108, -28, 3, "+z", ["stoneBase"]);
     b.box("concretePale", 68, 0, -28, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concretePale", 70 + i * 4.5, 0, -25, 0.3, 0.3, 6.5, 14);
@@ -119,17 +120,17 @@ export function buildBackground(M) {
     for (let i = 0; i < 40; i++) b.box("timber", 116.5 + i, 0, -27.5, 0.12, 7.6, 0.4);
     add("library", "Library", "Books, newspapers in nine languages, and long tables by the windows.", 116, -54, 156, -26, 8);
     plate(root, "book", 136, 8.6, -27.4, 1.3, 0, "#6b4b34"); }
-  add("apts-e1", "Apartments", "Ordinary homes; people of every age live here.", 68, -18, 108, 8, apartments(b, 68, -18, 108, 8, 7, 8, "brickWarm", "+z"));
-  add("apts-e2", "Apartments", "Ordinary homes; people of every age live here.", 116, -16, 156, 8, apartments(b, 116, -16, 156, 8, 5, 9, "plasterWarm", "+z"));
+  add("apts-e1", "Vertical neighbourhood", "Homes above a grocer, a pharmacy and a care station, with a shared kitchen and lounge on the first floor and a terrace higher up.", 68, -18, 108, 8, vertical(b, root, 68, -18, 108, 8, 7, 8, "+z"));
+  add("apts-e2", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", 116, -16, 156, 8, adapted(b, root, 116, -16, 156, 8, 5, 9, "+z"));
   // ---- north
-  add("apts-n1", "Apartments", "Ordinary homes; people of every age live here.", -156, -122, -118, -76, apartments(b, -156, -122, -118, -76, 9, 10, "plasterCool", "+z"));
+  add("apts-n1", "Vertical neighbourhood", "Homes above a grocer, a pharmacy and a care station, with a shared kitchen and lounge on the first floor and a terrace higher up.", -156, -122, -118, -76, vertical(b, root, -156, -122, -118, -76, 9, 10, "+z"));
   {   const h = shopRow(b, -108, -98, -70, -74, 4, "+z");
     add("shops-nw", "Shops & pharmacy", "Groceries, a hardware store and a second pharmacy.", -108, -98, -70, -74, h);
     plate(root, "cross", -74, 5.2, -73.9, 0.9, 0, "#2f9a5e"); }
-  add("apts-n2", "Apartments", "Ordinary homes; people of every age live here.", -108, -124, -70, -104, apartments(b, -108, -124, -70, -104, 4, 11, "plasterWarm", "+z"));
-  add("apts-n3", "Apartments", "Ordinary homes; people of every age live here.", -50, -122, -26, -76, apartments(b, -50, -122, -26, -76, 7, 12, "concretePale", "+z"));
+  add("apts-n2", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -108, -124, -70, -104, horizontal(b, root, -108, -124, -70, -104, 3, 11, "+z"));
+  add("apts-n3", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", -50, -122, -26, -76, adapted(b, root, -50, -122, -26, -76, 6, 12, "+z"));
   add("shops-n", "Shops", "A tailor, a noodle bar, a bicycle shop.", 14, -84, 50, -72, shopRow(b, 14, -84, 50, -72, 5, "+z"));
-  add("apts-n4", "Apartments", "Ordinary homes; people of every age live here.", 14, -122, 50, -94, apartments(b, 14, -122, 50, -94, 5, 13, "plasterCool", "+z"));
+  add("apts-n4", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", 14, -122, 50, -94, horizontal(b, root, 14, -122, 50, -94, 3, 13, "+z"));
   {   // hospital: a podium with a calm tower
     apartments(b, 70, -122, 150, -84, 2, 14, "stoneBase", "+z");
     const h = apartments(b, 86, -116, 134, -94, 7, 15, "plasterCool", "+z");
@@ -137,9 +138,9 @@ export function buildBackground(M) {
     add("hospital", "Hospital", "A general hospital with a garden courtyard and a day-care ward.", 70, -122, 150, -80, h);
     plate(root, "cross", 110, 26, -93.9, 2.0, 0, "#2f6fbe"); }
   // ---- south edge
-  add("apts-s1", "Apartments", "Ordinary homes; people of every age live here.", -150, 104, -82, 126, apartments(b, -150, 108, -82, 126, 2, 16, "brickWarm", "-z"));
-  add("apts-s2", "Apartments", "Ordinary homes; people of every age live here.", 70, 104, 150, 126, apartments(b, 70, 108, 150, 126, 2, 17, "plasterCool", "-z"));
-  add("apts-s3", "Apartments", "Ordinary homes; people of every age live here.", -42, 106, 46, 126, apartments(b, -42, 110, 46, 126, 2, 18, "brickWarm", "-z"));
+  add("apts-s1", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -150, 104, -82, 126, horizontal(b, root, -150, 108, -82, 126, 2, 16, "-z"));
+  add("apts-s2", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", 70, 104, 150, 126, adapted(b, root, 70, 108, 150, 126, 3, 17, "-z"));
+  add("apts-s3", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -42, 106, 46, 126, horizontal(b, root, -42, 110, 46, 126, 2, 18, "-z"));
 
   // street trees: rows along every pavement, gaps at crossings and around the residence plaza
   const t = new Builder("StreetTrees", M);

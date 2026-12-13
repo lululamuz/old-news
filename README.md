@@ -227,3 +227,12 @@ Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/cit
 - The frame follows the film's own aspect ratio (`config.briefing.aspect`), so nothing is cropped.
 - Subtitles come from `config.briefing.script`, timed to the pauses in the audio. `usher-briefing.en.vtt` holds the same lines. Readers can turn subtitles on or off with CC; the choice is remembered.
 - At `cueAt` (28.4 s) the pass drops in and interrupts the Usher: her voice fades out over `cutFade` and the frame freezes behind the pass. Set `cueAt: "end"` to hold the last frame for `holdEnd` seconds instead. Replay is available as ↺ in the player and as "Watch the Usher again" on the pass scene.
+
+## Homes: integrated living is the norm (`city3d/js/model/city/homes.js`)
+
+The Integrated Residence is one of many homes in the same system, not a special project. Every background housing block uses one of three typologies, with one design language: muted concrete and natural wood, punched windows (homes are never glass boxes), recessed balconies with timber privacy screens, level entrances with 1:12 ramps and canopies, small forecourts with a bench and a planter, and restrained planting.
+- `vertical()`: a larger mixed-use block. A grocer, a pharmacy and a care station at street level; a timber-clad shared floor (kitchen, lounge, care team); homes above; on taller blocks the top floors step back for a shared terrace; a roof garden and solar panels.
+- `horizontal()`: two or three small buildings around a courtyard, a community kitchen pavilion, and a covered walk linking every entrance.
+- `adapted()`: an older brick block renovated and connected. It has an added glass lift tower, a level entrance, bolted-on balconies with screens, and solar panels.
+
+Each block is pickable, and its card gives the typology and a line about how it shares in care, kitchens and services.

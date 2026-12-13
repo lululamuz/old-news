@@ -39,7 +39,7 @@ export const config = {
   // kind: building (focus → cutaway → rooms) | outdoor (focus → spots, no cutaway) | point (a spot in the street)
   places: [
     { id: "residence", name: "Integrated Residence", kind: "building", module: "residence", origin: [0, 0], rot: 0, official: true,
-      blurb: "Homes, care, shared rooms, a market and the Global Kitchen under one roof." },
+      blurb: "One of the city’s vertical neighbourhoods: homes, care, shared rooms, a market and the Global Kitchen under one roof, like many homes in 2060." },
     { id: "exchange", name: "Shopping Mall", sub: "Exchange Hub", kind: "building", module: "exchange", origin: [-108, 64], rot: Math.PI, official: true,
       blurb: "The neighbourhood shopping centre. Its first floor is the Exchange Hub: workshops, repairs, everyday skills and people swapping what they know." },
     { id: "bathhouse", name: "Bathhouse", kind: "building", module: "bathhouse", origin: [108, 68], rot: Math.PI, official: true,

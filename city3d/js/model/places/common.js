@@ -33,9 +33,10 @@ export function cityMaterials(M) {
     gravel: std(0xcfc7b8, 1.0), soilBed: std(0x5c4a3a, 1.0), crop: std(0x7d9655, 0.85, { flatShading: true }), cropDark: std(0x5f7a45, 0.85, { flatShading: true }),
     playRed: std(0xd06a4c, 0.6), playYellow: std(0xe2be52, 0.6), playBlue: std(0x6c8fb8, 0.6), sand: std(0xe6d6b4, 1.0),
     // the everyday city's façades: muted, mineral colours (quiet modernism), never toy-bright
-    facTerracotta: std(0xc98a6c, 0.9), facSage: std(0xa9b597, 0.9), facDustyBlue: std(0x9fb1c4, 0.9),
-    facOchre: std(0xd8b46e, 0.9), facRose: std(0xdcb0a6, 0.9), facSlate: std(0x7d8890, 0.88),
-    facCream: std(0xeadfc6, 0.9), facTeal: std(0x9ec3bc, 0.9), facCharcoal: std(0x5a5754, 0.88), facBrick: std(0xa8705a, 0.92),
+    facTerracotta: std(0xc29a86, 0.9), facSage: std(0xb4bca8, 0.9), facDustyBlue: std(0xadb7c0, 0.9),
+    facOchre: std(0xd3c09a, 0.9), facRose: std(0xd6c0b6, 0.9), facSlate: std(0x868d92, 0.88),
+    facCream: std(0xe6ded0, 0.9), facTeal: std(0xaec3be, 0.9), facCharcoal: std(0x5f5b57, 0.88), facBrick: std(0xa27a66, 0.92),
+    recess: std(0x6b655e, 0.95),   // the shadowed back wall of a recessed balcony
     solar: std(0x26375a, 0.28, { metalness: 0.5, envMapIntensity: 1.1 }), roofDeck: std(0xa98a68, 0.7),
     doorRed: std(0xc8553d, 0.5), doorBlue: std(0x3e64a8, 0.5), doorGreen: std(0x4f7a5c, 0.5), doorYellow: std(0xe0b43c, 0.5),
     crossGreen: std(0x2f9a5e, 0.5, { emissive: new THREE.Color(0x2f9a5e), emissiveIntensity: 0.25 }),

@@ -47,9 +47,10 @@ export class CityUI {
   /* ---------------- labels: pins for the official places, room labels inside ---------------- */
   buildLabels() {
     this.labels = [];
-    const mk = (cls, text, onClick, world) => {
+    const mk = (cls, text, onClick, world, sub) => {
       const el = document.createElement("button"); el.type = "button"; el.className = cls;
-      el.innerHTML = `<span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">${esc(text)}</span>`;
+      el.innerHTML = `<span class="lbl__dot" aria-hidden="true"></span><span class="lbl__name">${esc(text)}` +
+        (sub ? `<span class="lbl__sub">${esc(sub)}</span>` : "") + `</span>`;
       el.addEventListener("click", onClick);
       this.el.labels.appendChild(el);
       return { el, p: world };
@@ -57,7 +58,7 @@ export class CityUI {
     for (const p of Object.values(this.places)) {
       if (!p.official) continue;
       const top = p.box.getCenter(new THREE.Vector3()); top.y = p.box.max.y + 4;
-      const L = mk("lbl lbl--pin", p.name, () => this.focusPlace(p.id), top); L.kind = "pin"; L.place = p.id; this.labels.push(L);
+      const L = mk("lbl lbl--pin", p.name, () => this.focusPlace(p.id), top, p.sub); L.kind = "pin"; L.place = p.id; this.labels.push(L);
     }
     // Global Kitchen is one of the six: a pin of its own, on the residence's timber drum
     const gk = this.locations.find((l) => l.id === "global-kitchen");

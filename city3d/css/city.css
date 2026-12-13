@@ -8,6 +8,7 @@
 .offer[hidden] { display: none; }
 .offer:hover { background: #3a342d; }
 .lbl--pin { padding: 6px 12px 6px 8px; font-size: 13px; background: rgba(246, 242, 235, .94); box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+.lbl__sub { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: .04em; opacity: .62; margin-top: 1px; }   /* e.g. Shopping Mall / Exchange Hub */
 .lbl--pin .lbl__dot { background: #d9822b; opacity: 1; box-shadow: 0 0 0 3px rgba(217,130,43,.22); }
 .lbl.is-open .lbl__dot { background: #d9822b; opacity: 1; }
 .card__later { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(31,29,26,.06); font-size: 14px; }

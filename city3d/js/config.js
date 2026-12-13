@@ -40,8 +40,8 @@ export const config = {
   places: [
     { id: "residence", name: "Integrated Residence", kind: "building", module: "residence", origin: [0, 0], rot: 0, official: true,
       blurb: "Homes, care, shared rooms, a market and the Global Kitchen under one roof." },
-    { id: "exchange", name: "Exchange Hub", kind: "building", module: "exchange", origin: [-108, 64], rot: Math.PI, official: true,
-      blurb: "On the first floor of the shopping centre: workshops, repairs, everyday skills and people swapping what they know." },
+    { id: "exchange", name: "Shopping Mall", sub: "Exchange Hub", kind: "building", module: "exchange", origin: [-108, 64], rot: Math.PI, official: true,
+      blurb: "The neighbourhood shopping centre. Its first floor is the Exchange Hub: workshops, repairs, everyday skills and people swapping what they know." },
     { id: "bathhouse", name: "Bathhouse", kind: "building", module: "bathhouse", origin: [108, 68], rot: Math.PI, official: true,
       blurb: "A public bathhouse for a whole afternoon: baths and saunas, heated floors to lie on, food, games, books and naps." },
     { id: "afterhours", name: "After Hours", kind: "building", module: "afterhours", origin: [-6, -92], rot: 0, official: true,

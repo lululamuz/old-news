@@ -21,24 +21,45 @@ export function build(M) {
     s.box("glassRail", -8, y, -10, 16, 1.05, 0.04); s.box("glassRail", -8, y, 9.96, 16, 1.05, 0.04);
     s.box("glassRail", -8, y, -10, 0.04, 1.05, 20); s.box("glassRail", 7.96, y, -10, 0.04, 1.05, 20);
   }
-  s.slab("grass", X0, Z0, X1, Z1, L[3] + 0.45, 0.45, 1.2);   // a green roof over the mall
-  s.box("glass", -8, L[3] + 0.45, -10, 16, 0.9, 20);                                    // skylight
+  s.slab("grass", X0, Z0, X1, Z1, L[3] + 0.45, 0.45, 1.2);   // a green roof under the floating canopy
+  s.box("glass", -8, L[3] + 0.45, -10, 16, 0.9, 20);                                    // skylight over the atrium
   for (let i = 0; i <= 8; i++) s.box("alu", -8 + i * 2, L[3] + 1.3, -10, 0.06, 0.06, 20);
-  // back and side walls: pale concrete with window bands
-  for (let f = 0; f < 3; f++) {
-    const y = L[f];
-    s.box("facTerracotta", X0 - 0.3, y, Z0, 0.3, 4.4, Z1 - Z0);      // terracotta cladding on the sides and back
-    s.box("facTerracotta", X1, y, Z0, 0.3, 4.4, Z1 - Z0);
-    s.box("facTerracotta", X0, y, Z0 - 0.3, X1 - X0, 4.4, 0.3);
-    if (f > 0) {
-      windowBand(s, Z0 + 2, Z1 - 4, y + 1.2, 2.2, X0 - 0.31, { face: "x", seed: 11 + f, lit: 0.5 });
-      windowBand(s, Z0 + 2, Z1 - 4, y + 1.2, 2.2, X1 + 0.31, { face: "x", seed: 21 + f, lit: 0.5 });
-    }
+
+  // sides and back: a glass skin behind tight white vertical fins (the building's modern face)
+  const H = L[3] + 0.45;
+  s.box("winDay", X0 - 0.2, 0.15, Z0, 0.1, H - 0.15, Z1 - Z0);
+  s.box("winDay", X1 + 0.1, 0.15, Z0, 0.1, H - 0.15, Z1 - Z0);
+  s.box("winDay", X0, 0.15, Z0 - 0.2, X1 - X0, H - 0.15, 0.1);
+  for (let z = Z0 + 0.6; z < Z1; z += 1.6) { s.box("white", X0 - 0.9, 0.15, z, 0.7, H - 0.15, 0.12); s.box("white", X1 + 0.2, 0.15, z, 0.7, H - 0.15, 0.12); }
+  for (let x = X0 + 0.6; x < X1; x += 1.6) s.box("white", x, 0.15, Z0 - 0.9, 0.12, H - 0.15, 0.7);
+  for (const y of [L[1], L[2]]) {                                                        // slab lines read through the fins
+    s.box("white", X0 - 1, y - 0.35, Z0 - 1, 0.8, 0.35, Z1 - Z0 + 1); s.box("white", X1 + 0.2, y - 0.35, Z0 - 1, 0.8, 0.35, Z1 - Z0 + 1);
+    s.box("white", X0 - 1, y - 0.35, Z0 - 1, X1 - X0 + 2, 0.35, 0.8);
   }
   for (const x of [-24, -16, 16, 24]) for (const z of [-20, -4, 14]) s.cyl("concretePale", x, 0.15, z, 0.28, 0.28, L[3] - 0.15, 16);
-  // entrance canopy (structure)
-  s.slab("concretePale", -9, Z1, 9, Z1 + 4, 4.0, 0.22, 0.6);
-  for (const x of [-5, 0, 5]) s.cyl("lampGlow", x, 3.76, Z1 + 2.4, 0.12, 0.12, 0.02, 12);
+
+  // a thin floating roof, overhanging all round, with an oval opening over the atrium
+  const RT = 17.2, RD = 0.4, O = 4;
+  const shape = new THREE.Shape();
+  shape.moveTo(X0 - O, Z0 - O); shape.lineTo(X1 + O, Z0 - O); shape.lineTo(X1 + O, Z1 + O); shape.lineTo(X0 - O, Z1 + O); shape.lineTo(X0 - O, Z0 - O);
+  const hole = new THREE.Path(); hole.absellipse(0, 0, 11, 14, 0, Math.PI * 2, false, 0); shape.holes.push(hole);
+  const roofGeo = new THREE.ExtrudeGeometry(shape, { depth: RD, bevelEnabled: false, curveSegments: 48 });
+  roofGeo.rotateX(Math.PI / 2);                                                         // shape y → world z; extrudes downward
+  s.add(roofGeo, "white", 0, RT, 0);
+  // slender columns hold it, set out beyond the walls (sparse on the street side, so the cutaway stays open)
+  const colAt = [];
+  for (const x of [X0 - 2.5, X1 + 2.5]) for (const z of [Z0 - 2, -12, 4, 20]) colAt.push([x, z]);
+  for (const x of [-20, 0, 20]) colAt.push([x, Z0 - 2.5]);
+  for (const x of [X0 + 2, X1 - 2]) colAt.push([x, Z1 + 2.5]);
+  for (const [x, z] of colAt) s.cyl("white", x, 0.15, z, 0.18, 0.18, RT - RD - 0.15, 14);
+
+  // entrance: a wide, thin canopy with a lemon soffit, and a sign tower at the corner
+  s.box("white", -16, 4.6, Z1, 32, 0.22, 7);
+  s.box("doorYellow", -15.8, 4.5, Z1 + 0.2, 31.6, 0.1, 6.6);
+  for (const x of [-12, -4, 4, 12]) s.cyl("lampGlow", x, 4.44, Z1 + 4, 0.16, 0.16, 0.04, 12);
+  s.box("white", X1 - 1, 0.15, Z1 + 3.5, 1.6, 13, 1.6);
+  s.box("doorYellow", X1 - 1.05, 10.2, Z1 + 3.45, 1.7, 2.6, 1.7);
+  s.box("signLight", X1 - 1.06, 6, Z1 + 3.44, 1.72, 3.2, 1.72);
   root.add(s.build());
 
   // ---- the removable street front: one panel per floor (glass curtain wall, mullions, a sign band at ground)
@@ -48,7 +69,8 @@ export function build(M) {
       const y = L[f] + (f === 0 ? 0.15 : 0);
       const h = L[f + 1] - y - 0.35;
       b.box("winDay", X0, y, Z1 - 0.03, X1 - X0, h, 0.05);
-      for (let i = 0; i <= 32; i++) b.box("aluDark", X0 + i * 2 - 0.03, y, Z1 - 0.06, 0.06, h, 0.14);
+      for (let i = 0; i <= 16; i++) b.box("aluDark", X0 + i * 4 - 0.03, y, Z1 - 0.06, 0.06, h, 0.14);
+      b.box("white", X0 - 1, y + h, Z1 - 0.2, X1 - X0 + 2, 0.35, 1.2);                   // white slab edge
       b.box("aluDark", X0, y + h - 0.08, Z1 - 0.07, X1 - X0, 0.08, 0.16);
       if (f === 0) { b.box("stoneBase", X0, y, Z1 - 0.1, X1 - X0, 0.5, 0.2); b.box("signLight", -6, 3.4, Z1 + 0.02, 12, 0.32, 0.05); }
       if (f === 1) b.box("timber", X0, y + h - 0.6, Z1 + 0.05, X1 - X0, 0.5, 0.06);       // timber fascia marks the hub floor

@@ -186,3 +186,16 @@ Add `?debug` to the URL for an fps and state readout.
 - The artifact host cannot serve `.glb`, so `tools/glb_to_gltf_json.py` writes the same model as `assets/integrated-residence.gltf.json`, with its buffer embedded. `source.js` rebuilds that into a GLB in memory. Self-hosted, point `glbUrl` at the `.glb` directly.
 - `?model=glb` (default) or `?model=procedural`. The "Model" button reloads the same camera station with the other model.
 - GLB runtime metadata: the lift car (`Elevator_Car`) is reconnected with `config.elevatorLevels`, and interior lights come from `config.interiorLights`, because Blender lights are not exported.
+
+### Visual-quality slice (v2) — `?model=slice`, now the default
+- **Blender:** `proto-3d/blender/build_residence_v2.py` (run in Blender 5.3.1) writes `integrated-residence-v2.gltf/.bin/.blend` and `v2-textures/`. v1 is untouched.
+  - Every solid is a chamfered convex hull with UVs measured in metres; wood grain follows each piece's long axis.
+  - Refined south façade: slab reveals, aluminium frames and vents, glass balustrades in base shoes, sheer curtains, stone-clad ground floor, and an entrance with an outline frame, canopy and downlights.
+  - Global Kitchen: hinoki floor and ceiling, oak beams, ivory plaster with an oak wainscot, Japanese-modern oak furniture, ceramics, paper lanterns, and figures of different ages.
+  - Poly Haven CC0 props, decimated, with 512 px textures.
+  - Ambient occlusion baked into vertex colours (kitchen only, façades hidden while baking).
+- **Materials:** Poly Haven CC0 (concrete_wall_008, white_plaster_02, white_oak_veneer, hinoki_planks, square_concrete_pavers, asphalt_floor), toned to the pale palette in `tuned/` (colour, contrast and saturation normalised).
+- **Converting for the artifact:** `python3 tools/gltf_to_json.py <export>/integrated-residence-v2.gltf proto-3d/assets/v2` embeds the .bin in JSON; textures stay .jpg.
+- **Surroundings:** `js/model/surroundings-v2.js` adds textured paving and street, proportioned figures, five trees, timber benches and a new HOP!. It is used only with the slice; procedural and v1 keep the old surroundings.
+- **Road fix:** paving top is y=0 and the street layers sit above it in 2 mm or larger steps, with polygonOffset on the markings, so there is no z-fighting.
+- **Compare page:** the Compare button (`?compare=1`) renders all three models from the same cameras and light at 800×500, and measures triangles, draw calls, fps and GPU ms in your own browser.

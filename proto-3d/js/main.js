@@ -3,19 +3,23 @@ import * as THREE from "three";
 import { config } from "./config.js";
 import { createStage } from "./stage.js";
 import { makeMaterials } from "./materials.js";
-import { loadResidence } from "./model/source.js";
+import { loadResidence, setOpacity } from "./model/source.js";
 import { buildSurroundings } from "./model/surroundings.js";
 import { Cutaway } from "./cutaway.js";
 import { Director } from "./director.js";
 import { UI } from "./ui.js";
+import { applyVariant } from "./variant.js";
 
 const status = document.getElementById("loading-status");
 const say = (t) => { if (status) status.textContent = t; };
 
 const params = new URLSearchParams(location.search);
-if (params.get("model") === "glb" || params.get("model") === "procedural") config.model.source = params.get("model");
+if (["glb", "procedural", "slice"].includes(params.get("model"))) config.model.source = params.get("model");
+const LABEL = { procedural: "Procedural", glb: "Blender v1", slice: "Blender slice" };
+const NEXT = { procedural: "glb", glb: "slice", slice: "procedural" };
 
 async function boot() {
+  if (params.has("compare")) { const { runCompare } = await import("./compare.js"); return runCompare(); }
   try { await document.fonts.load("600 64px 'DM Sans'"); } catch (e) {}
   say("Setting up the studio…");
   const canvas = document.getElementById("stage");
@@ -27,10 +31,15 @@ async function boot() {
   say("Building the residence…");
   const model = await loadResidence(config, M, (k) => say(`Loading model… ${Math.round(k * 100)}%`));
   stage.scene.add(model.root);
-  const surroundings = buildSurroundings(M);
+  const surroundings = buildSurroundings(M, { v2: model.source === "slice" });
   stage.scene.add(surroundings);
 
+  const variant = await applyVariant(stage, model, surroundings);
   const cutaway = new Cutaway(model.components, config);
+  // pre-compile the transparent shader variants used while the façades fade, so the first opening doesn't stall
+  for (const it of cutaway.items) setOpacity(it.p, 0.99);
+  stage.renderer.compile(stage.scene, stage.camera);
+  for (const it of cutaway.items) setOpacity(it.p, 1);
   const director = new Director(stage, config);
   // first frame: the overview station, framed for this window
   { const v = config.views.overview, t = new THREE.Vector3(...v.target); stage.camera.position.fromArray(v.position).sub(t).multiplyScalar(director.frameFactor()).add(t); director.applyLimits({ ...v.limits, maxDistance: v.limits.maxDistance * director.frameFactor() }); }
@@ -50,20 +59,20 @@ async function boot() {
 
   // compare models under the same camera and light: reload the same station with the other source
   const modelBtn = document.getElementById("toggle-model");
-  const isGlb = model.source === "glb";
-  modelBtn.textContent = isGlb ? "Model: Blender GLB" : "Model: Procedural";
+  modelBtn.textContent = "Model: " + LABEL[model.source];
   document.getElementById("model-info").textContent =
-    (isGlb ? "Blender GLB" : "Procedural") + ` · ${model.info.meshes} meshes · ${Math.round(model.info.triangles / 1000)}k tris` +
+    LABEL[model.source] + ` · ${model.info.meshes} meshes · ${Math.round(model.info.triangles / 1000)}k tris` +
     (model.components.Elevator && model.components.Elevator.userData.car ? " · lift connected" : " · lift missing") +
     (model.info.fallback ? " · GLB failed (" + model.info.fallback.slice(0, 80) + "), showing procedural" : "");
   modelBtn.addEventListener("click", () => {
     const q = new URLSearchParams(location.search);
-    q.set("model", isGlb ? "procedural" : "glb");
+    q.set("model", NEXT[model.source]);
     const st = director.state === "cinema" ? "location" : director.state;
     q.set("view", st);
     if (director.location) q.set("loc", director.location); else q.delete("loc");
     location.search = q.toString();
   });
+  document.getElementById("compare").addEventListener("click", () => { location.search = "?compare=1"; });
   const startView = params.get("view"), startLoc = params.get("loc");
   if (startView === "building" || startView === "cutaway") {
     director.stack = startView === "cutaway" ? [{ state: "overview" }, { state: "building" }] : [{ state: "overview" }];
@@ -75,7 +84,7 @@ async function boot() {
 
   // small signs of life: the lift travels between floors, a HOP! shuttle passes by
   const car = model.components.Elevator && model.components.Elevator.userData.car;
-  const shuttle = surroundings.userData.shuttle;
+  const shuttle = variant.shuttle;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let liftFrom = 0, liftTo = 3, liftT = 0, liftWait = 2;
 

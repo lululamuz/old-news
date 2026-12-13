@@ -3,37 +3,45 @@
 import * as THREE from "three";
 import { Builder, F, leafBall, person, roundedSlab } from "./kit.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { v2Materials, addV2Surroundings } from "./surroundings-v2.js";
 
-export function buildSurroundings(M) {
+export function buildSurroundings(M, { v2 = false } = {}) {
   const root = new THREE.Group();
   root.name = "Surroundings";
 
   // the model base: timber frame, then the paved ground
   const base = new Builder("ModelBase", M);
-  base.add(roundedSlab(-46, -30, 44, 34, 1.6, 1.2), "baseWood", 0, -1.6, 0);
-  base.add(roundedSlab(-45.4, -29.4, 43.4, 33.4, 0.08, 0.8), "stone", 0, 0.0, 0);
+  // heights: roundedSlab adds a 0.03 bevel above and below, so a slab of thickness t spans y .. y + t + 0.06.
+  // The paved ground's TOP is y = 0 (people, planters and the building stand on it); street layers sit above it
+  // in 5–10 mm steps so nothing coincides (no z-fighting at exhibition-model viewing distances).
+  base.add(roundedSlab(-46, -30, 44, 34, 1.6, 1.2), "baseWood", 0, -0.14 - 1.66 + 0.06, 0);   // frame top 6 cm proud of the paving
+  base.add(roundedSlab(-45.4, -29.4, 43.4, 33.4, 0.08, 0.8), "stone", 0, -0.14, 0);              // paving top = 0.00
   root.add(base.build({ castShadow: false }));
 
   const g = new Builder("Plaza", M);
-  // street: asphalt-coloured concrete, kerbs, a lime HOP! lane, a zebra crossing
-  g.box("stoneEdge", -45.4, 0.02, 15.2, 88.8, 0.04, 0.3);
-  g.box("stoneEdge", -45.4, 0.02, 23.7, 88.8, 0.04, 0.3);
-  g.box("metalDark", -45.4, 0.0, 15.5, 88.8, 0.03, 8.2);
-  g.box("accentLime", -45.4, 0.031, 16.0, 88.8, 0.005, 0.12);
-  for (let x = -44; x < 43; x += 4) g.box("white", x, 0.031, 19.5, 2.0, 0.005, 0.12);
-  for (let i = 0; i < 7; i++) g.box("white", -3.0 + i * 0.9, 0.032, 15.6, 0.5, 0.005, 8.0);
-  // tactile paving line toward the entrance (accessibility, quietly)
-  g.box("accentOrange", 2.1, 0.031, 9.4, 0.3, 0.005, 5.8);
-  // plaza planters: low, rounded, trimmed
+  // street. Measured stack (roundedSlab spans y .. y + t + 0.06, so the paving top is exactly 0.000):
+  //   paving top 0.000 · asphalt 0.004–0.024 · lane line / dashes 0.026–0.034 · zebra 0.036–0.044 · kerbs 0–0.12
+  // Every layer clears the one below by >= 2 mm and markings also use polygonOffset, so nothing z-fights.
+  // The asphalt is matte and non-metallic: the old metallic material mirrored the bright studio light and read as paving.
+  g.box("stoneEdge", -45.4, 0, 15.2, 88.8, 0.12, 0.3);
+  g.box("stoneEdge", -45.4, 0, 23.7, 88.8, 0.12, 0.3);
+  g.box("asphalt", -45.4, 0.004, 15.5, 88.8, 0.02, 8.2);
+  g.box("markingLime", -45.4, 0.026, 16.0, 88.8, 0.008, 0.12);
+  for (let x = -44; x < 43; x += 4) if (x + 2 < -3.4 || x > 3.6) g.box("marking", x, 0.026, 19.55, 2.0, 0.008, 0.12);
+  for (let i = 0; i < 7; i++) g.box("marking", -3.0 + i * 0.9, 0.036, 15.6, 0.5, 0.008, 8.0);
+  // tactile paving line toward the entrance (accessibility, quietly), on the paving
+  g.box("tactile", 2.1, 0.002, 9.4, 0.3, 0.008, 5.8);
+  // plaza planters: low, rounded, trimmed (the shrubs and benches are separate nodes so a model variant can replace them)
+  const shrubs = new Builder("Shrubs", M), benches = new Builder("Benches", M);
   [[-28, 9, 7.5, 3.2], [-31.5, -6, 4.2, 10], [24, 11, 9, 3.4], [26, -4, 4, 9], [-6.5, 13, 6, 2], [9.5, 13, 6, 2]].forEach(([x, z, w, d], i) => {
     g.add(new RoundedBoxGeometry(w, 0.5, d, 3, 0.25), "concreteWarm", x, 0.25, z);
     g.add(new RoundedBoxGeometry(w - 0.3, 0.06, d - 0.3, 2, 0.12), "grass", x, 0.52, z);
     const n = Math.max(2, Math.round((w + d) / 2.2));
-    for (let k = 0; k < n; k++) g.add(leafBall(0.36, i * 11 + k), k % 2 ? "leaf" : "leafLight", x - w / 2 + 0.6 + (k / (n - 1 || 1)) * (w - 1.2), 0.82, z + (((k * 7) % 3) - 1) * d * 0.18);
+    for (let k = 0; k < n; k++) shrubs.add(leafBall(0.36, i * 11 + k), k % 2 ? "leaf" : "leafLight", x - w / 2 + 0.6 + (k / (n - 1 || 1)) * (w - 1.2), 0.82, z + (((k * 7) % 3) - 1) * d * 0.18);
   });
   // benches on the plaza
-  F.bench(g, -6.5, 0, 11.4, 3.0, 0, "wood"); F.bench(g, 9.5, 0, 11.4, 3.0, 0, "wood");
-  F.bench(g, 24, 0, 9.0, 3.0, Math.PI, "wood");
+  F.bench(benches, -6.5, 0, 11.4, 3.0, 0, "wood"); F.bench(benches, 9.5, 0, 11.4, 3.0, 0, "wood");
+  F.bench(benches, 24, 0, 9.0, 3.0, Math.PI, "wood");
   // lamp posts
   for (const [x, z] of [[-14, 13.8], [0, 13.8], [14, 13.8], [28, 13.8], [-30, 13.8]]) {
     g.cyl("metalDark", x, 0, z, 0.06, 0.08, 4.6, 8);
@@ -43,7 +51,7 @@ export function buildSurroundings(M) {
   // a wayfinding pillar: bus, cycle, step-free (no words)
   g.rbox("metalDark", -12.5, 0, 12.6, 0.5, 2.4, 0.22, 0.05);
   [2.0, 1.55, 1.1].forEach((h, i) => g.cbox(i === 2 ? "accentBlue" : "white", -12.5, h, 12.72, 0.26, 0.26, 0.01));
-  root.add(g.build());
+  root.add(g.build(), shrubs.build(), benches.build());
 
   // trees: two cherries, a few deciduous trees, all with slim trunks and tree grates
   const t = new Builder("Trees", M);
@@ -90,9 +98,16 @@ export function buildSurroundings(M) {
   const cx = cs.getContext("2d"), grd = cx.createRadialGradient(128, 128, 10, 128, 128, 128);
   grd.addColorStop(0, "rgba(40,32,24,0.42)"); grd.addColorStop(0.55, "rgba(40,32,24,0.18)"); grd.addColorStop(1, "rgba(40,32,24,0)");
   cx.fillStyle = grd; cx.fillRect(0, 0, 256, 256);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(64, 36), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(-2, 0.09, 0); shadow.renderOrder = 1;
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(64, 36), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(-2, 0.006, 0); shadow.renderOrder = 1;
   shadow.name = "ContactShadow";
   root.add(shadow);
+  if (v2) {
+    // v2 slice: replace only the assets that shape the composition; keep the base, planters and massing
+    v2Materials(M);
+    for (const n of ["Trees", "Pedestrians", "Benches", "HopShuttle"]) { const o = root.getObjectByName(n); if (o) o.removeFromParent(); }
+    const asph = root.getObjectByName("Plaza_asphalt"); if (asph) asph.visible = false;
+    root.userData.shuttle = addV2Surroundings(root, M);
+  }
   return root;
 }

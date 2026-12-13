@@ -115,6 +115,10 @@ export function makeMaterials(renderer) {
     bark: std({ color: 0x5d4a3a, roughness: 1 }),
     // small, selective accents
     accentLime: std({ color: 0xd2dc3c, roughness: 0.45 }),
+    asphalt: std({ color: 0x5b5a57, roughness: 0.96, metalness: 0 }),
+    marking: std({ color: 0xf1eee6, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    markingLime: std({ color: 0xd2dc3c, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    tactile: std({ color: 0xd8b25a, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     accentOrange: std({ color: 0xe0873a, roughness: 0.7 }),
     accentRed: std({ color: 0xc4563f, roughness: 0.7 }),
     accentGreen: std({ color: 0x79a64a, roughness: 0.8 }),

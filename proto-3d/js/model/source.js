@@ -8,13 +8,16 @@ import { buildResidence } from "./residence.js";
 export async function loadResidence(config, M, onProgress) {
   const names = config.components;
   let root, source = config.model.source, info = {};
-  if (source === "glb") {
+  let extra = null;
+  if (source !== "procedural") {
     try {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
       const t0 = performance.now();
-      const gltf = await loadGltf(GLTFLoader, config.model.glbUrl, onProgress);
+      const gltf = await loadGltf(GLTFLoader, config.model.urls[source] || config.model.glbUrl, onProgress);
       // a Blender export arrives as Scene > IntegratedResidence > components
       root = gltf.scene.getObjectByName("IntegratedResidence") || gltf.scene;
+      extra = gltf.scene.getObjectByName("Surroundings_Slice") || null;   // plaza assets that come with the slice
+      if (extra) { extra.removeFromParent(); extra.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } }); prepareGlbMaterials(extra); }
       if (root.parent) root.removeFromParent();
       root.name = "IntegratedResidence";
       root.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
@@ -26,7 +29,7 @@ export async function loadResidence(config, M, onProgress) {
       source = "procedural";
     }
   }
-  if (source !== "glb") root = buildResidence(M);
+  if (source === "procedural") root = buildResidence(M);
 
   const components = {}, missing = [];
   for (const n of names) {
@@ -35,10 +38,10 @@ export async function loadResidence(config, M, onProgress) {
   }
   // panels that fade must not share materials with the rest of the building (GLB exports usually do)
   for (const n of Object.keys(config.cutaway)) {
-    if (!components[n] || config.model.source !== "glb") continue;
+    if (!components[n] || source === "procedural") continue;
     components[n].traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone(); });
   }
-  if (source === "glb") {
+  if (source !== "procedural") {
     // runtime metadata the procedural model carries but a GLB does not: the lift car and interior lights
     const car = root.getObjectByName("Elevator_Car");
     if (car && components.Elevator) {
@@ -60,7 +63,7 @@ export async function loadResidence(config, M, onProgress) {
   root.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
   Object.assign(info, { source, meshes, triangles: Math.round(tris), found: Object.keys(components).length });
   console.info("[OLD NEWS 3D] model", info, missing.length ? { missing } : "all components found");
-  return { root, components, missing, source, info };
+  return { root, components, missing, source, info, extra };
 }
 
 // A .glb loads directly. The artifact host cannot serve .glb, so the same file also ships as glTF JSON with
@@ -96,9 +99,23 @@ function prepareGlbMaterials(root) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material;
-    if (/glass/i.test(m.name)) { m.transparent = true; m.opacity = Math.min(m.opacity, 0.3); m.depthWrite = false; m.side = THREE.DoubleSide; o.castShadow = false; }
-    if (/lamp|glow|diffuser/i.test(m.name) && m.emissive) { o.castShadow = false; }
-    if (m.map) m.map.anisotropy = 4;
+    m.envMapIntensity = 0.7;
+    if (/dark glass/i.test(m.name)) { m.transparent = true; m.opacity = 0.88; m.envMapIntensity = 1.4; o.castShadow = false; }
+    else if (/glass/i.test(m.name)) { m.transparent = true; m.opacity = Math.min(m.opacity, 0.3); m.depthWrite = false; m.side = THREE.DoubleSide; m.envMapIntensity = 1.5; o.castShadow = false; }
+    if (/contact shadow/i.test(m.name)) {   // pre-computed soft contact shadows (decals) — never cast or receive light shadows
+      m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
+      o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
+    }
+    if (/curtain/i.test(m.name)) { m.side = THREE.DoubleSide; }
+    if (/lamp|glow|diffuser|washi|downlight|headlight|cross/i.test(m.name)) { o.castShadow = false; }
+    for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap"]) if (m[k]) m[k].anisotropy = 8;
+    if (m.normalMap) m.normalScale.set(0.8, 0.8);
+    // baked AO arrives as vertex colours (COLOR_0): keep the contact shading, lift the floor of it slightly
+    const col = o.geometry.attributes.color;
+    if (col && !o.geometry.userData.aoSoftened) {
+      for (let i = 0; i < col.count; i++) for (let c = 0; c < col.itemSize && c < 3; c++) col.setComponent(i, c, 0.22 + 0.78 * col.getComponent(i, c));
+      col.needsUpdate = true; o.geometry.userData.aoSoftened = true;
+    }
   });
 }
 

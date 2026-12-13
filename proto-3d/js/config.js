@@ -5,9 +5,15 @@ export const config = {
   // Where the building comes from. "procedural" = built in js/model/residence.js.
   // "glb" = a Blender export; its nodes must carry the COMPONENT names below (or map them in nameMap).
   model: {
-    // ?model=procedural or ?model=glb in the URL overrides this, for side-by-side comparison
-    source: "glb",
-    glbUrl: "assets/integrated-residence.gltf.json",   // the GLB, converted by tools/glb_to_gltf_json.py (the artifact host does not serve .glb); a .glb path works too when self-hosted
+    // "procedural" (js/model/residence.js), "glb" (Blender v1: the procedural massing re-made in Blender) or
+    // "slice" (Blender vertical slice: refined facade + Global Kitchen, CC0 PBR materials and props).
+    // ?model=procedural|glb|slice in the URL overrides this, for side-by-side comparison.
+    source: "slice",
+    urls: {
+      glb: "assets/integrated-residence.gltf.json",          // the v1 GLB, converted by tools/glb_to_gltf_json.py
+      slice: "assets/v2/integrated-residence-v2.gltf.json"   // Blender build_residence_v2.py, via tools/gltf_to_json.py; textures stay .jpg
+    },
+    get glbUrl() { return this.urls[this.source] || this.urls.glb; },
     nameMap: {}            // e.g. { GlobalKitchen: "GK_Interior_v3" } if Blender names differ
   },
 
@@ -18,7 +24,7 @@ export const config = {
     ["IntegratedCare", -4.6, 6.9, 2.4, 22, 11, 0xffc488], ["IntegratedCare", 9.5, 6.9, 1.5, 16, 10, 0xffc488],
     ["SharedAmenities", 1.5, 10.2, 2, 22, 11, 0xffc488], ["SharedAmenities", 12, 10.2, 1, 16, 9, 0xffc488],
     ["PrivateApartments", 3, 13.5, 0, 20, 12, 0xffc488], ["PrivateApartments", 3, 16.8, 0, 20, 12, 0xffc488], ["PrivateApartments", 3, 20.1, 0, 20, 12, 0xffc488],
-    ["GlobalKitchen", -18.6, 4.6, 1.4, 34, 13, 0xffc788], ["GlobalKitchen", -18.6, 3.6, -2.0, 18, 8, 0xffd9ae], ["GlobalKitchen", -15.1, 3.4, 5.2, 14, 8, 0xffc788]
+    ["GlobalKitchen", -18.6, 4.6, 1.4, 46, 13, 0xffc27e], ["GlobalKitchen", -18.6, 3.4, -2.6, 26, 8, 0xffd2a0], ["GlobalKitchen", -15.1, 3.4, 5.2, 18, 8, 0xffc27e], ["GlobalKitchen", -22.1, 3.4, 5.0, 18, 8, 0xffc27e]
   ],
   elevatorLevels: [0, 4.4, 7.7, 11.0, 14.3, 17.6],
 

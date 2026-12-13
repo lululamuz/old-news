@@ -67,6 +67,15 @@ export function roundedSlab(x0, z0, x1, z1, thick, r) {
   g.translate(0, 0.03, 0);
   return g;
 }
+// a flat ring: an outer rounded rectangle (or ellipse) with a hole; for wraparound balconies and roof openings
+export function ringSlab(outer, hole, thick) {
+  const sh = roundedRectShape(...outer);
+  if (hole.ellipse) { const [cx, cz, rx, rz] = hole.ellipse; const p = new THREE.Path(); p.absellipse(cx, -cz, rx, rz, 0, Math.PI * 2, false, 0); sh.holes.push(p); }
+  else sh.holes.push(roundedRectShape(...hole));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 20 });
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
 export function discSlab(cx, cz, r, thick, seg = 48) {
   const g = new THREE.CylinderGeometry(r, r, thick, seg);
   g.translate(cx, thick / 2, cz);

@@ -36,14 +36,16 @@ export function cityMaterials(M) {
     facTerracotta: std(0xc29a86, 0.9), facSage: std(0xb4bca8, 0.9), facDustyBlue: std(0xadb7c0, 0.9),
     facOchre: std(0xd3c09a, 0.9), facRose: std(0xd6c0b6, 0.9), facSlate: std(0x868d92, 0.88),
     facCream: std(0xe6ded0, 0.9), facTeal: std(0xaec3be, 0.9), facCharcoal: std(0x5f5b57, 0.88), facBrick: std(0xa27a66, 0.92),
-    recess: std(0x6b655e, 0.95),   // the shadowed back wall of a recessed balcony
+    recess: std(0x6b655e, 0.95),
+    // frosted glass for homes: bright, glassy, never see-through; a soft warm glow at night
+    frost: std(0xc4d3da, 0.2, { metalness: 0.1, envMapIntensity: 1.1, emissive: new THREE.Color(0x7a5a3c), emissiveIntensity: 0 }),   // the shadowed back wall of a recessed balcony
     solar: std(0x26375a, 0.28, { metalness: 0.5, envMapIntensity: 1.1 }), roofDeck: std(0xa98a68, 0.7),
     doorRed: std(0xc8553d, 0.5), doorBlue: std(0x3e64a8, 0.5), doorGreen: std(0x4f7a5c, 0.5), doorYellow: std(0xe0b43c, 0.5),
     crossGreen: std(0x2f9a5e, 0.5, { emissive: new THREE.Color(0x2f9a5e), emissiveIntensity: 0.25 }),
     crossBlue: std(0x2f6fbe, 0.5, { emissive: new THREE.Color(0x2f6fbe), emissiveIntensity: 0.25 })
   });
   M.nightMats = {
-    windows: [M.winWarm, M.winCool], lamps: [M.lampGlow, M.signLight],
+    windows: [M.winWarm, M.winCool], lamps: [M.lampGlow, M.signLight, M.frost],
     neon: [M.neonPink, M.neonBlue, M.neonAmber], crosses: [M.crossGreen, M.crossBlue]
   };
   // tag them: clones (façade panels that fade) carry the tag and follow the time of day too

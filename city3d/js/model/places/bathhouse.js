@@ -2,7 +2,7 @@
 // all-day facilities of a Chinese bathhouse. Local coordinates, street front at +z. 52 × 44 m, two floors.
 // Bathers wear robes and towels: this is a building model, not a bathing scene.
 import * as THREE from "three";
-import { Builder, F, leafBall } from "../kit.js";
+import { ringSlab, Builder, F, leafBall } from "../kit.js";
 import { figure } from "../surroundings-v2.js";
 import { windowBand, panel, plate } from "./common.js";
 
@@ -25,10 +25,18 @@ export function build(M) {
   // a low, deep roof with a soft overhang (the sentō silhouette, without ornament)
   const roofG = new THREE.Group(); roofG.name = "Bath_Roof";
   const r = new Builder("Bath_RoofPanel", M);
-  r.slab("facCharcoal", X0 - 2.4, Z0 - 2.4, X1 + 2.4, Z1 + 2.4, H2 + 0.5, 0.5, 2.2);   // a dark slate roof
-  r.slab("timber", X0 - 2.3, Z0 - 2.3, X1 + 2.3, Z1 + 2.3, H2 + 0.02, 0.06, 2.1);
-  r.box("timber", -8, H2 + 0.5, -6, 16, 1.2, 12);                                        // a raised lantern for steam
-  windowBand(r, -8, 8, H2 + 0.6, 0.9, 6.02, { seed: 4, lit: 0.8 });
+  // a dark slate roof with a great oval opening in the middle, closed by a low glass dome over the baths
+  const OV = [0, 0, 15, 11];
+  r.add(ringSlab([X0 - 2.4, Z0 - 2.4, X1 + 2.4, Z1 + 2.4, 2.2], { ellipse: OV }, 0.5), "facCharcoal", 0, H2, 0);
+  r.add(ringSlab([X0 - 2.3, Z0 - 2.3, X1 + 2.3, Z1 + 2.3, 2.1], { ellipse: OV }, 0.06), "timber", 0, H2 - 0.04, 0);
+  const dome = new THREE.SphereGeometry(1, 64, 12, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(OV[2], 3.2, OV[3]);
+  r.add(dome, "glass", 0, H2 + 0.45, 0);
+  const rim = new THREE.TorusGeometry(1, 0.025, 8, 96); rim.rotateX(Math.PI / 2); rim.scale(OV[2], 6, OV[3]);
+  r.add(rim, "alu", 0, H2 + 0.5, 0);
+  for (let i = 0; i < 12; i++) {   // fine meridian ribs
+    const rib = new THREE.TorusGeometry(1, 0.012, 6, 48, Math.PI / 2); rib.rotateY(-Math.PI / 2); rib.rotateY((i / 12) * Math.PI * 2);
+    rib.scale(OV[2], 3.2, OV[3]); r.add(rib, "alu", 0, H2 + 0.45, 0);
+  }
   r.cyl("concretePale", 14, H2 + 0.5, -12, 0.5, 0.6, 5.5, 16);                               // the chimney of the bath boilers
   const roofPanel = { obj: r.build({ cloneMaterials: true }), move: [0, 11, -6], delay: 0.18 };
   root.add(s.build(), roofPanel.obj);

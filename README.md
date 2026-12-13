@@ -230,9 +230,9 @@ Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/cit
 
 ## Homes: integrated living is the norm (`city3d/js/model/city/homes.js`)
 
-The Integrated Residence is one of many homes in the same system, not a special project. Every background housing block uses one of three typologies, with one design language: muted concrete and natural wood, punched windows (homes are never glass boxes), recessed balconies with timber privacy screens, level entrances with 1:12 ramps and canopies, small forecourts with a bench and a planter, and restrained planting.
-- `vertical()`: a larger mixed-use block. A grocer, a pharmacy and a care station at street level; a timber-clad shared floor (kitchen, lounge, care team); homes above; on taller blocks the top floors step back for a shared terrace; a roof garden and solar panels.
-- `horizontal()`: two or three small buildings around a courtyard, a community kitchen pavilion, and a covered walk linking every entrance.
-- `adapted()`: an older brick block renovated and connected. It has an added glass lift tower, a level entrance, bolted-on balconies with screens, and solar panels.
+The Integrated Residence is one of many homes in the same system, not a special project. Every background housing block uses one of three typologies, with one 2060 design language. Plans are soft and curved. White slab edges wrap round as continuous balconies behind glass balustrades. Homes sit behind frosted glass (bright, never see-through; a soft glow at night) with slim mullions and warm timber bands. Entrances are level, with 1:12 ramps and canopies, and each building has a small forecourt and restrained planting. Older brick blocks keep their character and gain curved new parts.
+- `vertical()`: a larger mixed-use block. A grocer, a pharmacy and a care station sit behind curved glass at street level, under a white canopy ring. The shared floor (kitchen, lounge, care team) is timber. Homes stack above, and each floor shifts slightly so the block turns as it rises. On the roof are a garden, solar panels and a round glass pavilion.
+- `horizontal()`: two or three small curved buildings with green roofs, a round timber-and-glass community kitchen, and a white canopy on slender posts linking every entrance.
+- `adapted()`: an older brick block renovated and connected. It has an added round glass lift, a level entrance, bolted-on balconies with screens, and solar panels.
 
 Each block is pickable, and its card gives the typology and a line about how it shares in care, kitchens and services.

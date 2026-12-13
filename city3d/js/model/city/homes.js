@@ -5,11 +5,12 @@
 //   horizontal — smaller buildings around a courtyard, sharing a community kitchen pavilion and a covered walk;
 //                the clinic and care services are across the neighbourhood.
 //   adapted    — an older brick block renovated and connected: an added lift, level entrance, new balconies.
-// One design language: muted concrete, natural wood, recessed balconies with timber privacy screens, punched windows
-// (homes are not glass boxes), level entrances with ramps, small public forecourts, restrained planting.
+// One design language, 2060: soft, curved plans; white slab edges that wrap round as continuous balconies behind glass
+// balustrades; homes behind frosted glass (light in, no one sees in) and warm timber bands; level entrances with
+// ramps, small public forecourts, restrained planting. Older brick blocks keep their character, with new curved parts.
 // Simplified geometry, merged per material; no interiors.
 import * as THREE from "three";
-import { roundedSlab, leafBall } from "../kit.js";
+import { roundedSlab, ringSlab, leafBall } from "../kit.js";
 import { plate } from "../places/common.js";
 
 const GF = 4.4, FL = 3.2;
@@ -79,85 +80,101 @@ function roofGarden(b, x0, z0, x1, z1, y, seed) {
   b.box("concretePale", x0 + w * 0.6, y + 0.4, z0 + 1, 3.6, 2.4, 3);   // stair and lift core
 }
 
+// one floor of homes in the curved language: a white slab that wraps round as a balcony, a glass balustrade on its
+// edge, and the homes set back behind it: frosted glass (or a timber band), so light comes in and no one sees in
+function curvedFloor(b, x0, z0, x1, z1, r, y, h, body, { rail = true, deep = 1.8 } = {}) {
+  b.add(roundedSlab(x0, z0, x1, z1, 0.32, r), "white", 0, y - 0.32, 0);
+  if (rail) b.add(ringSlab([x0, z0, x1, z1, r], [x0 + 0.06, z0 + 0.06, x1 - 0.06, z1 - 0.06, Math.max(0.1, r - 0.06)], 1.05), "glassRail", 0, y, 0);
+  const ix0 = x0 + deep, iz0 = z0 + deep, ix1 = x1 - deep, iz1 = z1 - deep, ir = Math.max(0.5, r - deep);
+  b.add(roundedSlab(ix0, iz0, ix1, iz1, h - 0.32, ir), body, 0, y, 0);
+  // slim mullions follow the curve (frosted floors) or timber fins (timber floors), so each floor reads as homes
+  const fin = body === "timber" ? "timberDark" : "aluDark", step = body === "timber" ? 0.9 : 1.6;
+  for (const [px, pz, ang] of around(ix0, iz0, ix1, iz1, ir, step))
+    b.add(new THREE.BoxGeometry(0.07, h - 0.4, body === "timber" ? 0.16 : 0.08), fin, px, y + (h - 0.4) / 2, pz, ang);
+}
+
+// points around a rounded rectangle every `step` m, each with the y-rotation that turns a thin fin's depth outward
+function around(x0, z0, x1, z1, r, step) {
+  r = Math.min(r, (x1 - x0) / 2, (z1 - z0) / 2);
+  const sx = x1 - x0 - 2 * r, sz = z1 - z0 - 2 * r, arc = (Math.PI / 2) * r;
+  const segs = [   // [length, (d) => [x, z, normal angle θ]]
+    [sx, (d) => [x0 + r + d, z1, Math.PI / 2]],
+    [arc, (d) => { const t = Math.PI / 2 - d / r; return [x1 - r + r * Math.cos(t), z1 - r + r * Math.sin(t), t]; }],
+    [sz, (d) => [x1, z1 - r - d, 0]],
+    [arc, (d) => { const t = -d / r; return [x1 - r + r * Math.cos(t), z0 + r + r * Math.sin(t), t]; }],
+    [sx, (d) => [x1 - r - d, z0, -Math.PI / 2]],
+    [arc, (d) => { const t = -Math.PI / 2 - d / r; return [x0 + r + r * Math.cos(t), z0 + r + r * Math.sin(t), t]; }],
+    [sz, (d) => [x0, z0 + r + d, Math.PI]],
+    [arc, (d) => { const t = -Math.PI - d / r; return [x0 + r + r * Math.cos(t), z1 - r + r * Math.sin(t), t]; }]
+  ];
+  const P = segs.reduce((acc, [l]) => acc + l, 0), out = [];
+  for (let t = step / 2; t < P; t += step) {
+    let d = t, k = 0;
+    while (k < segs.length - 1 && d > segs[k][0]) d -= segs[k++][0];
+    const [x, z, th] = segs[k][1](d);
+    out.push([x, z, Math.atan2(Math.cos(th), Math.sin(th))]);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- vertical neighbourhood
 export function vertical(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
-  const { fz, dir } = faceOf(z0, z1, front), body = pick(BODY, seed);
-  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 1.4), "stoneBase", 0, 0, 0);
-  // street level: grocer, pharmacy, care station: shopfronts (commercial glazing), a continuous timber canopy
-  b.add(roundedSlab(x0, z0, x1, z1, GF - 0.3, 0.8), "facCharcoal", 0, 0.5, 0);
-  const n = Math.max(2, Math.round((x1 - x0) / 8)), w = (x1 - x0) / n;
-  for (let i = 0; i < n; i++) {
-    b.box(i % 2 ? "winWarm" : "winDay", x0 + i * w + 0.5, 0.6, fz + dir * 0.02 - 0.03, w - 1, GF - 1.2, 0.06);
-    b.box("aluDark", x0 + i * w + 0.4, GF - 0.6, fz + dir * 0.03 - 0.05, w - 0.8, 0.1, 0.1);
-  }
-  b.box("timber", x0, GF - 0.35, dir > 0 ? fz : fz - 2.2, x1 - x0, 0.18, 2.2);
-  plate(root, "cross", x0 + w * 1.5, GF + 0.4, fz + dir * 0.06, 1.0, dir > 0 ? 0 : Math.PI, "#2f9a5e");   // pharmacy
-  plate(root, "cross", x0 + w * 0.5, GF + 0.4, fz + dir * 0.06, 1.0, dir > 0 ? 0 : Math.PI, "#2f6fbe");   // care station
+  const { fz, dir } = faceOf(z0, z1, front), w = x1 - x0, d = z1 - z0, R = Math.min(w, d) * 0.42;
+  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, R + 0.4), "stoneBase", 0, 0, 0);
+  // street level: grocer, pharmacy, care station behind a curved glass front, under a wide white canopy ring
+  b.add(roundedSlab(x0 + 1.5, z0 + 1.5, x1 - 1.5, z1 - 1.5, GF - 0.3, R - 1.5), "winDay", 0, 0.5, 0);
+  b.add(ringSlab([x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5, R + 1.5], [x0 + 1.5, z0 + 1.5, x1 - 1.5, z1 - 1.5, R - 1.5], 0.3), "white", 0, GF + 0.2, 0);
+  plate(root, "cross", x0 + w * 0.35, 2.6, fz - dir * 1.45, 1.0, dir > 0 ? 0 : Math.PI, "#2f9a5e");   // pharmacy
+  plate(root, "cross", x0 + w * 0.2, 2.6, fz - dir * 1.45, 1.0, dir > 0 ? 0 : Math.PI, "#2f6fbe");    // care station
   entrance(b, x1 - 11, fz, dir, 0.5);
-  // the shared floor: kitchen, lounge, care team — timber-clad, larger warm windows
+  // the floors: each slab shifts a little from the one below, so the block turns softly as it rises;
+  // the first floor up (shared kitchen, lounge, care team) is timber; homes above are frosted glass with a timber band
   let y = 0.5 + GF;
-  b.add(roundedSlab(x0, z0, x1, z1, FL, 0.8), "timber", 0, y, 0);
-  punched(b, x0 + 1, x1 - 1, y + 0.6, 2.0, fz, dir, seed + 3, { bay: 4, win: 3, lit: 0.9 });
-  slabLines(b, x0, z0, x1, z1, y);
-  y += FL;
-  // homes; the top two floors step back from the street to leave a shared terrace
-  const step = Math.max(0, floors - 4), back = 3;
-  for (let f = 0; f < floors - 2; f++, y += FL) {
-    const setback = f >= step && floors > 5;
-    const zf = setback ? fz - dir * back : fz, za = dir > 0 ? z0 : z0 + (setback ? back : 0), zb = dir > 0 ? (setback ? z1 - back : z1) : z1;
-    b.add(roundedSlab(x0, za, x1, zb, FL, 0.8), body, 0, y, 0);
-    slabLines(b, x0, za, x1, zb, y);
-    homesFloor(b, x0 + 0.6, x1 - 0.6, y, zf, dir, seed * 3 + f);
-    punched(b, x0 + 1, x1 - 1, y + 0.75, 1.6, dir > 0 ? za : zb, -dir, seed * 5 + f, { lit: 0.3 });   // back face
-    if (setback && f === step) {   // the terrace on the step: timber deck, pergola, planters
-      const tz = dir > 0 ? z1 - back : z0;
-      b.box("roofDeck", x0 + 0.5, y - 0.05, tz, x1 - x0 - 1, 0.1, back);
-      for (let x = x0 + 2; x < x1 - 1; x += 5) b.box("timber", x, y, dir > 0 ? z1 - 0.4 : z0 + 0.2, 0.18, 2.6, 0.18);
-      for (let x = x0 + 1; x < x1 - 1; x += 0.9) b.box("timber", x, y + 2.6, tz, 0.1, 0.12, back);
-      for (let x = x0 + 3; x < x1 - 3; x += 7) b.box("grass", x, y + 0.05, dir > 0 ? z1 - 1.1 : z0 + 0.3, 2.4, 0.5, 0.8);
-      b.box("glassRail", x0 + 0.5, y + 0.05, dir > 0 ? z1 - 0.1 : z0, x1 - x0 - 1, 1.0, 0.05);
-    }
+  for (let f = 0; f < floors - 1; f++, y += FL) {
+    const sx = Math.sin(f * 0.8 + seed) * 1.1, sz = Math.cos(f * 0.6 + seed) * 0.8;
+    const body = f === 0 ? "timber" : (f + seed) % 4 === 0 ? "timber" : "frost";
+    curvedFloor(b, x0 + sx, z0 + sz, x1 + sx, z1 + sz, R, y + 0.32, FL, body);
   }
-  const sb = floors > 5 ? back : 0;
-  roofGarden(b, x0, dir > 0 ? z0 : z0 + sb, x1, dir > 0 ? z1 - sb : z1, y, seed);
-  return y + 0.5;
+  // the crown: a roof garden and a round glass pavilion for everyone in the building
+  b.add(roundedSlab(x0 + 1, z0 + 1, x1 - 1, z1 - 1, 0.35, R - 1), "grass", 0, y, 0);
+  const pr = Math.min(w, d) * 0.18;
+  b.cyl("winWarm", x0 + w * 0.62, y + 0.35, (z0 + z1) / 2, pr, pr, 2.8, 40);
+  b.cyl("white", x0 + w * 0.62, y + 3.15, (z0 + z1) / 2, pr + 0.8, pr + 0.8, 0.25, 40);
+  for (let zz = z0 + 2; zz < z1 - 3; zz += 2.6) b.add(new THREE.BoxGeometry(w * 0.22, 0.08, 1.6), "solar", x0 + w * 0.25, y + 0.9, zz + 0.8, 0, -0.35, 0);
+  return y + 3.5;
 }
 
 // ---------------------------------------------------------------- horizontal neighbourhood
 export function horizontal(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
   const { fz, dir } = faceOf(z0, z1, front);
-  const W = x1 - x0, n = W > 60 ? 3 : 2, gap = 8, bw = (W - gap * (n - 1)) / n, r = rnd(seed);
+  const W = x1 - x0, D = z1 - z0, n = W > 60 ? 3 : 2, gap = 9, bw = (W - gap * (n - 1)) / n;
   let top = 0;
   for (let i = 0; i < n; i++) {
-    const a = x0 + i * (bw + gap), c = a + bw, fl = Math.max(2, floors - (i % 2)), clad = (i + seed) % 3 === 0 ? "timber" : pick(BODY, seed + i);
-    b.add(roundedSlab(a - 0.3, z0 - 0.3, c + 0.3, z1 + 0.3, 0.5, 1.0), "stoneBase", 0, 0, 0);
+    const a = x0 + i * (bw + gap), c = a + bw, fl = Math.max(2, floors - (i % 2)), R = Math.min(bw, D) * 0.48;
+    b.add(roundedSlab(a - 0.3, z0 - 0.3, c + 0.3, z1 + 0.3, 0.5, R + 0.3), "stoneBase", 0, 0, 0);
     let y = 0.5;
     for (let f = 0; f < fl; f++, y += FL) {
-      b.add(roundedSlab(a, z0, c, z1, FL, 0.6), clad, 0, y, 0);
-      slabLines(b, a, z0, c, z1, y);
-      if (f === 0) punched(b, a + 1, c - 1, y + 0.75, 1.6, fz, dir, seed + i, { bay: 3.6 });
-      else homesFloor(b, a + 0.6, c - 0.6, y, fz, dir, seed + i * 7 + f, 2);
-      punched(b, a + 1, c - 1, y + 0.75, 1.6, fz - dir * (z1 - z0), -dir, seed + i * 11 + f, { lit: 0.3 });
+      const inset = f === 0 ? 0.6 : 0;   // the ground floor sits back under the first balcony
+      curvedFloor(b, a + inset, z0 + inset, c - inset, z1 - inset, R - inset, y + (f === 0 ? 0 : 0.32), FL, (f + i + seed) % 3 === 0 ? "timber" : "frost", { rail: f > 0, deep: f === 0 ? 1.4 : 1.6 });
     }
-    b.add(roundedSlab(a - 0.1, z0 - 0.1, c + 0.1, z1 + 0.1, 0.35, 0.8), r() < 0.5 ? "grass" : "roofGrey", 0, y, 0);
+    b.add(roundedSlab(a + 0.6, z0 + 0.6, c - 0.6, z1 - 0.6, 0.3, R - 0.6), "grass", 0, y + 0.32, 0);
     entrance(b, (a + c) / 2 - 2, fz, dir, 0.5);
-    top = Math.max(top, y + 0.4);
+    top = Math.max(top, y + 0.7);
   }
-  // in the first gap: the community kitchen pavilion (single storey, timber, long table glow at night)
-  const gx = x0 + bw, gz0 = z0 + 2, gz1 = z1 - 2;
-  b.box("timber", gx + 1, 0, gz0, gap - 2, 3.2, gz1 - gz0);
-  b.box("winWarm", gx + 1.4, 0.4, dir > 0 ? gz1 + 0.01 : gz0 - 0.07, gap - 2.8, 2.2, 0.06);
-  b.box("roofGrey", gx + 0.4, 3.2, gz0 - 0.6, gap - 0.8, 0.25, gz1 - gz0 + 1.2);
-  plate(root, "note", gx + gap / 2, 3.9, (dir > 0 ? gz1 : gz0) + dir * 0.7, 0.8, dir > 0 ? 0 : Math.PI, "#b6763c");
-  // a covered walk along the street side links every entrance and the pavilion
+  // the community kitchen: a round timber pavilion with a glass band and a wide white roof disc
+  const kx = x0 + bw + gap / 2, kz = (z0 + z1) / 2, kr = Math.min(gap, D) * 0.36;
+  b.cyl("timber", kx, 0, kz, kr, kr, 0.9, 40);
+  b.cyl("winWarm", kx, 0.9, kz, kr - 0.1, kr - 0.1, 2.1, 40);
+  b.cyl("white", kx, 3.0, kz, kr + 1.4, kr + 1.4, 0.22, 40);
+  plate(root, "note", kx, 3.8, kz + dir * (kr + 1.5), 0.8, dir > 0 ? 0 : Math.PI, "#b6763c");
+  // a light white canopy on slender posts links every entrance and the pavilion along the street
   const wz = dir > 0 ? fz + 4.2 : fz - 5.8;
-  b.box("roofDeck", x0, 2.9, wz, W, 0.12, 1.6);
-  for (let x = x0 + 1; x < x1; x += 4) b.box("timber", x, 0, wz + 0.7, 0.16, 2.9, 0.16);
-  // the courtyard between buildings: paving, a tree, benches
-  for (let i = 1; i < n; i++) {
+  b.add(roundedSlab(x0, wz, x1, wz + 1.6, 0.12, 0.8), "white", 0, 2.9, 0);
+  for (let x = x0 + 2; x < x1; x += 5) b.cyl("white", x, 0, wz + 0.8, 0.07, 0.07, 2.9, 10);
+  // courtyards between buildings: paving, a tree, benches
+  for (let i = 2; i < n; i++) {
     const cx = x0 + i * (bw + gap) - gap / 2;
-    if (i === 1) continue;
-    b.box("concretePale", cx - gap / 2 + 0.5, 0, z0 + 2, gap - 1, 0.06, z1 - z0 - 4);
+    b.box("concretePale", cx - gap / 2 + 0.5, 0, z0 + 2, gap - 1, 0.06, D - 4);
     b.add(leafBall(1.5, seed + i, 1), "leafV2", cx, 4.4, (z0 + z1) / 2); b.cyl("barkV2", cx, 0, (z0 + z1) / 2, 0.1, 0.14, 3.6, 8);
     b.box("timber", cx - 1.2, 0, (z0 + z1) / 2 + 2, 2.4, 0.45, 0.5);
   }
@@ -185,10 +202,10 @@ export function adapted(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
   }
   b.box("concretePale", x0 - 0.3, y, z0 - 0.3, x1 - x0 + 0.6, 0.5, z1 - z0 + 0.6);                        // cornice
   // the added lift tower: glass and a white frame, beside the new level entrance
-  const lx = x0 + 1, lz = dir > 0 ? fz : fz - 3;
-  b.box("winDay", lx, 0.5, lz, 3, y + 0.6, 3);
-  for (const [ax, az] of [[0, 0], [2.9, 0], [0, 2.9], [2.9, 2.9]]) b.box("white", lx + ax, 0.5, lz + az, 0.1, y + 0.6, 0.1);
-  b.box("white", lx - 0.1, y + 1.1, lz - 0.1, 3.2, 0.3, 3.2);
+  const lx = x0 + 2.6, lz = fz + dir * 1.5;
+  b.cyl("winDay", lx, 0.5, lz, 1.6, 1.6, y + 0.6, 32);
+  b.cyl("white", lx, y + 1.1, lz, 1.9, 1.9, 0.3, 32);
+  b.cyl("white", lx, 0, lz, 1.9, 1.9, 0.5, 32);
   entrance(b, x0 + 12, fz, dir, 0.5);
   for (let zz = z0 + 1.5; zz < z1 - 2; zz += 2.6) b.add(new THREE.BoxGeometry(x1 - x0 - 6, 0.08, 1.6), "solar", (x0 + x1) / 2 + 1, y + 1.0, zz + 0.8, 0, -0.35, 0);
   return y + 0.6;

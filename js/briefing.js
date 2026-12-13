@@ -80,7 +80,7 @@
     clearTimeout(holdTimer);
     seek(0);
     cued = false; ended = false;
-    film.classList.remove("is-cued", "is-ended");
+    film.classList.remove("is-cued", "is-ended", "is-cut");
     paintPlay();
     if (fromGesture || !useVideo) play();
     else render();
@@ -161,12 +161,25 @@
     if (cued) return;
     cued = true;
     film.classList.add("is-cued");
-    var delay = cfg.cueAt === "end" || NS.media.reducedMotion.matches ? 0 : 650;
+    // the film: the pass interrupts her — her voice is cut short and the frame freezes behind the pass
+    if (useVideo && cfg.cueAt !== "end") { interrupt(); film.classList.add("is-cut"); }
+    var delay = useVideo || cfg.cueAt === "end" || NS.media.reducedMotion.matches ? 0 : 650;
     setTimeout(function () {
       if (!useVideo) pause();
       NS.journey.go("pass");
       NS.pass.drop();
     }, delay);
+  }
+
+  function interrupt() {
+    var fade = Math.max(0, cfg.cutFade || 0) * 1000, v0 = video.volume, t0 = performance.now();
+    if (!fade) { pause(); return; }
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / fade);
+      video.volume = v0 * (1 - k);
+      if (k < 1 && !video.paused) requestAnimationFrame(step);
+      else { pause(); video.volume = v0; }
+    })(t0);
   }
 
   NS.briefing = { setup: setup, start: start, replay: replay, cue: cue };

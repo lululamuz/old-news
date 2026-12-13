@@ -226,4 +226,4 @@ Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/cit
   `ffmpeg -i master.mp4 -vf "scale=1920:1242:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 20 -tune film -movflags +faststart -c:a aac -b:a 128k -ac 1 usher-briefing.mp4`
 - The frame follows the film's own aspect ratio (`config.briefing.aspect`), so nothing is cropped.
 - Subtitles come from `config.briefing.script`, timed to the pauses in the audio. `usher-briefing.en.vtt` holds the same lines. Readers can turn subtitles on or off with CC; the choice is remembered.
-- When the film ends, its last frame is held for `holdEnd` seconds and then the pass drops. "Skip" jumps to the last frame. Replay is available as ↺ in the player and as "Watch the Usher again" on the pass scene.
+- At `cueAt` (28.4 s) the pass drops in and interrupts the Usher: her voice fades out over `cutFade` and the frame freezes behind the pass. Set `cueAt: "end"` to hold the last frame for `holdEnd` seconds instead. Replay is available as ↺ in the player and as "Watch the Usher again" on the pass scene.

@@ -81,8 +81,9 @@ OLDNEWS.config.briefing = {
   subtitles: "assets/video/usher-briefing.en.vtt",   // same lines as `script`, for assistive tech
   aspect: 4096 / 2650,         // the film's own aspect ratio; the frame follows it
   captions: true,              // default; the reader can switch them off (CC), remembered in this browser
-  cueAt: "end",                // "end": hold the last frame, then drop the pass. Or a number of seconds.
-  holdEnd: 1.2,                // seconds the final frame is held before the pass drops
+  cueAt: 28.4,                 // seconds: the pass drops in and cuts the Usher off mid-sentence. "end" = after the last frame.
+  holdEnd: 1.2,                // with cueAt "end": seconds the final frame is held before the pass drops
+  cutFade: 0.18,               // with a numeric cueAt: how quickly her voice is cut (seconds of fade), then the frame freezes
   duration: 29.9,              // placeholder length (a real video uses its own duration)
   // timed to the film's pauses; `to` ends a line so the caption clears between phrases
   script: [

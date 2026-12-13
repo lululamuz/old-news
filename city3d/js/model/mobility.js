@@ -61,9 +61,13 @@ export function makeHopPlus(M) {
   b.add(new RoundedBoxGeometry(0.06, 0.1, 1.3, 1, 0.02), "lampGlow", 2.7, 0.95, 0);
   wheels(b, [-1.75, 1.75], [-0.92, 0.92], 0.34, 0.2);
   root.add(b.build());
-  const r = new Builder("HOP_Ramp", M);
-  r.add(new THREE.BoxGeometry(1.1, 0.04, 1.2), "metalDark", 0, 0, 0.6);
-  const ramp = r.build(); ramp.position.set(-0.4, 0.42, 1.05); ramp.rotation.x = -Math.PI / 2;   // folded up against the door
+  // the boarding ramp lives in a slot under the floor: it slides straight out sideways, then its outer edge
+  // lowers until it rests on the ground (no flipping); it slides back in before the bus moves off
+  const r = new Builder("HOP_Ramp", M), RL = 1.05;
+  r.add(new THREE.BoxGeometry(1.1, 0.04, RL), "metalDark", 0, 0, RL / 2);
+  r.add(new THREE.BoxGeometry(1.1, 0.012, 0.06), "hopLime", 0, 0.026, RL - 0.05);                  // a lime edge strip
+  const ramp = r.build(); ramp.position.set(-0.4, 0.3, 1.05 - RL);
+  ramp.userData = { e: 0, len: RL, hinge: 1.05, tilt: Math.asin((0.3 - 0.035) / RL) };
   root.add(ramp);
   root.userData = { kind: "hopPlus", ramp };
   return root;
@@ -101,14 +105,24 @@ export function buildMobility(M, cfg) {
     return { obj, route, speed: f.speed, s: f.offset * route.length, pause: 0, lastStop: -1, kind: f.type, tmp: {} };
   });
   const v = new THREE.Vector2();
+  // e: 0 = stowed under the floor, 0.65 = slid fully out, 1 = outer edge down on the ground
+  function rampTo(ramp, goal, dt) {
+    const u = ramp.userData;
+    u.e = goal > u.e ? Math.min(goal, u.e + dt * 0.9) : Math.max(goal, u.e - dt * 0.9);
+    const slide = Math.min(1, u.e / 0.65), drop = Math.max(0, (u.e - 0.65) / 0.35);
+    const ease = (t) => t * t * (3 - 2 * t);
+    ramp.position.z = u.hinge - u.len * (1 - ease(slide));
+    ramp.rotation.x = u.tilt * ease(drop);
+  }
   function update(dt) {
     for (const f of fleet) {
       if (f.pause > 0) {
         f.pause -= dt;
         const ramp = f.obj.userData.ramp;
-        if (ramp) ramp.rotation.x = THREE.MathUtils.lerp(ramp.rotation.x, f.pause > 0.8 ? -0.12 : -Math.PI / 2, Math.min(1, dt * 3));
+        if (ramp) rampTo(ramp, f.pause > 1.4 ? 1 : 0, dt);
         continue;
       }
+      if (f.obj.userData.ramp && f.obj.userData.ramp.userData.e > 0) rampTo(f.obj.userData.ramp, 0, dt * 3);
       f.s += f.speed * dt;
       const p = f.route.at(f.s, f.tmp);
       f.obj.position.set(p.x, 0, p.z);

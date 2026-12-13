@@ -99,9 +99,9 @@ export const config = {
       blurb: "Raised beds at standing and sitting height, a glasshouse, a long table under the pergola.",
       anchor: [2, 1.6, -2], view: { position: [14, 12, 26], target: [2, 0.5, -4] }, hit: [36, 3, 34], hitAt: [2, 1, -4] },
     { id: "kindergarten", place: "garden", name: "Kindergarten", floor: "Next door", blurb: "Children come through the gate to water the low beds.",
-      anchor: [-32, 3.2, -6], view: { position: [-22, 10, 18], target: [-32, 1.5, -8] }, hit: [20, 6, 26], hitAt: [-33, 3, -8] },
+      anchor: [-34, 11.5, -5], view: { position: [-10, 26, 44], target: [-34, 3, -1] }, hit: [26, 13, 36], hitAt: [-34, 5.5, -1], direct: true },
     { id: "care-home", place: "garden", name: "Residential care", floor: "Next door", blurb: "Its terrace opens straight onto the garden path.",
-      anchor: [36, 3.4, -6], view: { position: [44, 11, 18], target: [36, 2, -8] }, hit: [16, 7, 40], hitAt: [37, 3, -8] },
+      anchor: [40, 12.5, -2], view: { position: [-4, 30, 68], target: [40, 5, -2] }, hit: [22, 12, 50], hitAt: [40, 5.5, -2], direct: true },
     // the arrival point (a HOP! stop on the avenue in front of the residence) — world coordinates
     { id: "arrival", place: null, name: "HOP! stop", floor: "Avenue", encounter: "intro", hidden: true,
       blurb: "Where the reporter gets off.", anchor: [6, 1.6, 13.2], view: { position: [16, 6, 30], target: [5, 1.4, 12.5] } }

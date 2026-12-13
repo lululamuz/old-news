@@ -223,7 +223,8 @@ async function boot() {
     if (Math.abs(near - stage.camera.near) / stage.camera.near > 0.15) { stage.camera.near = near; stage.camera.updateProjectionMatrix(); }
     {
       const st = director.state, cx = director.ctx || {};
-      const box = st === "focus" ? (cx.bg ? (background.find((b) => b.id === cx.bg) || {}).box : cx.place && places[cx.place] && places[cx.place].box) : null;
+      const dl = st === "location" && cx.location && locations.find((l) => l.id === cx.location && l.direct);
+      const box = dl ? dl.hitBox : st === "focus" ? (cx.bg ? (background.find((b) => b.id === cx.bg) || {}).box : cx.place && places[cx.place] && places[cx.place].box) : null;
       see.update(dt, stage.camera.position, box || null);
     }
     ui.placeLabels();

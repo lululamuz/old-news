@@ -101,9 +101,10 @@ export class CityUI {
     let cands;
     const inside = (d.state === "cutaway" || d.state === "location") || (d.state === "focus" && ctx.place && this.places[ctx.place].kind === "outdoor");
     if (inside) cands = this.pickLocs.filter((m) => this.locations.find((l) => l.id === m.userData.id).place === ctx.place);
-    else cands = this.pickPlaces.concat(this.pickBg);
+    else cands = this.pickPlaces.concat(this.pickBg, this.pickLocs.filter((m) => this.locations.find((l) => l.id === m.userData.id).direct));
     const hits = this.ray.intersectObjects(cands, false);
     if (!hits.length) return null;
+    if (!inside) { const dh = hits.find((h) => h.object.userData.kind === "loc"); if (dh) return dh.object; }   // a building next door: straight to it
     hits.sort((a, b) => vol(a.object) - vol(b.object) || a.distance - b.distance);
     if (!inside) hits.sort((a, b) => a.distance - b.distance);
     return hits[0].object;

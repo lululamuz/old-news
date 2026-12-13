@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { Builder, F, leafBall, roundedSlab } from "../kit.js";
 import { figure } from "../surroundings-v2.js";
 import { windowBand, plate } from "./common.js";
+import { glassSkin, crossRoof } from "../city/homes.js";
 
 export function build(M) {
   const root = new THREE.Group(); root.name = "CommunityGarden";
@@ -123,14 +124,22 @@ export function build(M) {
   for (let z = 9.2; z < 16.4; z += 2) for (const x of [-46.1, -21.98]) k.box("timber", x, 0, z, 0.08, 0.9, 1.6);
   for (const x of [-35.3, -32.9]) k.cyl("playYellow", x, 0, 16.64, 0.12, 0.12, 1.2, 10);
   plate(root, "child", -37.2, 2.6, 8.06, 0.7, 0, "#c8892a");
-  // ---- residential care home (east): three floors, a terrace that opens onto the garden path
-  const c = new Builder("CareHome", M);
-  for (let f = 0; f < 3; f++) c.slab(f === 0 ? "stoneBase" : "facSage", 30, -26, 50, 22, f * 3.4 + 3.4, 3.4, 1.4);   // care home: sage
-  c.slab("roofDeck", 29.6, -26.4, 50.4, 22.4, 10.6, 0.4, 1.6);
-  for (let f = 0; f < 3; f++) windowBand(c, -24, 20, 0.7 + f * 3.4, 2.2, 29.98, { face: "x", seed: 70 + f, lit: 0.55 });
-  c.slab("timber", 26, -10, 30, 6, 0.25, 0.25, 0.3);
-  for (let f = 1; f < 3; f++) { c.box("glassRail", 29.6, f * 3.4, -22, 0.04, 1.0, 40); c.box("alu", 29.55, f * 3.4 + 1.0, -22, 0.08, 0.05, 40); }
-  plate(root, "cross", 29.9, 2.6, 10, 0.8, -Math.PI / 2, "#2f6fbe");
+  // ---- residential care (east): three floors glazed all round, thin white floor plates, a garden terrace on the
+  // garden side, and a big glazed "+" in the middle of the roof
+  const c = new Builder("CareHome", M), rr = (() => { let t = 41; return () => ((t = (t * 16807) % 2147483647) / 2147483647); })();
+  c.slab("stoneBase", 29.6, -26.4, 50.4, 22.4, 0.3, 0.3, 1.8);
+  c.slab("concretePale", 30.4, -25.6, 49.6, 21.6, 0.35, 0.05, 1.2);
+  for (const [x, z, w, d] of [[37, -6, 6, 5], [37, 8, 6, 4]]) c.box("frost", x, 0.35, z, w, 10.2, d);   // lift and stair cores, frosted
+  for (let f = 0; f < 3; f++) {
+    const y = 0.35 + f * 3.5;
+    glassSkin(c, 30, -26, 50, 22, 1.4, y, 3.28, rr);
+    if (f < 2) c.slab("white", 29.4, -26.6, 50.6, 22.6, y + 3.5, 0.22, 2.0);
+    for (let k = 0; k < 4; k++) { F.table(c, 34 + (k % 2) * 10, y, -20 + k * 11, 2.2, 1.0, 0, "timber", "alu"); }
+  }
+  crossRoof(c, 30, -26, 50, 22, 1.4, 0.35 + 3 * 3.5 - 0.22, 0.6, "white");
+  c.slab("timber", 26, -10, 30, 6, 0.25, 0.25, 0.3);                                                       // the garden terrace
+  for (let f = 1; f < 3; f++) { c.box("glassRail", 29.2, f * 3.5 + 0.35, -22, 0.04, 1.0, 40); c.box("alu", 29.15, f * 3.5 + 1.35, -22, 0.08, 0.05, 40); }
+  plate(root, "cross", 29.3, 2.8, 10, 0.9, -Math.PI / 2, "#2f6fbe");
 
   // ---- people: gardeners of all ages, children from next door, a care-home resident on the terrace
   const P = [

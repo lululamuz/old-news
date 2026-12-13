@@ -6,6 +6,7 @@
 
   function setup() {
     go = document.getElementById("go");
+    go.classList.add("go--" + (((NS.config.city || {}).go || {}).look || "red"));
     scene = document.querySelector(".scene--go");
     document.getElementById("go-skip").addEventListener("click", finish);
     go.addEventListener("click", function (e) { if (!e.target.closest(".go__skip")) finish(); });
@@ -18,7 +19,7 @@
   function play(alreadyThere) {
     playing = true;
     timers.forEach(clearTimeout); timers = [];
-    go.className = "go pal-sky-red";
+    go.className = "go pal-sky-red go--" + (((NS.config.city || {}).go || {}).look || "red");
     scene.classList.remove("is-peeling");
     drawEyes();
     if (!alreadyThere) NS.journey.go("go");

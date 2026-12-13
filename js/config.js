@@ -112,7 +112,8 @@ OLDNEWS.config.pass = {
 // add or remove ids freely — every other building simply stays part of the city.
 OLDNEWS.config.city = {
   interviews: ["care", "kitchen", "dogpark", "afterhours"],      // placeholders until the locations are final
-  go: { line: ["GO", "SEE", "FOR", "YOURSELF."], signature: "— The Usher" }
+  go: { line: ["GO", "SEE", "FOR", "YOURSELF."], signature: "The Usher",
+        look: "dots" }   // "red": YOURSELF in red · "dots": red polka-dot paper, YOURSELF plain black
 };
 
 OLDNEWS.media = {

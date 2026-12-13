@@ -2,7 +2,7 @@
 // Outdoors: no cutaway; the camera simply goes there. Local coordinates, the avenue side at +z.
 import * as THREE from "three";
 import { Builder, F, leafBall, roundedSlab } from "../kit.js";
-import { figure } from "../surroundings-v2.js";
+import { figure, dogWalker } from "../surroundings-v2.js";
 import { windowBand, plate } from "./common.js";
 import { glassSkin, crossRoof } from "../city/homes.js";
 
@@ -149,6 +149,7 @@ export function build(M) {
     [-26.5, 0.38, 14.6, 2.2, "child", false], [27.6, 0.25, -2, -Math.PI / 2, "older", true], [27.4, 0.25, 2, -Math.PI / 2, "older", false], [-2, 0, -4, Math.PI, "older", true]
   ];
   P.forEach(([x, y, z, ry, age, seated], i) => figure(b, x, y, z, ry, { age, seated, seed: 900 + i }));
+  dogWalker(b, 4.6, 19, Math.PI, 7, 0.02);   // along the gravel path
   root.add(b.build(), k.build(), c.build());
   return {
     root, panels: [], interior: null,

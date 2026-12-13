@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Builder, roundedSlab, leafBall } from "../kit.js";
 import { windowBand, plate } from "../places/common.js";
 import { vertical, horizontal, adapted, around } from "./homes.js";
+import { dogWalker } from "../surroundings-v2.js";
 
 const FL = 3.2;   // floor height
 // ordinary homes get a façade colour each (by seed): muted mineral tones, with a contrasting band at the base
@@ -218,6 +219,26 @@ export function buildBackground(M) {
     t.add(leafBall(1.0, i * 5 + 2, 1), i % 4 === 0 ? "blossomV2" : "leafV2b", x + 0.8, 4.0, z + 0.4);
     t.cyl("metalDark", x, 0.004, z, 0.7, 0.7, 0.02, 20);
   });
-  root.add(b.build(), t.build());
+  // people walking their dogs along the pavements, kept clear of trees, lamps, crossings and the residence plaza
+  const dw = new Builder("DogWalkers", M);
+  const lamps = [];
+  for (let x = -150; x <= 150; x += 24) if (Math.abs(x) > 52 || x % 48 === 0) lamps.push([x, 13.6], [x + 12, 25.6], [x, -55.9], [x + 12, -67.9]);
+  for (let z = -114; z <= 120; z += 26) lamps.push([-51.9, z], [63.9, z + 13]);
+  const busy = trees.concat(lamps);
+  const clear = (x, z, axis) => busy.every(([a, c]) => Math.hypot(a - x, c - z) > 2.0) && !(Math.abs(x) < 46 && z > 0 && z < 30)
+    && !(axis === "x" ? [-57.9, 57.9].some((cx) => Math.abs(x - cx) < 8.5) : [19.6, -61.9].some((cz) => Math.abs(z - cz) < 8.5));   // not on a crossing
+  const lines = [[14.6, "x"], [24.6, "x"], [-66.8, "x"], [-56.6, "x"], [-63.4, "z"], [-52.8, "z"], [52.6, "z"], [63.0, "z"]];
+  let n = 0;
+  lines.forEach(([v, axis], li) => {
+    for (const t of [-118, -84, -36, 12, 44, 92, 128].map((q, i) => q + ((li * 13 + i * 7) % 9) - 4)) {
+      if ((li + Math.round(t)) % 3 === 0) continue;                                   // not every spot
+      const fwd = (li + n) % 2 ? 1 : -1, x = axis === "x" ? t : v, z = axis === "x" ? v : t;
+      const ry = axis === "x" ? (fwd > 0 ? Math.PI / 2 : -Math.PI / 2) : (fwd > 0 ? 0 : Math.PI);
+      const dx = axis === "x" ? fwd * 1.5 : 0, dz = axis === "z" ? fwd * 1.5 : 0;
+      if (!clear(x, z, axis) || !clear(x + dx, z + dz, axis)) continue;
+      dogWalker(dw, x, z, ry, 31 + n++);
+    }
+  });
+  root.add(b.build(), t.build(), dw.build());
   return { root, registry: reg };
 }

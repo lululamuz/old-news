@@ -47,6 +47,8 @@ export function v2Materials(M) {
     skinV2: [0xe3bfa2, 0xc99d7c, 0x9c6b4a, 0x6a4631].map((c) => std(c, 0.6)),
     hairV2: [0xd8d6d0, 0xa7a59f, 0x2a2420, 0x5e432c].map((c) => std(c, 0.8)),
     shoeV2: std(0x2c2a28, 0.7),
+    dogV20: std(0xc89b62, 0.85), dogV21: std(0x3b3633, 0.8), dogV22: std(0xf2ece2, 0.85), dogV23: std(0x9a6a45, 0.85),
+    leashV2: std(0xd0553f, 0.6),
     barkV2: std(0x6a5a4c, 0.95),
     leafV2: std(0x76885c, 0.88, { flatShading: true }),
     leafV2b: std(0x8a9a68, 0.88, { flatShading: true }),
@@ -115,6 +117,45 @@ export function figure(b, x, y, z, ry = 0, { age = "adult", seated = false, seed
   if (age === "older" && !seated && r(8) < 0.55) { const dx = S(0.36), dz = S(0.12); b.cyl("metalDark", x + dx * c + dz * s, y, z - dx * s + dz * c, 0.014, 0.014, top - S(0.5) - y, 6); }
 }
 
+// a small blocky dog in the same toy style (front is local +z)
+export function dog(b, x, y, z, ry = 0, seed = 1) {
+  const r = (k) => { const t = Math.sin(seed * 7919 + k * 104729) * 43758.5453; return t - Math.floor(t); };
+  const sz = 0.75 + r(1) * 0.5, fur = `dogV2${Math.floor(r(2) * 4)}`, ear = r(3) < 0.5 ? fur : "dogV21";
+  const c = Math.cos(ry), s = Math.sin(ry), S = (v) => v * sz;
+  const RB = (w, h, d, rad) => new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2.01, h / 2.01, d / 2.01));
+  const put = (geo, mat, dx, yy, dz, rx = 0) => b.add(geo, mat, x + dx * c + dz * s, yy, z - dx * s + dz * c, ry, rx);
+  const legH = S(0.2), by = y + legH + S(0.11);
+  for (const [dx, dz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) put(RB(S(0.08), legH + 0.02, S(0.08), 0.02), fur, dx * S(0.08), y + legH / 2, dz * S(0.19));
+  put(RB(S(0.26), S(0.24), S(0.56), 0.06), fur, 0, by, 0);                                         // body
+  put(RB(S(0.24), S(0.22), S(0.24), 0.06), fur, 0, by + S(0.17), S(0.3));                          // head
+  put(RB(S(0.13), S(0.1), S(0.12), 0.03), fur, 0, by + S(0.12), S(0.46));                          // snout
+  put(RB(S(0.05), S(0.04), S(0.03), 0.01), "shoeV2", 0, by + S(0.16), S(0.52));                    // nose
+  for (const sd of [-1, 1]) {
+    put(new THREE.SphereGeometry(S(0.022), 6, 5), "shoeV2", sd * S(0.065), by + S(0.21), S(0.42));
+    put(RB(S(0.05), S(0.14), S(0.1), 0.02), ear, sd * S(0.135), by + S(0.18), S(0.27));            // ears
+  }
+  put(RB(S(0.27), S(0.04), S(0.12), 0.015), "leashV2", 0, by + S(0.07), S(0.22));                  // collar
+  put(RB(S(0.05), S(0.05), S(0.24), 0.02), fur, 0, by + S(0.12), -S(0.36), -0.7);                   // tail, up
+  return { x: x + S(0.25) * s, y: by + S(0.09), z: z + S(0.25) * c };                               // where the leash clips on
+}
+// a person walking a dog: the dog trots ahead on a slack red leash
+export function dogWalker(b, x, z, ry, seed, y = 0) {
+  const r = (k) => { const t = Math.sin(seed * 5113 + k * 2713) * 43758.5453; return t - Math.floor(t); };
+  const age = r(1) < 0.5 ? "older" : r(1) < 0.85 ? "adult" : "child";
+  figure(b, x, y, z, ry, { age, seed: 2000 + seed });
+  const c = Math.cos(ry), s = Math.sin(ry), k = age === "child" ? 0.6 : 1;
+  const hx = 0.29 * k, hand = new THREE.Vector3(x + hx * c, y + (age === "child" ? 0.52 : 0.9), z - hx * s);
+  const ddx = 0.55, ddz = 1.25 + r(2) * 0.4;
+  const clip = dog(b, x + ddx * c + ddz * s, y, z - ddx * s + ddz * c, ry + (r(3) - 0.5) * 0.5, seed);
+  // the leash: two straight pieces with a slight sag
+  const end = new THREE.Vector3(clip.x, clip.y, clip.z), mid = hand.clone().lerp(end, 0.5); mid.y = Math.min(hand.y, end.y) - 0.12;
+  for (const [p, q] of [[hand, mid], [mid, end]]) {
+    const d = q.clone().sub(p), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    const m = p.clone().lerp(q, 0.5);
+    b.add(new THREE.CylinderGeometry(0.008, 0.008, L, 4), "leashV2", m.x, m.y, m.z, e.y, e.x, e.z);
+  }
+}
+
 function tree(b, x, z, kind, seed) {
   const H = 3.4 + (seed % 3) * 0.35;
   b.add(new THREE.CylinderGeometry(0.07, 0.13, H, 9), "barkV2", x, H / 2, z);
@@ -178,6 +219,7 @@ export function addV2Surroundings(root, M) {
   ppl.forEach(([x, z, ry, age], i) => figure(p, x, 0, z, ry, { age, seed: i + 11 }));
   figure(p, -6.5, 0, 11.75, Math.PI, { age: "older", seated: true, seed: 40 });
   figure(p, 9.2, 0, 11.75, Math.PI, { age: "adult", seated: true, seed: 41 });
+  dogWalker(p, -41, 11.8, Math.PI / 2, 3);
   root.add(p.build());
 
   const shuttle = hop(M);

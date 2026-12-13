@@ -30,7 +30,8 @@
       sparks += '<path class="note-line__spark" style="--tx:' + k[0] + 'px;--ty:' + k[1] + 'px;--d:' + k[2] + 's" d="M0-5 C.6-1.2 1.2-.6 5 0 C1.2.6.6 1.2 0 5 C-.6 1.2-1.2.6-5 0 C-1.2-.6-.6-1.2 0-5Z"/>';
     });
     svg.innerHTML = '<path class="note-line__path"/><g class="note-line__shapes"></g>' +
-      '<defs><mask id="note-line-mask" maskUnits="userSpaceOnUse"><rect class="note-line__mask-bg" fill="#fff"/><g class="note-line__mask-ink" fill="#000"></g></mask></defs>' +
+      '<defs><filter id="note-line-feather" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.5"/></filter>' +
+      '<mask id="note-line-mask" maskUnits="userSpaceOnUse"><rect class="note-line__mask-bg" fill="#fff"/><g class="note-line__mask-ink" fill="#000" filter="url(#note-line-feather)"></g></mask></defs>' +
       '<g class="note-line__tip"><circle class="note-line__dot" r="5"/>' + sparks + '<path class="note-line__heart" d="M0 11 C-5 7 -15 1 -15 -6 C-15 -11.5 -11 -15 -6.5 -15 C-3.5 -15 -1.2 -13 0 -10 C1.2 -13 3.5 -15 6.5 -15 C11 -15 15 -11.5 15 -6 C15 1 5 7 0 11Z"/></g>';
     wrapText();
     note.insertBefore(svg, note.firstChild);
@@ -87,7 +88,12 @@
     // reading order (document order): one smooth curve through the middle of every block. The blocks sit on
     // white paper, so the curve is only seen in the open space between them, going from one into the next.
     var rects = blockRects();
-    var pts = rects.map(function (b) { return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 }; });
+    // through the middle of a paragraph (hidden between its lines); but a one- or two-line block is passed
+    // just underneath, like an underline, so the line never runs along a sentence and gets cut off by it
+    var pts = rects.map(function (b) {
+      var short = b.b - b.t < (cfg.shortBlock || 70) && !b.el.classList.contains("disp");
+      return { x: (b.l + b.r) / 2, y: short ? b.b + 18 : (b.t + b.b) / 2 };
+    });
     // ... and on to the editor's signature: the line ends just after "Na Zhuomalamu", where the heart lands
     var sig = note.querySelector(".signoff__name .ink-paper") || note.querySelector(".signoff__name");
     if (sig) {
@@ -120,9 +126,11 @@
     Array.prototype.forEach.call(note.querySelectorAll(".ink-paper"), function (el) {
       var lh = parseFloat(getComputedStyle(el).lineHeight) || 0;
       var tight = !!el.closest(".signoff");               // the sign-off: cut out just the ink, not the script's tall box
-      Array.prototype.forEach.call(el.getClientRects(), function (r) {
-        if (r.width < 1) return;
-        var extra = tight ? -r.height * 0.18 : Math.max(3, (lh - r.height) / 2 + 2), side = tight ? 2 : 6;
+      // every piece of text inside, including big inline words (a footnote term like "Empty nesters.")
+      var range = document.createRange(); range.selectNodeContents(el);
+      Array.prototype.forEach.call(range.getClientRects(), function (r) {
+        if (r.width < 1 || r.height < 1) return;
+        var extra = (tight ? -r.height * 0.18 : Math.max(3, (lh - r.height) / 2 + 2)) + 5, side = 9;   // +5/9: room for the soft edge outside the ink
         cut += '<rect x="' + f(r.left - nr.left - side) + '" y="' + f(r.top - nr.top - extra) + '" width="' + f(r.width + side * 2) + '" height="' + f(r.height + extra * 2) + '" rx="4"/>';
       });
     });

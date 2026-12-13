@@ -74,21 +74,27 @@ OLDNEWS.config.pages = {
 
 // ---------- Page 03 · the assignment ----------
 OLDNEWS.config.briefing = {
-  // Drop the finished film in assets/video/ and set src (and optionally poster). Leave src empty for the placeholder.
-  src: "",                     // e.g. "assets/video/usher-briefing.mp4"
-  poster: "",
-  captions: true,              // show the script lines below the frame (also over a real video)
-  cueAt: 26.2,                 // seconds: the Usher glances up → the press pass drops
-  duration: 27.6,              // placeholder length (a real video uses its own duration)
+  // The approved Usher film (web encodes of the 4096×2650 master; see README). Leave src empty for the placeholder.
+  src: "assets/video/usher-briefing.mp4",            // 1920×1242
+  srcSmall: "assets/video/usher-briefing-1280.mp4",  // 1280×828, used on narrow screens and Save-Data
+  poster: "assets/video/usher-poster.jpg",
+  subtitles: "assets/video/usher-briefing.en.vtt",   // same lines as `script`, for assistive tech
+  aspect: 4096 / 2650,         // the film's own aspect ratio; the frame follows it
+  captions: true,              // default; the reader can switch them off (CC), remembered in this browser
+  cueAt: "end",                // "end": hold the last frame, then drop the pass. Or a number of seconds.
+  holdEnd: 1.2,                // seconds the final frame is held before the pass drops
+  duration: 29.9,              // placeholder length (a real video uses its own duration)
+  // timed to the film's pauses; `to` ends a line so the caption clears between phrases
   script: [
-    { t: 0.4,  text: "Ah, there you are!" },
-    { t: 2.4,  text: "Welcome to OLD NEWS." },
-    { t: 4.6,  text: "For our very first issue, we’re taking a little trip down memory lane." },
-    { t: 8.6,  text: "Back in my day… Oh, don’t worry. I’ll spare you the lecture." },
-    { t: 12.6, text: "Instead, why don’t you go out and see for yourself?" },
-    { t: 15.6, text: "Meet people. Ask questions. Be nosy. And don’t be surprised if they have a few questions for you, too." },
-    { t: 20.4, text: "Your assignment is simple: find out what it means to grow old in 2060." },
-    { t: 23.8, text: "Now, let’s get you a press pass, shall we?" }
+    { t: 0.05,  to: 1.6,   text: "Ah, there you are!" },
+    { t: 2.1,   to: 4.4,   text: "Welcome to OLD NEWS." },
+    { t: 4.85,  to: 9.2,   text: "For our very first issue, we’re taking a little trip down memory lane." },
+    { t: 9.7,   to: 11.4,  text: "Back in my day…" },
+    { t: 11.9,  to: 14.7,  text: "Oh, don’t worry. I’ll spare you the lecture." },
+    { t: 15.0,  to: 18.6,  text: "Instead, why don’t you go out and see for yourself?" },
+    { t: 18.7,  to: 22.3,  text: "Meet people. Ask questions. Be nosy." },
+    { t: 22.6,  to: 26.7,  text: "And don’t be surprised if they have a few questions for you, too." },
+    { t: 27.25, to: 99,    text: "Now, let’s get you a press pass, shall we?" }
   ]
 };
 

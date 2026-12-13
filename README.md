@@ -219,3 +219,11 @@ Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/cit
 **Time of day** (`config.times`) is driven by the story, not by a real clock. Review keys: Shift+T cycles the time of day, Shift+1–4 jumps to morning/day/evening/night, Shift+N moves to the next chapter.
 
 **Mobility** (`config.mobility`): POP! (one person), HOP! Mini (1–2 passengers), HOP! Plus (ramp unfolds at stops).
+
+## The Usher's film (page 03 briefing)
+
+- Master: 4096×2650, 24 fps, 29.9 s (not in the repo). Web encodes are in `assets/video/`: `usher-briefing.mp4` is 1920×1242 (H.264 CRF 20, preset slow, faststart, AAC 128k); `usher-briefing-1280.mp4` is for narrow screens and Save-Data; there is also a poster JPG.
+  `ffmpeg -i master.mp4 -vf "scale=1920:1242:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 20 -tune film -movflags +faststart -c:a aac -b:a 128k -ac 1 usher-briefing.mp4`
+- The frame follows the film's own aspect ratio (`config.briefing.aspect`), so nothing is cropped.
+- Subtitles come from `config.briefing.script`, timed to the pauses in the audio. `usher-briefing.en.vtt` holds the same lines. Readers can turn subtitles on or off with CC; the choice is remembered.
+- When the film ends, its last frame is held for `holdEnd` seconds and then the pass drops. "Skip" jumps to the last frame. Replay is available as ↺ in the player and as "Watch the Usher again" on the pass scene.

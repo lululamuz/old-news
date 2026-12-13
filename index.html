@@ -286,8 +286,8 @@
     <div class="scene scene--briefing" data-scene-name="briefing">
       <div class="film" id="film">
         <div class="film__frame">
-          <!-- a real MP4 goes here when config.briefing.src is set -->
-          <video class="film__video" id="film-video" playsinline preload="metadata" hidden></video>
+          <!-- the Usher's film (config.briefing.src); subtitles are drawn below the frame -->
+          <video class="film__video" id="film-video" playsinline preload="auto" hidden></video>
           <!-- placeholder: the Usher, still, with a glance up at the cue -->
           <div class="film__placeholder" id="film-placeholder">
             <svg class="film__usher" viewBox="0 0 1160 1355" aria-hidden="true">
@@ -304,6 +304,7 @@
         <div class="film__controls">
           <button class="film__btn" id="film-play" type="button" aria-label="Pause">❚❚</button>
           <div class="film__bar" aria-hidden="true"><span class="film__progress" id="film-progress"></span><span class="film__cue" id="film-cue"></span></div>
+          <button class="film__btn film__btn--cc" id="film-cc" type="button" aria-pressed="true" title="Subtitles">CC</button>
           <button class="film__btn film__btn--text" id="film-skip" type="button">Skip to the press pass →</button>
         </div>
       </div>
@@ -323,6 +324,7 @@
         </button>
         <p class="pass-actions__hint">Add a photo and a name — or don’t. Guest reporters are welcome.</p>
       </div>
+      <button class="pass-replay" id="pass-replay" type="button">↺ Watch the Usher again</button>
     </div>
 
     <!-- ---------- GO SEE FOR YOURSELF. (js/go.js) ---------- -->

@@ -2,16 +2,19 @@
    With config.briefing.src set, a real MP4 plays in the frame; otherwise a still placeholder runs the script. */
 
 .film {
-  width: min(92vw, calc(68svh * 16 / 9), 1180px);
+  --film-aspect: 16 / 9;
+  width: min(92vw, calc(68svh * var(--film-aspect)), 1180px);
   color: #fff;
 }
 .film__frame {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--film-aspect);
   overflow: hidden;
   background: #F1F65B;
 }
-.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+/* the frame takes the film's own aspect ratio (config.briefing.aspect), so nothing is cropped */
+.film.has-video .film__frame { background: #000; }
+.film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
 .film__placeholder { position: absolute; inset: 0; }
 .film__usher {
@@ -60,6 +63,8 @@
   cursor: pointer;
 }
 .film__btn--text { padding: 0 16px; }
+.film__btn--cc { font-size: 11px; letter-spacing: .06em; }
+.film__btn--cc[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
 .film__btn:hover { border-color: #fff; }
 .film__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .film__bar { position: relative; flex: 1; height: 2px; background: rgba(255, 255, 255, .25); }

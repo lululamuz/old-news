@@ -37,6 +37,8 @@ export function cityMaterials(M) {
     facOchre: std(0xd3c09a, 0.9), facRose: std(0xd6c0b6, 0.9), facSlate: std(0x868d92, 0.88),
     facCream: std(0xe6ded0, 0.9), facTeal: std(0xaec3be, 0.9), facCharcoal: std(0x5f5b57, 0.88), facBrick: std(0xa27a66, 0.92),
     recess: std(0x6b655e, 0.95),
+    corten: std(0x7e4a30, 0.78, { metalness: 0.25 }), copperSlat: std(0xa8673f, 0.5, { metalness: 0.35 }),
+    meadow: std(0x9aa86a, 1.0, { flatShading: true }),
     // frosted glass for homes: bright, glassy, never see-through; a soft warm glow at night
     frost: std(0xc4d3da, 0.2, { metalness: 0.1, envMapIntensity: 1.1, emissive: new THREE.Color(0x7a5a3c), emissiveIntensity: 0 }),   // the shadowed back wall of a recessed balcony
     solar: std(0x26375a, 0.28, { metalness: 0.5, envMapIntensity: 1.1 }), roofDeck: std(0xa98a68, 0.7),

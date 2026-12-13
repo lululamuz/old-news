@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Builder, roundedSlab, leafBall } from "../kit.js";
 import { windowBand, plate } from "../places/common.js";
-import { vertical, horizontal, adapted } from "./homes.js";
+import { vertical, horizontal, adapted, around } from "./homes.js";
 
 const FL = 3.2;   // floor height
 // ordinary homes get a façade colour each (by seed): muted mineral tones, with a contrasting band at the base
@@ -112,14 +112,34 @@ export function buildBackground(M) {
     b.box("concretePale", 67.6, 6.5, -28.4, 40.8, 0.5, 4.8);
     add("civic", "Public services hall", "Pensions, housing, transport passes and a person to help with the forms.", 68, -54, 108, -24, h);
     plate(root, "civic", 88, 7.6, -23.55, 1.4, 0, "#3d3b38"); }
-  {   // library: glass behind timber fins, a reading terrace
-    b.add(roundedSlab(116, -54, 156, -28, 3.8, 1.2), "concretePale", 0, 0, 0);
-    b.add(roundedSlab(116, -54, 156, -28, 3.6, 1.2), "concretePale", 0, 4.0, 0);
-    b.add(roundedSlab(115.8, -54.2, 156.2, -27.8, 0.35, 1.3), "roofGrey", 0, 7.6, 0);
-    for (const y of [0.2, 4.1]) windowBand(b, 117, 155, y, 3.2, -27.98, { bay: 2, seed: 77 + y, lit: 0.7 });
-    for (let i = 0; i < 40; i++) b.box("timber", 116.5 + i, 0, -27.5, 0.12, 7.6, 0.4);
-    add("library", "Library", "Books, newspapers in nine languages, and long tables by the windows.", 116, -54, 156, -26, 8);
-    plate(root, "book", 136, 8.6, -27.4, 1.3, 0, "#6b4b34"); }
+  {   // library: a weathering-steel ground block under a curved reading room that floats round it, wrapped in
+      // copper-toned vertical slats over glass (warm light behind them at dusk), set in a meadow of tall grass
+    const cx = 136, cz = -41, RX = 17, RZ = 11.5, y1 = 4.4, y2 = 9.0;
+    b.box("meadow", 114, 0.01, -55, 44, 0.06, 28);
+    for (let i = 0; i < 140; i++) {   // tufts of tall grass, kept clear of the path
+      const tx = 115 + ((i * 37) % 42), tz = -54 + ((i * 53) % 26);
+      if (Math.abs(tx - 128) < 2.2 && tz > -36) continue;
+      b.add(new THREE.ConeGeometry(0.35, 0.9 + (i % 3) * 0.25, 5), "crop", tx + (i % 7) * 0.13, 0.45, tz);
+    }
+    b.box("concretePale", 126.8, 0.02, -36, 2.4, 0.06, 9);                                                 // the path in
+    // ground: a weathering-steel block, glass at the entrance and along the reading garden
+    b.box("corten", 120, 0, -50, 16, y1, 14);
+    b.box("winWarm", 125, 0.1, -36.03, 7, 3.4, 0.06);
+    b.box("winWarm", 136.03, 0.4, -48, 0.06, 3, 10);
+    // the floating reading room: soffit, glass drum, slats round it, a thin roof
+    b.add(roundedSlab(cx - RX, cz - RZ, cx + RX, cz + RZ, 0.45, RZ), "timberDark", 0, y1, 0);
+    b.add(roundedSlab(cx - RX + 0.5, cz - RZ + 0.5, cx + RX - 0.5, cz + RZ - 0.5, y2 - y1 - 0.45, RZ - 0.5), "winWarm", 0, y1 + 0.45, 0);
+    for (const [px, pz, ang] of around(cx - RX + 0.1, cz - RZ + 0.1, cx + RX - 0.1, cz + RZ - 0.1, RZ - 0.1, 0.55))
+      b.add(new THREE.BoxGeometry(0.1, y2 - y1 + 0.6, 0.22), "copperSlat", px, y1 + (y2 - y1 + 0.6) / 2, pz, ang);
+    b.add(roundedSlab(cx - RX, cz - RZ, cx + RX, cz + RZ, 0.35, RZ), "corten", 0, y2, 0);
+    for (const [x, z] of [[cx + 9, cz + 7], [cx + 13, cz - 3], [cx - 4, cz + 9], [cx + 6, cz - 9]]) b.cyl("aluDark", x, 0, z, 0.16, 0.16, y1, 12);
+    // a small study room on the roof at the west end, with a glass-railed terrace
+    b.box("corten", cx - RX + 3, y2 + 0.35, cz - 6, 9, 3.6, 12);
+    b.box("winWarm", cx - RX + 12.03, y2 + 0.9, cz - 5, 0.06, 2.4, 10);
+    b.box("roofDeck", cx - RX + 12, y2 + 0.35, cz - 6, 8, 0.08, 12);
+    b.box("glassRail", cx - RX + 20, y2 + 0.43, cz - 6, 0.05, 1.05, 12);
+    add("library", "Library", "Books, newspapers in nine languages, and long tables in a reading room that floats over a meadow.", 114, -55, 158, -26, y2 + 4);
+    plate(root, "book", 128.5, 3.8, -35.95, 1.3, 0, "#6b4b34"); }
   add("apts-e1", "Vertical neighbourhood", "Homes above a grocer, a pharmacy and a care station, with a shared kitchen and lounge on the first floor and a terrace higher up.", 68, -18, 108, 8, vertical(b, root, 68, -18, 108, 8, 7, 8, "+z"));
   add("apts-e2", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", 116, -16, 156, 8, adapted(b, root, 116, -16, 156, 8, 5, 9, "+z"));
   // ---- north

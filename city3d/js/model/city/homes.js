@@ -94,7 +94,7 @@ function curvedFloor(b, x0, z0, x1, z1, r, y, h, body, { rail = true, deep = 1.8
 }
 
 // points around a rounded rectangle every `step` m, each with the y-rotation that turns a thin fin's depth outward
-function around(x0, z0, x1, z1, r, step) {
+export function around(x0, z0, x1, z1, r, step) {
   r = Math.min(r, (x1 - x0) / 2, (z1 - z0) / 2);
   const sx = x1 - x0 - 2 * r, sz = z1 - z0 - 2 * r, arc = (Math.PI / 2) * r;
   const segs = [   // [length, (d) => [x, z, normal angle θ]]

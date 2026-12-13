@@ -49,3 +49,21 @@
 .is-night .mark, .is-night .crumbs, .is-night .bar__help { color: #efe6d6; }
 .is-night .crumbs button { text-decoration-color: rgba(239,230,214,.4); }
 .is-night .pill--quiet { color: #efe6d6; }
+
+/* the story clock: follows the narrative's time of day, not a real clock (js/clock.js) */
+.clock { position: fixed; left: 22px; bottom: 72px; z-index: 3; display: flex; align-items: center; gap: 9px;
+  padding: 5px 13px 5px 5px; border-radius: 999px; background: rgba(250, 247, 240, .9); color: #171313;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08); backdrop-filter: blur(6px); --face: #fbfaf6; pointer-events: none; }
+.clock__face { width: 40px; height: 40px; display: block; }
+.clock__rim { fill: var(--face); stroke: #171313; stroke-width: 1.2; transition: fill 1.2s ease; }
+.clock__tick { stroke: currentColor; stroke-width: 1; opacity: .45; }
+.clock__hour { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.clock__minute { stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.clock__pin { fill: currentColor; }
+.clock__body { fill: #e8a33a; opacity: .9; }
+.clock.is-dark .clock__face { color: #f3efe6; }
+.clock.is-dark .clock__body { fill: #e9e4d6; }
+.clock__text { display: flex; flex-direction: column; line-height: 1.15; }
+.clock__time { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.clock__label { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+body.is-encounter .clock { opacity: 0; }

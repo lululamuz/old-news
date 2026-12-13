@@ -22,6 +22,7 @@ import { Narrative } from "./narrative.js";
 import { EncounterPlayer } from "./encounter.js";
 import { bridge } from "./bridge.js";
 import { CityUI } from "./ui.js";
+import { StoryClock } from "./clock.js";
 
 const MODULES = { exchange: Exchange, bathhouse: Bathhouse, afterhours: AfterHours, garden: Garden };
 const params = new URLSearchParams(location.search);
@@ -122,6 +123,7 @@ async function boot() {
 
   // light, story, encounters
   const tod = new TimeOfDay(stage, M, config.times);
+  const storyClock = new StoryClock(document.getElementById("clock"), tod, config.times);
   const pool = new LightPool(stage.scene, 8);
   const narrative = new Narrative(config);
   tod.set(narrative.time, 0);
@@ -195,6 +197,7 @@ async function boot() {
     director.update(now);
     for (const p of Object.values(places)) if (p.cutaway) p.cutaway.update(dt);
     tod.update(dt);
+    storyClock.update(dt);
     pool.update(dt, tod.interiorFactor || 1);
     if (!reduced) mobility.update(dt);
     const car = res.components.Elevator && res.components.Elevator.userData.car;

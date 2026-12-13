@@ -16,6 +16,19 @@
     scene.classList.add("is-3d");
     wrap.hidden = false;
     document.addEventListener("oldnews:scene", function (e) { if (e.detail.name === "city") enter(); });
+
+    // inside the map the wheel and trackpad zoom the city, so the page cannot scroll back up by itself:
+    // this button (shown while the city is in view, hidden in cinematic moments) and PageUp take the reader back
+    var up = document.getElementById("city3d-up");
+    if (up) {
+      up.addEventListener("click", back);
+      document.addEventListener("oldnews:dock", function (e) {
+        up.hidden = !(e.detail.show && NS.journey.scene() === "city");
+      });
+    }
+    window.addEventListener("message", function (e) {
+      if (e.source === frame.contentWindow && e.data && e.data.oldnews === "page-up") back();
+    });
     if (NS.journey.scene && NS.journey.scene() === "city") enter();
   }
   function enter() {
@@ -23,6 +36,12 @@
     if (!loaded) { frame.src = frame.dataset.src; loaded = true; }
     setTimeout(function () { try { frame.focus({ preventScroll: true }); } catch (e) {} }, 400);
   }
+  // back up to the end of the Editor's Note (its signature), just above this page
+  function back() {
+    var stage = NS.journey.stage();
+    window.scrollTo({ top: Math.max(0, stage.offsetTop - window.innerHeight), behavior: NS.media.reducedMotion.matches ? "auto" : "smooth" });
+  }
+
   // called from inside the city when it cannot be built: fall back to the 2D map
   function fail() {
     failed = true;

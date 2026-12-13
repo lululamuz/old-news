@@ -222,6 +222,8 @@ async function boot() {
   // review shortcuts (for the team, not the reader): Shift+T cycles the light, Shift+N moves the story on one chapter
   const order = ["morning", "day", "evening", "night"];
   document.addEventListener("keydown", (e) => {
+    // PageUp in the magazine: hand the page back (the wheel zooms the city, so the parent can't scroll by itself)
+    if (e.key === "PageUp" && window.parent !== window) { try { window.parent.postMessage({ oldnews: "page-up" }, "*"); } catch (err) {} }
     if (!e.shiftKey || e.target.closest && e.target.closest("input,textarea")) return;
     const k = (e.key || "").toLowerCase();
     if (k === "t") { const i = (order.indexOf(tod.name) + 1) % order.length; tod.set(order[i], 2.5); ui.render(); }

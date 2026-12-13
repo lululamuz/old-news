@@ -348,6 +348,8 @@
       <!-- the 3D city (city3d/), loaded when the reader first arrives; the 2D map below is the fallback -->
       <div class="city3d" id="city3d" hidden>
         <iframe title="The city — an interactive architectural model" data-src="city3d/index.html?embed=1" allow="fullscreen; autoplay" allowfullscreen></iframe>
+        <!-- inside the map the wheel zooms the city, so the way back up the magazine is a button -->
+        <button class="city3d__up" id="city3d-up" type="button" hidden><span aria-hidden="true">↑</span> Back to the Editor’s Note</button>
       </div>
       <div class="citymap" id="citymap" tabindex="0" aria-label="City map. Drag or use the arrow keys to look around, plus and minus to zoom. Places marked PRESS can be visited.">
         <div class="guide" aria-hidden="false">

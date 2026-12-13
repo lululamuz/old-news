@@ -18,7 +18,7 @@
   function play(alreadyThere) {
     playing = true;
     timers.forEach(clearTimeout); timers = [];
-    go.className = "go pal-gold-red";
+    go.className = "go pal-sky-red";
     scene.classList.remove("is-peeling");
     drawEyes();
     if (!alreadyThere) NS.journey.go("go");
@@ -70,8 +70,10 @@
     tx.fillStyle = "#fff"; tx.fillRect(0, 0, tileW, h);
     tx.drawImage(img, 380, 618, cropW, cropH, 0, 0, tileW, h);
     var d = tx.getImageData(0, 0, tileW, h).data;
-    tx.fillStyle = "#E5281E"; tx.fillRect(0, 0, tileW, h);
-    tx.fillStyle = "#171313";
+    // the eyes are printed in the palette's spot colour on its paper (red dots on sky blue)
+    var cs = getComputedStyle(go);
+    tx.fillStyle = cs.getPropertyValue("--c-bg").trim() || "#9FBFFF"; tx.fillRect(0, 0, tileW, h);
+    tx.fillStyle = cs.getPropertyValue("--c-a").trim() || "#FF2E2E";
     var p = 4.2;
     for (var yy = 0; yy < h; yy += p) for (var xx = (yy / p % 2) * p / 2; xx < tileW; xx += p) {
       var i = ((yy | 0) * tileW + (xx | 0)) * 4, L = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;

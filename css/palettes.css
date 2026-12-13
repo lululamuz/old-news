@@ -16,6 +16,7 @@
 .pal-orange-black   { --c-bg: #171313; --c-ink: #F26A2E; --c-a: #F26A2E; --c-b: #8E8A84; }
 .pal-blue-chartreuse{ --c-bg: #3155FF; --c-ink: #C7F000; --c-a: #C7F000; --c-b: #171313; }
 .pal-powder-red     { --c-bg: #A9C3F2; --c-ink: #C9262A; --c-a: #C9262A; --c-b: #FFFFFF; }
+.pal-sky-red        { --c-bg: #9FBFFF; --c-ink: #171313; --c-a: #FF2E2E; --c-b: #FFFFFF; }   /* GO SEE FOR YOURSELF. */
 .pal-acid-coral     { --c-bg: #E3F04A; --c-ink: #5E6B1E; --c-a: #FF6F59; --c-b: #FFFFFF; }
 
 [class*="pal-"] { --c-paper: var(--c-bg); }

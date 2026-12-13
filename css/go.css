@@ -1,4 +1,4 @@
-/* GO SEE FOR YOURSELF. — four type roles, three inks, one instruction. */
+/* GO SEE FOR YOURSELF. — all four words in the stretched masthead face (Anton), three inks, one instruction. */
 
 .scene--go { z-index: 6; }
 .scene--go.is-peeling {
@@ -42,29 +42,30 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 0 .18em;
+  gap: .28em .18em;                /* row gap leaves room for the upward stretch when the line wraps */
   font-size: clamp(56px, 11.5vw, 190px);
   line-height: .9;
   text-align: center;
 }
 .go__w {
+  --sy: 1.25;                      /* the masthead stretch */
   display: inline-block;
   opacity: 0;
-  transform: scale(2.3) rotate(var(--r, -8deg));
+  transform-origin: 50% 100%;
+  transform: scale(2.3) rotate(var(--r, -8deg)) scaleY(var(--sy));
 }
 .go__w--go  { color: var(--c-a); --mis-color: var(--c-ink); --mis-x: .05em; --mis-y: .04em; --r: -6deg; font-size: 1.05em; }
 .go__w--see { color: var(--c-ink); --r: 5deg; }
-.go__w--for { color: var(--c-ink); font-size: .62em; --r: -10deg; transform-origin: 50% 80%; }
-.go__w--you { color: var(--c-ink); font-size: 1.12em; --dot: .085em; transform: scale(2.3) scaleY(1.25); --r: 0deg; }
+.go__w--for { color: var(--c-ink); font-size: .62em; --r: -10deg; }
+.go__w--you { color: var(--c-ink); font-size: 1.12em; --dot: .085em; --r: 0deg; }
 .go.s1 .go__w--go,
 .go.s2 .go__w--see,
 .go.s3 .go__w--for,
 .go.s4 .go__w--you {
   opacity: 1;
-  transform: rotate(calc(var(--r) * .35));
+  transform: rotate(calc(var(--r) * .35)) scaleY(var(--sy));
   transition: transform .28s cubic-bezier(.2, 1.6, .4, 1), opacity .08s linear;
 }
-.go.s4 .go__w--you { transform: scaleY(1.25); }
 
 .go__sig {
   margin: .2em 0 .6em;
@@ -95,7 +96,7 @@
   .go__eyes { height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .go__w { opacity: 1; transform: none; }
+  .go__w { opacity: 1; transform: scaleY(var(--sy)); }
   .go__eyes, .go__sig { opacity: 1; clip-path: none; }
   .go__eyes canvas { animation: none; }
 }

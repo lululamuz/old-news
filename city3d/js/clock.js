@@ -38,6 +38,7 @@ export class StoryClock {
       const day = Math.floor(this.shown / 1440) * 1440;
       goal += day; if (goal < this.shown - 1) goal += 1440;
       this.goal = goal; this.name = name;
+      if ((this.tod.dur || 0) < 0.05) this.shown = goal;     // an instant change (boot, a restored chapter): no winding
       this.speed = Math.max(60, (goal - this.shown) / Math.max(1.2, this.tod.dur || 2));   // minutes per second
       this.el.dataset.time = name;
       this.el.setAttribute("aria-label", `${LABEL[name] || name}, about ${this.fmt(this.goal)}`);

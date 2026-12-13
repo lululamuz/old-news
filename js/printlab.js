@@ -20,7 +20,7 @@
     ["fx-hover-halftone", "Hover: solid → dots"], ["fx-hover-rough", "Hover: clean → rough"]
   ];
   var PALS = ["oldnews", "acid-pop", "strange-muse", "organic-ink", "weird-editorial", "soft-collision", "printed-candy",
-              "gold-red", "olive-pink", "forest-cream", "orange-black", "blue-chartreuse", "powder-red", "acid-coral"];
+              "gold-red", "sky-red", "olive-pink", "forest-cream", "orange-black", "blue-chartreuse", "powder-red", "acid-coral"];
   var POSTERS = [
     ["WHEN I WAS YOUR AGE.", "block", "fx-misreg", "powder-red"],
     ["OLD NEWS.", "stretch", "fx-halftone", "weird-editorial"],

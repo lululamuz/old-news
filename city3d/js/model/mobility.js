@@ -30,7 +30,7 @@ export function makePop(M, seed) {
   b.add(new RoundedBoxGeometry(1.1, 0.04, 0.74, 2, 0.02), "hopLime", -0.05, 2.08, 0);              // a light canopy, clear of the rider's head
   b.cyl("metalDark", -0.45, 0.45, 0, 0.02, 0.02, 1.63, 6);
   wheels(b, [-0.42, 0.42], [-0.33, 0.33], 0.14, 0.08);
-  figure(b, -0.1, 0.24, 0, -Math.PI / 2, { age: "older", seated: true, seed });
+  figure(b, -0.12, 0.24, 0, Math.PI / 2, { age: "older", seated: true, seed });   // facing the handlebar (+x)
   const g = b.build(); g.userData.kind = "pop";
   return g;
 }

@@ -18,12 +18,13 @@ export class Cutaway {
     this.k = 0; this.target = 0; this.speed = 1 / 1.25;     // seconds for a full open
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
-  open() { this.target = 1; }
-  close() { this.target = 0; }
+  open(delay = 0) { this.wait = delay; this.target = 1; }
+  close() { this.wait = 0; this.target = 0; }
   get isOpen() { return this.target === 1; }
 
   update(dt) {
     if (this.k === this.target) return false;
+    if (this.wait > 0) { this.wait -= dt; return false; }
     const maxDelay = this.items.reduce((m, it) => Math.max(m, it.delay), 0);
     const span = 1 + maxDelay;
     const step = this.reduced ? 1 : dt * this.speed / span;

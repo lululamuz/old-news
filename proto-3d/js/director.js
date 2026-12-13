@@ -69,7 +69,7 @@ export class Director extends EventTarget {
     } else {
       view = this.config.views[state]; limits = view.limits;
     }
-    await this.fly(view.position, view.target, state === "location" ? 1500 : 1700);
+    await this.fly(view.position, view.target, state === "location" ? 1500 : prev === "overview" && state === "cutaway" ? 2200 : 1700);
     const f = this.frameFactor();
     this.applyLimits({ ...limits, minDistance: limits.minDistance, maxDistance: limits.maxDistance * f });
     this.dispatchEvent(new CustomEvent("arrived", { detail: { state, location } }));

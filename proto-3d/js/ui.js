@@ -154,7 +154,8 @@ export class UI {
 
     this.director.addEventListener("change", (e) => {
       const { state, prev } = e.detail;
-      if (state === "cutaway" || state === "location" || state === "cinema") this.cutaway.open();
+      // coming from the city the façade starts opening a moment into the flight, so camera and model move as one
+      if (state === "cutaway" || state === "location" || state === "cinema") this.cutaway.open(prev === "overview" ? 0.45 : 0);
       else this.cutaway.close();
       if (prev === "cinema" && state !== "cinema") this.el.cinema.hidden = true;
       this.setHover(null);
@@ -168,7 +169,8 @@ export class UI {
   }
 
   openBuilding() {
-    if (this.director.state === "overview") { this.autoOpen = true; this.director.go("building"); }
+    // one continuous flight from the city straight to the opened model (no stop at the "building" station)
+    if (this.director.state === "overview") this.director.go("cutaway");
     else if (this.director.state === "building") this.director.go("cutaway");
   }
 

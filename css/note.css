@@ -224,8 +224,10 @@
 .note-line__path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 /* the head of the line: a little red heart; it wiggles and sparkles once it reaches the signature */
 .note-line__tip { color: #FF2E2E; transition: opacity .2s ease; }
-.note-line__heart { fill: currentColor; transform-box: fill-box; transform-origin: 50% 60%; }
-.note-line__tip.is-home .note-line__heart { animation: heart-wiggle 1.6s ease-in-out infinite; }
+.note-line__dot { fill: var(--blue); transition: transform .25s ease; transform-box: fill-box; transform-origin: 50% 50%; }
+.note-line__heart { fill: currentColor; transform-box: fill-box; transform-origin: 50% 60%; transform: scale(0); transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
+.note-line__tip.is-home .note-line__dot { transform: scale(0); }
+.note-line__tip.is-home .note-line__heart { transform: scale(1); animation: heart-wiggle 1.6s ease-in-out .35s infinite; }
 @keyframes heart-wiggle {
   0%, 100% { transform: rotate(0) scale(1); }
   10% { transform: rotate(-14deg) scale(1.18); }
@@ -241,12 +243,6 @@
   70% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1) rotate(90deg); }
   100% { opacity: 0; }
 }
-/* the line passes under the words: each line of text has white paper right behind it (js/scroll-line.js
-   wraps the text in .ink-paper), the display letters are filled white under their pattern */
-.ink-paper {
-  background: var(--paper);
-  box-shadow: 0 0 0 .22em var(--paper);
-  -webkit-box-decoration-break: clone;
-          box-decoration-break: clone;
-}
+/* the line passes under the words: js/scroll-line.js measures each line of text (.ink-paper wraps it) and
+   cuts it out of the line with an SVG mask, so nothing is painted over the text; display letters are white inside */
 @media (prefers-reduced-motion: reduce) { .note-line__pop { transition: none; } .note-line__tip.is-home .note-line__heart, .note-line__tip.is-home .note-line__spark { animation: none; } }

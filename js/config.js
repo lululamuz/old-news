@@ -45,6 +45,7 @@ OLDNEWS.config = {
 
 // ---------- Page 02 · Editor's Note ----------
 OLDNEWS.config.note = {
+  patternSeed: 2060,     // which pattern each headline letter gets (fixed, so it is the same on every visit)
   stickerChance: 0,      // share of display letters that pop out a little printed shape when they fill
   maxStickers: 18,       // at most this many shapes on the page
   // the curvy guide line that grows with the scroll (js/scroll-line.js)

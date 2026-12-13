@@ -5,6 +5,7 @@
    they pop in when the line reaches them and go again when it retracts. Rebuilt on resize. */
 (function (NS) {
   var cfg = NS.config.note.line || {};
+  var shapesG_mask;
   var note, svg, path, tip, shapesG, samples = [], total = 0, shown = 0, target = 0, raf = 0, marks = [];
   var NS_SVG = "http://www.w3.org/2000/svg";
   var SHAPES = {
@@ -29,10 +30,13 @@
       sparks += '<path class="note-line__spark" style="--tx:' + k[0] + 'px;--ty:' + k[1] + 'px;--d:' + k[2] + 's" d="M0-5 C.6-1.2 1.2-.6 5 0 C1.2.6.6 1.2 0 5 C-.6 1.2-1.2.6-5 0 C-1.2-.6-.6-1.2 0-5Z"/>';
     });
     svg.innerHTML = '<path class="note-line__path"/><g class="note-line__shapes"></g>' +
-      '<g class="note-line__tip">' + sparks + '<path class="note-line__heart" d="M0 9 C-2-1 -12-2 -12-8 C-12-13 -6-15 0-9 C6-15 12-13 12-8 C12-2 2-1 0 9Z"/></g>';
+      '<defs><mask id="note-line-mask" maskUnits="userSpaceOnUse"><rect class="note-line__mask-bg" fill="#fff"/><g class="note-line__mask-ink" fill="#000"></g></mask></defs>' +
+      '<g class="note-line__tip"><circle class="note-line__dot" r="5"/>' + sparks + '<path class="note-line__heart" d="M0 9 C-2-1 -12-2 -12-8 C-12-13 -6-15 0-9 C6-15 12-13 12-8 C12-2 2-1 0 9Z"/></g>';
     wrapText();
     note.insertBefore(svg, note.firstChild);
     path = svg.querySelector(".note-line__path");
+    path.setAttribute("mask", "url(#note-line-mask)");
+    shapesG_mask = svg.querySelector(".note-line__mask-ink");
     tip = svg.querySelector(".note-line__tip");
     shapesG = svg.querySelector(".note-line__shapes");
 
@@ -73,6 +77,7 @@
   }
 
   function build() {
+    var f = function (n) { return n.toFixed(1); };
     var nr = note.getBoundingClientRect(), W = nr.width, H = note.scrollHeight;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.style.height = H + "px";
@@ -106,6 +111,21 @@
       samples.push({ s: s, y: maxY });
     }
     path.style.strokeDasharray = total + " " + total;
+
+    // the line passes under the words: every line of text is cut out of it (an SVG mask), nothing is painted
+    // over the page. Each line's cut-out reaches halfway to the next line, so the line never shows between them.
+    var bg = svg.querySelector(".note-line__mask-bg");
+    bg.setAttribute("width", W); bg.setAttribute("height", H);
+    var cut = "";
+    Array.prototype.forEach.call(note.querySelectorAll(".ink-paper"), function (el) {
+      var lh = parseFloat(getComputedStyle(el).lineHeight) || 0;
+      Array.prototype.forEach.call(el.getClientRects(), function (r) {
+        if (r.width < 1) return;
+        var extra = Math.max(3, (lh - r.height) / 2 + 2);
+        cut += '<rect x="' + f(r.left - nr.left - 6) + '" y="' + f(r.top - nr.top - extra) + '" width="' + f(r.width + 12) + '" height="' + f(r.height + extra * 2) + '" rx="4"/>';
+      });
+    });
+    shapesG_mask.innerHTML = cut;
 
     // shapes only where the line is out in the open, never touching a word or a letter
     var ink = [];
@@ -193,12 +213,22 @@
     path.style.strokeDashoffset = (total - shown).toFixed(1);
     var p = path.getPointAtLength(Math.max(0, shown));
     tip.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
-    tip.style.opacity = shown > 2 ? 1 : 0;
+    tip.style.opacity = shown > 2 && !maskedAt(p) ? 1 : 0;
     tip.classList.toggle("is-home", shown >= total - 3);   // arrived at the signature: wiggle and sparkle
     for (var i = 0; i < marks.length; i++) {
       var on = shown >= marks[i].at;
       if (on !== marks[i].on) { marks[i].on = on; marks[i].el.classList.toggle("is-on", on); }
     }
+  }
+
+  // the dot hides while it is under a word, like the line
+  function maskedAt(p) {
+    var rs = shapesG_mask.children;
+    for (var i = 0; i < rs.length; i++) {
+      var x = +rs[i].getAttribute("x"), y = +rs[i].getAttribute("y");
+      if (p.x > x && p.x < x + +rs[i].getAttribute("width") && p.y > y && p.y < y + +rs[i].getAttribute("height")) return true;
+    }
+    return false;
   }
 
   NS.scrollLine = { setup: setup, rebuild: build };

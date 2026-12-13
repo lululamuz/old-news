@@ -119,13 +119,15 @@
 
   /* ---------- patterns and stickers ---------- */
   var PATTERNS = ["solid", "dots", "stripes", "rings", "check", "solid", "dots"];
-  var lastPat = "";
+  // seeded, so every letter keeps the same pattern on every visit (change cfg.patternSeed for another set)
+  var lastPat = "", seed = cfg.patternSeed || 2060;
+  function srand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function dealPattern(ch, block) {
     var p;
-    do { p = PATTERNS[Math.floor(Math.random() * PATTERNS.length)]; } while (p === lastPat);
+    do { p = PATTERNS[Math.floor(srand() * PATTERNS.length)]; } while (p === lastPat);
     lastPat = p;
     ch.dataset.pat = p;
-    ch.style.setProperty("--tilt", (Math.random() * 16 - 8).toFixed(1) + "deg");
+    ch.style.setProperty("--tilt", (srand() * 16 - 8).toFixed(1) + "deg");
 
   }
 

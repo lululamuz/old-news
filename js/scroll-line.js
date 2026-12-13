@@ -31,7 +31,7 @@
     });
     svg.innerHTML = '<path class="note-line__path"/><g class="note-line__shapes"></g>' +
       '<defs><mask id="note-line-mask" maskUnits="userSpaceOnUse"><rect class="note-line__mask-bg" fill="#fff"/><g class="note-line__mask-ink" fill="#000"></g></mask></defs>' +
-      '<g class="note-line__tip"><circle class="note-line__dot" r="5"/>' + sparks + '<path class="note-line__heart" d="M0 9 C-2-1 -12-2 -12-8 C-12-13 -6-15 0-9 C6-15 12-13 12-8 C12-2 2-1 0 9Z"/></g>';
+      '<g class="note-line__tip"><circle class="note-line__dot" r="5"/>' + sparks + '<path class="note-line__heart" d="M0 11 C-5 7 -15 1 -15 -6 C-15 -11.5 -11 -15 -6.5 -15 C-3.5 -15 -1.2 -13 0 -10 C1.2 -13 3.5 -15 6.5 -15 C11 -15 15 -11.5 15 -6 C15 1 5 7 0 11Z"/></g>';
     wrapText();
     note.insertBefore(svg, note.firstChild);
     path = svg.querySelector(".note-line__path");
@@ -94,7 +94,7 @@
       var sr = sig.getBoundingClientRect();
       if (pts.length) pts.pop();                         // the sign-off block itself is replaced by the name
       pts.push({ x: Math.min(W - 16, sr.right - nr.left + 46), y: sr.top - nr.top - 18 });   // come in from the right
-      pts.push({ x: sr.right - nr.left + 26, y: sr.top - nr.top + sr.height * 0.5 });
+      pts.push({ x: sr.right - nr.left + 32, y: sr.top - nr.top + sr.height * 0.5 });
     }
     pts = pts.filter(function (p, i) { return i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 30; });
     if (pts.length < 2) { path.setAttribute("d", ""); samples = []; return; }

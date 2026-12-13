@@ -20,6 +20,7 @@ export class UI {
       labels: document.getElementById("labels"), card: document.getElementById("card"), crumbs: document.getElementById("crumbs"),
       hint: document.getElementById("hint"), cinema: document.getElementById("cinema"), toggle: document.getElementById("toggle-open")
     };
+    try { this.cardFolded = localStorage.getItem("oldnews.3d.cardFolded") === "1"; } catch (err) { this.cardFolded = false; }
     this.buildHitVolumes();
     this.buildLabels();
     this.bind();
@@ -141,6 +142,14 @@ export class UI {
       if (!b) return;
       if (b.dataset.act === "enter") this.enterCinema();
       if (b.dataset.act === "back") this.back();
+      if (b.dataset.act === "fold") {
+        // ignore a second toggle arriving within 350 ms (a double click, or a doubled synthetic click) — it would undo the first
+        const now = performance.now(); if (now - (this.lastFold || 0) < 350) return; this.lastFold = now;
+        this.cardFolded = !this.cardFolded;
+        try { localStorage.setItem("oldnews.3d.cardFolded", this.cardFolded ? "1" : "0"); } catch (err) {}
+        this.render();
+        const f = this.el.card.querySelector("[data-act='fold']"); if (f) f.focus();
+      }
     });
     this.el.cinema.addEventListener("click", (e) => { if (e.target.closest("[data-act='leave']")) this.leaveCinema(); });
     this.el.crumbs.addEventListener("click", (e) => {
@@ -192,16 +201,26 @@ export class UI {
     this.el.toggle.textContent = d.state === "overview" || d.state === "building" ? "Open the building" : "Close the building";
     this.el.toggle.hidden = d.state === "location" || d.state === "cinema";
 
+    // the card can be folded into a small tab (remembered while browsing) so it never has to cover the model
+    const folded = this.cardFolded;
+    const fold = (label) => `<button class="card__fold" type="button" data-act="fold" aria-expanded="${!folded}" aria-label="${folded ? "Show" : "Hide"} details: ${esc(label)}">` +
+      `<span class="card__fold-icon" aria-hidden="true">${folded ? "+" : "–"}</span></button>`;
     if (d.state === "location" && loc) {
       this.el.card.hidden = false;
-      this.el.card.innerHTML =
-        `<p class="card__floor">${esc(loc.floor)}</p><h2 class="card__name">${esc(loc.name)}</h2><p class="card__blurb">${esc(loc.blurb)}</p>` +
-        (loc.interview ? `<button class="card__enter" type="button" data-act="enter">Go in <span aria-hidden="true">→</span><small>interview · placeholder</small></button>` : "") +
-        `<button class="card__back" type="button" data-act="back">← Back to the building</button>`;
+      this.el.card.classList.toggle("is-folded", folded);
+      this.el.card.innerHTML = folded
+        ? `<div class="card__tab"><span class="card__tab-name">${esc(loc.name)}</span>` +
+          (loc.interview ? `<button class="card__enter card__enter--mini" type="button" data-act="enter">Go in <span aria-hidden="true">→</span></button>` : "") + fold(loc.name) + `</div>`
+        : fold(loc.name) + `<p class="card__floor">${esc(loc.floor)}</p><h2 class="card__name">${esc(loc.name)}</h2><p class="card__blurb">${esc(loc.blurb)}</p>` +
+          (loc.interview ? `<button class="card__enter" type="button" data-act="enter">Go in <span aria-hidden="true">→</span><small>interview · placeholder</small></button>` : "") +
+          `<button class="card__back" type="button" data-act="back">← Back to the building</button>`;
     } else if (d.state === "cutaway") {
       this.el.card.hidden = false;
-      this.el.card.innerHTML = `<p class="card__floor">Integrated Residence</p><h2 class="card__name">Seven floors, one neighbourhood</h2>` +
-        `<p class="card__blurb">Homes, care, shared rooms, a market and the Global Kitchen under one roof. Choose a space to look closer.</p>`;
+      this.el.card.classList.toggle("is-folded", folded);
+      this.el.card.innerHTML = folded
+        ? `<div class="card__tab"><span class="card__tab-name">Integrated Residence</span>${fold("Integrated Residence")}</div>`
+        : fold("Integrated Residence") + `<p class="card__floor">Integrated Residence</p><h2 class="card__name">Seven floors, one neighbourhood</h2>` +
+          `<p class="card__blurb">Homes, care, shared rooms, a market and the Global Kitchen under one roof. Choose a space to look closer.</p>`;
     } else this.el.card.hidden = true;
   }
 

@@ -1,0 +1,194 @@
+// OLD NEWS — the city. Everything that is data, not code: places, narrative chapters, encounters, mobility, light.
+// Camera, interaction and story read from here; how a building is modelled (code or Blender GLB) does not matter.
+
+export const config = {
+  // ---------------------------------------------------------------- the Integrated Residence model
+  model: {
+    // the residence appears at once as the light code model and is swapped for the Blender slice when that has loaded
+    source: "slice",              // "slice" (Blender, lazy) | "glb" (Blender v1) | "procedural"
+    urls: {
+      glb: "assets/integrated-residence.gltf.json",
+      slice: "assets/v2/integrated-residence-v2.gltf.json"
+    },
+    get glbUrl() { return this.urls[this.source] || this.urls.glb; },
+    nameMap: {}
+  },
+  interiorLights: [
+    ["MarketAndPharmacy", 10, 3.4, 2, 26, 13, 0xfff0dc], ["MarketAndPharmacy", -5.6, 3.4, 2, 20, 10, 0xffc488], ["MarketAndPharmacy", 1.8, 3.4, 4, 16, 8, 0xffc488],
+    ["IntegratedCare", -4.6, 6.9, 2.4, 22, 11, 0xffc488], ["IntegratedCare", 9.5, 6.9, 1.5, 16, 10, 0xffc488],
+    ["SharedAmenities", 1.5, 10.2, 2, 22, 11, 0xffc488], ["SharedAmenities", 12, 10.2, 1, 16, 9, 0xffc488],
+    ["PrivateApartments", 3, 13.5, 0, 20, 12, 0xffc488], ["PrivateApartments", 3, 16.8, 0, 20, 12, 0xffc488], ["PrivateApartments", 3, 20.1, 0, 20, 12, 0xffc488],
+    ["GlobalKitchen", -18.6, 4.6, 1.4, 46, 13, 0xffc27e], ["GlobalKitchen", -18.6, 3.4, -2.6, 26, 8, 0xffd2a0], ["GlobalKitchen", -15.1, 3.4, 5.2, 18, 8, 0xffc27e], ["GlobalKitchen", -22.1, 3.4, 5.0, 18, 8, 0xffc27e]
+  ],
+  elevatorLevels: [0, 4.4, 7.7, 11.0, 14.3, 17.6],
+  // residence façades that open (panels = their children); also tells the loader which materials to keep separate
+  cutaway: { FrontFacade: { move: [0, -0.6, 7], stagger: 0.07 }, SideFacade: { move: [6, -0.4, 0], stagger: 0.07 } },
+  components: ["Roof", "FrontFacade", "SideFacade", "StructuralFrame", "PrivateApartments", "IntegratedCare",
+    "SharedAmenities", "GlobalKitchen", "MarketAndPharmacy", "Elevator", "RooftopGarden"],
+
+  quality: { ambientOcclusion: false, shadowMapSize: 4096, shadowExtent: 175, maxPixelRatio: 2 },
+
+  // ---------------------------------------------------------------- camera stations for the whole city
+  views: {
+    overview: { position: [205, 215, 335], target: [0, 0, 4], fov: 24,
+      limits: { minDistance: 70, maxDistance: 620, minPolar: 0.3, maxPolar: 1.32, azimuth: [-Infinity, Infinity] } }
+  },
+  bounds: { min: [-165, 0, -130], max: [165, 40, 135] },
+
+  // ---------------------------------------------------------------- the six official field locations (+ the arrival point)
+  // kind: building (focus → cutaway → rooms) | outdoor (focus → spots, no cutaway) | point (a spot in the street)
+  places: [
+    { id: "residence", name: "Integrated Residence", kind: "building", module: "residence", origin: [0, 0], rot: 0, official: true,
+      blurb: "Homes, care, shared rooms, a market and the Global Kitchen under one roof." },
+    { id: "exchange", name: "Exchange Hub", kind: "building", module: "exchange", origin: [-108, 64], rot: Math.PI, official: true,
+      blurb: "On the first floor of the shopping centre: workshops, repairs, everyday skills and people swapping what they know." },
+    { id: "bathhouse", name: "Bathhouse", kind: "building", module: "bathhouse", origin: [108, 68], rot: Math.PI, official: true,
+      blurb: "A public bathhouse for a whole afternoon: baths and saunas, heated floors to lie on, food, games, books and naps." },
+    { id: "afterhours", name: "After Hours", kind: "building", module: "afterhours", origin: [-6, -92], rot: 0, official: true,
+      blurb: "A listening bar and a small club behind a quiet front. It keeps to itself until dark." },
+    { id: "garden", name: "Community Garden", kind: "outdoor", module: "garden", origin: [4, 70], rot: Math.PI, official: true,
+      blurb: "Shared beds between the kindergarten and the care home. Anyone can take a plot." }
+  ],
+
+  // rooms / spots. anchor + view are in the place's local coordinates (the building's front faces local +z).
+  // encounter: an id in `encounters`; places without one can be looked at, not entered.
+  locations: [
+    // Integrated Residence (world coordinates = local, origin 0,0)
+    { id: "global-kitchen", place: "residence", name: "Global Kitchen", floor: "Ground & first floor", encounter: "global-kitchen",
+      blurb: "The building's shared dining room: long tables, small tables, an open kitchen anyone can cook in.",
+      anchor: [-18.5, 3.2, 2.5], view: { position: [-9, 7.5, 21], target: [-18.6, 2.4, 0.6] }, hit: [15, 7.6, 15], hitAt: [-18.6, 3.2, 1.6] },
+    { id: "market", place: "residence", name: "Market", floor: "Ground floor", blurb: "The neighbourhood grocery, open to the street.",
+      anchor: [10, 2.6, 2], view: { position: [17, 6.5, 22], target: [9.5, 1.6, 0] }, hit: [11.5, 4.2, 16], hitAt: [10, 2.6, 1.6] },
+    { id: "pharmacy", place: "residence", name: "Pharmacy", floor: "Ground floor", blurb: "Prescriptions, advice, and a chair while you wait.",
+      anchor: [-6, 2.6, 2], view: { position: [-1, 6.5, 20], target: [-6, 1.6, 0] }, hit: [8.4, 4.2, 16], hitAt: [-6, 2.6, 1.6] },
+    { id: "lobby", place: "residence", name: "Lobby & lifts", floor: "Ground floor", blurb: "Step-free from the street; the lifts reach every floor and the roof.",
+      anchor: [1.6, 2.8, 3], view: { position: [6, 7, 21], target: [1.6, 2.4, -2] }, hit: [5.8, 4.2, 16], hitAt: [1.6, 2.8, 2.6] },
+    { id: "care", place: "residence", name: "Integrated Care", floor: "First floor", blurb: "Nurses, a GP room and physiotherapy, one lift ride from home.",
+      anchor: [2, 6.2, 2], view: { position: [7, 10, 27], target: [2, 5.4, -1] }, hit: [26, 3.2, 17.5], hitAt: [3, 5.9, 1.6] },
+    { id: "amenities", place: "residence", name: "Shared Amenities", floor: "Second floor", blurb: "Laundry, library, workshop and a corner for visiting grandchildren.",
+      anchor: [3, 9.5, 2], view: { position: [8, 13, 27], target: [3, 8.8, -1] }, hit: [26, 3.2, 17.5], hitAt: [3, 9.2, 1.6] },
+    { id: "apartments", place: "residence", name: "Apartments", floor: "Floors 3–5", encounter: "residence",
+      blurb: "Private homes with balconies — small, light, and close to everything downstairs.",
+      anchor: [3, 13, 3], view: { position: [10, 17, 30], target: [3, 13.5, -1] }, hit: [26, 9.8, 19], hitAt: [3, 15.9, 2.6] },
+    { id: "roof-garden", place: "residence", name: "Roof garden", floor: "Roof", blurb: "Planters, a pergola and a long table above the street.",
+      anchor: [3, 22.4, -2], view: { position: [12, 30, 22], target: [3, 20.5, -2] }, hit: [27, 4, 15], hitAt: [3, 21.4, -4] },
+    // Exchange Hub (shopping centre, local)
+    { id: "exchange-hub", place: "exchange", name: "Exchange Hub", floor: "First floor", encounter: "exchange",
+      blurb: "Sewing tables, a repair bench, a teaching kitchen and a stepped corner where anyone can teach what they know.",
+      anchor: [0, 7.4, 6], view: { position: [9, 7.4, 36], target: [-2, 5.6, 12] }, hit: [44, 4.4, 26], hitAt: [0, 6.6, 4] },
+    { id: "mall-shops", place: "exchange", name: "Shops", floor: "Ground floor", blurb: "A grocer, a bakery, a bookshop and a shoe repairer around the atrium.",
+      anchor: [-12, 2.6, 10], view: { position: [-2, 3.4, 38], target: [-12, 1.8, 8] }, hit: [44, 4.4, 26], hitAt: [0, 2.2, 4] },
+    { id: "mall-top", place: "exchange", name: "Food hall", floor: "Second floor", blurb: "Counters from everywhere and tables under the skylight.",
+      anchor: [8, 11.6, 4], view: { position: [16, 12.4, 38], target: [4, 10.2, 8] }, hit: [44, 4.4, 26], hitAt: [0, 11, 4] },
+    // Bathhouse (local)
+    { id: "bath-lounge", place: "bathhouse", name: "Heated lounge", floor: "Ground floor", encounter: "bathhouse",
+      blurb: "Warm floors and mats, people talking, sleeping, playing cards, eating eggs from the kiln.",
+      anchor: [8, 2.4, 6], view: { position: [20, 9, 34], target: [8, 1.2, 6] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
+    { id: "bath-pools", place: "bathhouse", name: "Baths", floor: "Ground floor", blurb: "Hot, warm and cold pools, washing stations and two clay saunas.",
+      anchor: [-12, 2.2, 4], view: { position: [-2, 9, 32], target: [-12, 0.8, 4] }, hit: [24, 4.5, 22], hitAt: [-13, 2.4, 11] },
+    { id: "bath-upper", place: "bathhouse", name: "Rest floor", floor: "First floor", blurb: "Reading tables, reclining chairs and quiet sleeping rooms.",
+      anchor: [0, 6.4, -8], view: { position: [12, 14, 22], target: [0, 5.4, -10] }, hit: [50, 4, 22], hitAt: [0, 6.6, -11] },
+    // After Hours (local)
+    { id: "listening-bar", place: "afterhours", name: "Listening bar", floor: "Ground floor", encounter: "afterhours",
+      blurb: "A walnut bar, a wall of records and two big speakers. Conversation at speaking volume.",
+      anchor: [-5, 2.4, 3], view: { position: [4, 7, 22], target: [-5, 1.6, 0] }, hit: [14, 4, 18], hitAt: [-5, 2, 1] },
+    { id: "club", place: "afterhours", name: "Club room", floor: "Ground floor, back", blurb: "A small dance floor, a booth and soft coloured light.",
+      anchor: [7, 2.4, -2], view: { position: [14, 8, 20], target: [7, 1.4, -3] }, hit: [12, 4, 18], hitAt: [7, 2, -1] },
+    // Community Garden (local, outdoor)
+    { id: "garden-beds", place: "garden", name: "Community Garden", floor: "Outdoors", encounter: "garden",
+      blurb: "Raised beds at standing and sitting height, a glasshouse, a long table under the pergola.",
+      anchor: [2, 1.6, -2], view: { position: [14, 12, 26], target: [2, 0.5, -4] }, hit: [36, 3, 34], hitAt: [2, 1, -4] },
+    { id: "kindergarten", place: "garden", name: "Kindergarten", floor: "Next door", blurb: "Children come through the gate to water the low beds.",
+      anchor: [-32, 3.2, -6], view: { position: [-22, 10, 18], target: [-32, 1.5, -8] }, hit: [20, 6, 26], hitAt: [-33, 3, -8] },
+    { id: "care-home", place: "garden", name: "Residential care", floor: "Next door", blurb: "Its terrace opens straight onto the garden path.",
+      anchor: [36, 3.4, -6], view: { position: [44, 11, 18], target: [36, 2, -8] }, hit: [16, 7, 40], hitAt: [37, 3, -8] },
+    // the arrival point (a HOP! stop on the avenue in front of the residence) — world coordinates
+    { id: "arrival", place: null, name: "HOP! stop", floor: "Avenue", encounter: "intro", hidden: true,
+      blurb: "Where the reporter gets off.", anchor: [6, 1.6, 13.2], view: { position: [16, 6, 30], target: [5, 1.4, 12.5] } }
+  ],
+
+  // ---------------------------------------------------------------- narrative: a semi-linear day, driven by the story (no clock)
+  // Triggers are configurable: advance.when = "encounters" (count of finished encounters from `of`) | "manual" | "encounter" (one id)
+  // advance.mode = "offer" (a quiet button appears) | "auto" (moves on by itself, after a short pause)
+  chapters: [
+    { id: "intro", time: "morning", label: "Arrival", open: [], start: { encounter: "intro", delay: 2.5 },
+      advance: { when: "encounter", id: "intro", mode: "auto", next: "day" } },
+    { id: "day", time: "day", label: "Daytime — go where you like", open: ["residence", "global-kitchen", "exchange", "bathhouse"],
+      advance: { when: "encounters", count: 2, of: ["residence", "global-kitchen", "exchange", "bathhouse"], mode: "offer",
+        offer: "Let the evening come", next: "night" } },
+    { id: "night", time: "night", label: "After dark", open: ["afterhours"], via: "evening",
+      advance: { when: "encounter", id: "afterhours", mode: "offer", offer: "Wait for the morning", next: "morning" } },
+    { id: "morning", time: "morning", label: "The next morning", open: ["garden"],
+      advance: { when: "encounter", id: "garden", mode: "offer", offer: "Close the notebook", next: null } }
+  ],
+  // what a closed place says (never "locked")
+  notYet: { afterhours: "Quiet until after dark.", garden: "Someone will be here in the morning." },
+
+  // ---------------------------------------------------------------- encounters (temporary, replaceable placeholders)
+  // src: a video file (mp4/webm). null = a timed placeholder that behaves exactly like a video.
+  // subtitles: a .vtt file for real footage, or inline cues [{ start, end, text }] for the placeholder.
+  // stops: pause at `at` seconds and offer choices. choice.clip (optional) plays first; then the main video resumes.
+  // record: every choice is written to Field Records in the magazine.
+  encounters: {
+    intro: { title: "First encounter", place: "HOP! stop", src: null, duration: 48, subtitles: placeholderSubs(48),
+      stops: [{ id: "q1", at: 16, prompt: "[Reporter's opening line — placeholder]", choices: [
+        { id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }, { id: "c", label: "[Response option C]" }] },
+        { id: "q2", at: 33, prompt: "[Second moment — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }],
+      note: "First character: every choice resumes the same video — she interrupts the reporter and keeps talking." },
+    residence: { title: "Integrated Residence", place: "Apartments", src: null, duration: 40, subtitles: placeholderSubs(40),
+      stops: [{ id: "q1", at: 18, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] },
+    "global-kitchen": { title: "Global Kitchen", place: "Global Kitchen", src: null, duration: 40, subtitles: placeholderSubs(40),
+      stops: [{ id: "q1", at: 20, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] },
+    exchange: { title: "Exchange Hub", place: "Exchange Hub", src: null, duration: 40, subtitles: placeholderSubs(40),
+      stops: [{ id: "q1", at: 20, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] },
+    bathhouse: { title: "Bathhouse", place: "Bathhouse", src: null, duration: 40, subtitles: placeholderSubs(40),
+      stops: [{ id: "q1", at: 20, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] },
+    afterhours: { title: "After Hours", place: "Listening bar", src: null, duration: 44, subtitles: placeholderSubs(44),
+      stops: [{ id: "q1", at: 22, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] },
+    garden: { title: "Community Garden", place: "Community Garden", src: null, duration: 40, subtitles: placeholderSubs(40),
+      stops: [{ id: "q1", at: 20, prompt: "[Question — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }] }
+  },
+
+  // ---------------------------------------------------------------- light: narrative time of day (no real clock)
+  times: {
+    morning: { sun: [-120, 70, 90], sunColor: 0xffe2c0, sun_i: 2.3, hemiSky: 0xeef0f4, hemiGround: 0x8a7e6c, hemi_i: 0.8, bg: 0xdcd8cf, exposure: 0.86,
+      windows: 0.15, lamps: 0, neon: 0, interior: 0.7, env: 0.9 },
+    day: { sun: [-60, 120, 70], sunColor: 0xfff1de, sun_i: 2.8, hemiSky: 0xf4efe6, hemiGround: 0x857a68, hemi_i: 0.85, bg: 0xd8d0c4, exposure: 0.84,
+      windows: 0.05, lamps: 0, neon: 0, interior: 0.6, env: 1 },
+    evening: { sun: [140, 40, 60], sunColor: 0xffa060, sun_i: 1.7, hemiSky: 0xd8b8a8, hemiGround: 0x5a4a44, hemi_i: 0.55, bg: 0xb89c90, exposure: 0.92,
+      windows: 0.7, lamps: 0.7, neon: 0.5, interior: 1.1, env: 0.45 },
+    night: { sun: [80, 140, -60], sunColor: 0x8ea4d8, sun_i: 0.35, hemiSky: 0x3a4566, hemiGround: 0x15161c, hemi_i: 0.26, bg: 0x1c2131, exposure: 1.0,
+      windows: 1.0, lamps: 1.0, neon: 1.0, interior: 1.6, env: 0.12 }
+  },
+
+  // ---------------------------------------------------------------- mobility on the avenues (lane centre lines, metres)
+  mobility: {
+    routes: {
+      loopA: { points: [[-150, 21.6], [150, 21.6], [150, 17.6], [-150, 17.6]], closed: true },
+      loopB: { points: [[-150, -60.0], [150, -60.0], [150, -63.8], [-150, -63.8]], closed: true },
+      crossC: { points: [[-56, -120], [-56, 125], [-59.8, 125], [-59.8, -120]], closed: true },
+      crossD: { points: [[59.8, -120], [59.8, 125], [56, 125], [56, -120]], closed: true },
+      walkA: { points: [[-140, 13.2], [140, 13.2]], closed: false, pingpong: true },
+      walkB: { points: [[-140, 26.0], [140, 26.0]], closed: false, pingpong: true },
+      walkC: { points: [[-50.6, -100], [-50.6, 110]], closed: false, pingpong: true }
+    },
+    fleet: [
+      { type: "hopPlus", route: "loopA", speed: 5.5, offset: 0.05 },
+      { type: "hopMini", route: "loopA", speed: 7.0, offset: 0.55 },
+      { type: "hopMini", route: "loopB", speed: 6.5, offset: 0.2 },
+      { type: "hopPlus", route: "loopB", speed: 5.0, offset: 0.7 },
+      { type: "hopMini", route: "crossC", speed: 6.5, offset: 0.35 },
+      { type: "hopPlus", route: "crossD", speed: 5.2, offset: 0.6 },
+      { type: "pop", route: "walkA", speed: 2.2, offset: 0.1 }, { type: "pop", route: "walkA", speed: 1.9, offset: 0.62 },
+      { type: "pop", route: "walkB", speed: 2.0, offset: 0.33 }, { type: "pop", route: "walkC", speed: 2.1, offset: 0.5 }
+    ],
+    stops: [[6, 13.2], [-108, 26.0], [108, 26.0], [-6, -66.6], [4, 26.0]]
+  }
+};
+
+// placeholder subtitle cues: no dialogue is written here; real subtitles come with the footage (.vtt)
+function placeholderSubs(duration) {
+  const out = [];
+  for (let t = 2, n = 1; t < duration - 3; t += 6, n++) out.push({ start: t, end: t + 4.5, text: `[Subtitle placeholder ${n}]` });
+  return out;
+}

@@ -40,7 +40,7 @@
     scene.classList.add("is-peeling");
     NS.journey.go("city");
     setTimeout(function () { scene.classList.remove("is-peeling"); }, 1300);
-    var map = document.getElementById("citymap");
+    var map = document.querySelector(".scene--city.is-3d") ? null : document.getElementById("citymap");
     if (map) map.focus({ preventScroll: true });
   }
 

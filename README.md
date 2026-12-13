@@ -199,3 +199,23 @@ Add `?debug` to the URL for an fps and state readout.
 - **Surroundings:** `js/model/surroundings-v2.js` adds textured paving and street, proportioned figures, five trees, timber benches and a new HOP!. It is used only with the slice; procedural and v1 keep the old surroundings.
 - **Road fix:** paving top is y=0 and the street layers sit above it in 2 mm or larger steps, with polygonOffset on the markings, so there is no z-fighting.
 - **Compare page:** the Compare button (`?compare=1`) renders all three models from the same cameras and light at 800×500, and measures triangles, draw calls, fps and GPU ms in your own browser.
+
+## The 3D city (`city3d/`)
+
+Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/city3d.js`, `css/city3d.css`). It loads only when the reader first reaches the city. Without WebGL, or if the city fails to build, the 2D map (`js/city-map.js`) comes back. `?map=2d` forces the 2D map. The city also runs on its own: open `city3d/index.html`.
+
+**Flow:** City overview → building focus → cutaway → interior location → encounter. A building click never starts a video. Only locations with an `encounter` offer "Go in".
+
+**Places** (`city3d/js/config.js → places`, models in `js/model/places/`): Integrated Residence (Blender slice + procedural fallback), Global Kitchen (inside the Residence), Exchange Hub (mall), Bathhouse, After Hours, Community Garden (outdoors; kindergarten and care home). Background buildings (`js/model/city/background.js`) have no interiors.
+
+**Swapping a model for a Blender GLB:** each place is a module that returns a `THREE.Group` plus cutaway specs. Replace the builder with a `loadGltf()` call (`js/model/source.js`). The artifact host does not serve `.glb`, so convert with `tools/glb_to_gltf_json.py`.
+
+**Story** (`config.chapters`): intro → day → night → morning. Each chapter lists which places are `open`, plus an `advance` rule (`auto`, `{ encounters: n }`, or an `offer` button that the reader presses). None of these triggers is final. Edit them in config; no code changes are needed.
+
+**Encounters** (`config.encounters`): `{ src, poster, duration, subtitles: [{ from, to, text }], stops: [{ at, prompt, choices: [{ label, clip? }] }] }`. With `src: null` a placeholder film leader plays. A choice is recorded, then plays its optional `clip`, then resumes the main video. All the intro's choices resume the same film on purpose. No dialogue has been written: every line is a placeholder.
+
+**Records:** visits and choices go to the magazine's Field Records (`NS.store.record`). When the city runs standalone they go to `localStorage oldnews.records.v1`.
+
+**Time of day** (`config.times`) is driven by the story, not by a real clock. Review keys: Shift+T cycles the time of day, Shift+1–4 jumps to morning/day/evening/night, Shift+N moves to the next chapter.
+
+**Mobility** (`config.mobility`): POP! (one person), HOP! Mini (1–2 passengers), HOP! Plus (ramp unfolds at stops).

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OLD NEWS — The City</title>
+  <link rel="stylesheet" href="css/proto.css">
+  <link rel="stylesheet" href="css/city.css">
+  <!-- Three.js r160 (pinned) from jsDelivr -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive architectural model of the city. Drag to turn, scroll to zoom, right-drag to pan."></canvas>
+  <div class="labels" id="labels" aria-label="Places"></div>
+
+  <header class="top">
+    <p class="mark"><span class="mark__on">OLD NEWS</span> <span class="mark__sub" id="model-info">The city</span></p>
+    <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+  </header>
+  <p class="chip" id="chapter" aria-live="polite"></p>
+  <button type="button" class="offer" id="offer" hidden></button>
+
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
+  <p class="hint" id="hint" aria-hidden="true"></p>
+
+  <footer class="bar">
+    <button type="button" class="pill pill--main" id="toggle-open" hidden>Open the building</button>
+    <button type="button" class="pill" id="reset">Whole city</button>
+    <button type="button" class="pill pill--quiet" id="reset-story" title="Start the day again">Start the day again</button>
+    <p class="bar__help">Drag to turn · scroll to zoom · right-drag to pan · Esc to step back</p>
+  </footer>
+
+  <!-- encounters: one reusable player (js/encounter.js); footage, subtitles and choices come from config -->
+  <section class="enc" id="encounter" aria-label="Encounter" hidden>
+    <div class="enc__stage">
+      <video class="enc__video" playsinline preload="none" hidden></video>
+      <video class="enc__clip" playsinline preload="none" hidden></video>
+      <canvas class="enc__placeholder" width="1280" height="720"></canvas>
+      <p class="enc__subs" aria-live="polite"></p>
+      <div class="enc__choices" hidden><p class="enc__prompt"></p><div class="enc__options"></div></div>
+      <div class="enc__end" hidden><button type="button" class="pill pill--light" data-enc="close">← Back to the city</button></div>
+    </div>
+    <div class="enc__bar">
+      <button type="button" class="pill pill--light" data-enc="pause" aria-pressed="false">Pause</button>
+      <span class="enc__time"></span>
+      <button type="button" class="pill pill--light" data-enc="fullscreen">Full screen</button>
+      <button type="button" class="pill pill--light" data-enc="close">← Back</button>
+    </div>
+  </section>
+
+  <div class="loading" id="loading">
+    <p class="loading__mark">OLD NEWS</p>
+    <p class="loading__status" id="loading-status">Loading…</p>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

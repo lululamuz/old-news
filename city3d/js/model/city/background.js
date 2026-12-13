@@ -1,0 +1,121 @@
+// Everyday city: apartments, shops, a school, a clinic, a hospital, a pharmacy, a library, a civic hall.
+// Simple, quiet geometry merged per material (a handful of draw calls); windows glow at night.
+// Each building is also registered as a pickable "place" with a name and a line — no interior, no interview.
+import * as THREE from "three";
+import { Builder, roundedSlab, leafBall } from "../kit.js";
+import { windowBand, plate } from "../places/common.js";
+
+const FL = 3.2;   // floor height
+
+// front: which side faces the street: "+z" | "-z" | "+x" | "-x"
+function apartments(b, x0, z0, x1, z1, floors, seed, mat = "plasterWarm", front = "+z") {
+  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 1.6), "stoneBase", 0, -0.06, 0);
+  for (let f = 0; f < floors; f++) {
+    const y = 0.5 + f * FL;
+    b.add(roundedSlab(x0, z0, x1, z1, FL - 0.06 - 1.2, 1.4), f === 0 ? "stoneBase" : mat, 0, y + 1.2 + 0.0, 0);   // spandrel above the windows
+    b.add(roundedSlab(x0 + 0.25, z0 + 0.25, x1 - 0.25, z1 - 0.25, 1.14, 1.2), "concretePale", 0, y, 0);              // recessed core behind glass
+    windowBand(b, x0 + 1.4, x1 - 1.4, y + 0.05, 1.1, z1 - 0.2, { bay: 3, seed: seed * 31 + f, lit: 0.45 });
+    windowBand(b, x0 + 1.4, x1 - 1.4, y + 0.05, 1.1, z0 + 0.2, { bay: 3, seed: seed * 37 + f, lit: 0.35 });
+    if (z1 - z0 > 6) {
+      windowBand(b, z0 + 1.4, z1 - 1.4, y + 0.05, 1.1, x0 + 0.2, { face: "x", bay: 3, seed: seed * 41 + f, lit: 0.3 });
+      windowBand(b, z0 + 1.4, z1 - 1.4, y + 0.05, 1.1, x1 - 0.2, { face: "x", bay: 3, seed: seed * 43 + f, lit: 0.3 });
+    }
+    if (f > 0 && f % 1 === 0) {                                                       // balconies on the street side
+      const fz = front === "-z" ? z0 - 1.2 : z1;
+      b.box("concretePale", x0 + 2, y - 0.04, fz, x1 - x0 - 4, 0.14, 1.2);
+      b.box("glassRail", x0 + 2, y + 0.1, front === "-z" ? z0 - 1.2 : z1 + 1.16, x1 - x0 - 4, 0.9, 0.04);
+    }
+  }
+  b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.4, 1.5), "roofGrey", 0, 0.5 + floors * FL - 0.06, 0);
+  return 0.5 + floors * FL + 0.4;
+}
+
+function shopRow(b, x0, z0, x1, z1, seed, front = "+z", accents = ["accentLime", "accentOrange", "accentBlue", "fabricSage"]) {
+  const fz = front === "-z" ? z0 : z1, dir = front === "-z" ? -1 : 1;
+  b.add(roundedSlab(x0, z0, x1, z1, 3.6, 0.8), "plasterCool", 0, 0, 0);
+  b.add(roundedSlab(x0, z0, x1, z1, 2.8, 0.8), "plasterWarm", 0, 3.7, 0);
+  b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.3, 0.9), "roofGrey", 0, 6.5, 0);
+  const n = Math.max(1, Math.round((x1 - x0) / 7)), w = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) {
+    const xa = x0 + i * w;
+    b.box(i % 3 === 1 ? "winWarm" : "winDay", xa + 0.4, 0.2, fz + dir * 0.02 - 0.03, w - 0.8, 2.8, 0.06);
+    b.box("aluDark", xa + 0.3, 3.0, fz + dir * 0.03 - 0.05, w - 0.6, 0.08, 0.1);
+    b.add(new THREE.BoxGeometry(w - 1, 0.06, 1.4), accents[(i + seed) % accents.length], xa + w / 2, 3.25, fz + dir * 0.7, 0, dir * 0.25, 0);   // awning
+  }
+  windowBand(b, x0 + 1, x1 - 1, 4.4, 1.4, fz + dir * 0.02, { bay: 3.5, seed: seed * 7, lit: 0.5 });
+  return 6.8;
+}
+
+export function buildBackground(M) {
+  const root = new THREE.Group(); root.name = "CityBackground";
+  const b = new Builder("CityBg", M);
+  const reg = [];
+  const add = (id, name, blurb, x0, z0, x1, z1, h) => reg.push({ id, name, blurb, center: [(x0 + x1) / 2, h / 2, (z0 + z1) / 2], size: [x1 - x0, h, z1 - z0] });
+
+  // ---- centre block, behind the residence
+  add("corner-shops", "Corner shops", "A bakery, a florist, a key cutter and a café with two tables outside.", -48, -54, -22, -42, shopRow(b, -48, -54, -22, -42, 1, "-z"));
+  add("apts-c1", "Apartments", "Ordinary homes; people of every age live here.", 22, -54, 50, -34, apartments(b, 22, -54, 50, -34, 6, 2, "plasterCool", "-z"));
+  // ---- west centre
+  add("apts-w1", "Apartments", "Ordinary homes; people of every age live here.", -156, -54, -118, -34, apartments(b, -156, -54, -118, -34, 8, 3, "brickWarm", "-z"));
+  {   // school: an L of three floors around a yard with a running track
+    const h = apartments(b, -156, -22, -104, -8, 3, 4, "plasterCool", "+z");
+    apartments(b, -156, -8, -140, 10, 3, 5, "plasterCool", "+z");
+    b.box("accentOrange", -136, 0.004, -4, 30, 0.006, 12); b.box("grass", -132, 0.008, -1.5, 22, 0.006, 7);
+    add("school", "Primary school", "Its yard is open to the neighbourhood after four o'clock.", -156, -22, -104, 10, h);
+    plate(root, "book", -130, 3.6, -7.95, 1.2, 0, "#3f6a7a");
+  }
+  {   const h = apartments(b, -112, -54, -72, -38, 2, 6, "stoneBase", "-z");
+    add("clinic", "Clinic", "A family doctor, a dentist and a physiotherapy room.", -112, -54, -72, -38, h);
+    plate(root, "cross", -92, 4.2, -54.45, 1.2, Math.PI, "#2f9a5e"); }
+  {   const h = shopRow(b, -98, -24, -70, -12, 2, "+z", ["accentGreen"]);
+    add("pharmacy-w", "Pharmacy", "Open late; the pharmacist knows most people by name.", -98, -24, -70, -12, h);
+    plate(root, "cross", -84, 5.2, -11.9, 1.0, 0, "#2f9a5e"); }
+  add("apts-w2", "Apartments", "Ordinary homes; people of every age live here.", -98, -4, -68, 10, apartments(b, -98, -4, -68, 10, 5, 7, "plasterWarm", "+z"));
+  // ---- east centre
+  {   const h = shopRow(b, 68, -54, 108, -28, 3, "+z", ["stoneBase"]);
+    b.box("concretePale", 68, 0, -28, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concretePale", 70 + i * 4.5, 0, -25, 0.3, 0.3, 6.5, 14);
+    b.box("concretePale", 67.6, 6.5, -28.4, 40.8, 0.5, 4.8);
+    add("civic", "Public services hall", "Pensions, housing, transport passes and a person to help with the forms.", 68, -54, 108, -24, h);
+    plate(root, "civic", 88, 7.6, -23.55, 1.4, 0, "#3d3b38"); }
+  {   // library: glass behind timber fins, a reading terrace
+    b.add(roundedSlab(116, -54, 156, -28, 3.8, 1.2), "concretePale", 0, 0, 0);
+    b.add(roundedSlab(116, -54, 156, -28, 3.6, 1.2), "concretePale", 0, 4.0, 0);
+    b.add(roundedSlab(115.8, -54.2, 156.2, -27.8, 0.35, 1.3), "roofGrey", 0, 7.6, 0);
+    for (const y of [0.2, 4.1]) windowBand(b, 117, 155, y, 3.2, -27.98, { bay: 2, seed: 77 + y, lit: 0.7 });
+    for (let i = 0; i < 40; i++) b.box("timber", 116.5 + i, 0, -27.5, 0.12, 7.6, 0.4);
+    add("library", "Library", "Books, newspapers in nine languages, and long tables by the windows.", 116, -54, 156, -26, 8);
+    plate(root, "book", 136, 8.6, -27.4, 1.3, 0, "#6b4b34"); }
+  add("apts-e1", "Apartments", "Ordinary homes; people of every age live here.", 68, -18, 108, 8, apartments(b, 68, -18, 108, 8, 7, 8, "brickWarm", "+z"));
+  add("apts-e2", "Apartments", "Ordinary homes; people of every age live here.", 116, -16, 156, 8, apartments(b, 116, -16, 156, 8, 5, 9, "plasterWarm", "+z"));
+  // ---- north
+  add("apts-n1", "Apartments", "Ordinary homes; people of every age live here.", -156, -122, -118, -76, apartments(b, -156, -122, -118, -76, 9, 10, "plasterCool", "+z"));
+  {   const h = shopRow(b, -108, -98, -70, -74, 4, "+z");
+    add("shops-nw", "Shops & pharmacy", "Groceries, a hardware store and a second pharmacy.", -108, -98, -70, -74, h);
+    plate(root, "cross", -74, 5.2, -73.9, 0.9, 0, "#2f9a5e"); }
+  add("apts-n2", "Apartments", "Ordinary homes; people of every age live here.", -108, -124, -70, -104, apartments(b, -108, -124, -70, -104, 4, 11, "plasterWarm", "+z"));
+  add("apts-n3", "Apartments", "Ordinary homes; people of every age live here.", -50, -122, -26, -76, apartments(b, -50, -122, -26, -76, 7, 12, "concretePale", "+z"));
+  add("shops-n", "Shops", "A tailor, a noodle bar, a bicycle shop.", 14, -84, 50, -72, shopRow(b, 14, -84, 50, -72, 5, "+z"));
+  add("apts-n4", "Apartments", "Ordinary homes; people of every age live here.", 14, -122, 50, -94, apartments(b, 14, -122, 50, -94, 5, 13, "plasterCool", "+z"));
+  {   // hospital: a podium with a calm tower
+    apartments(b, 70, -122, 150, -84, 2, 14, "stoneBase", "+z");
+    const h = apartments(b, 86, -116, 134, -94, 7, 15, "plasterCool", "+z");
+    b.box("concretePale", 96, 0, -84, 20, 0.2, 6); b.box("concretePale", 95.6, 3.6, -84, 20.8, 0.3, 6.4);
+    add("hospital", "Hospital", "A general hospital with a garden courtyard and a day-care ward.", 70, -122, 150, -80, h);
+    plate(root, "cross", 110, 26, -93.9, 2.0, 0, "#2f6fbe"); }
+  // ---- south edge
+  add("apts-s1", "Apartments", "Ordinary homes; people of every age live here.", -150, 104, -82, 126, apartments(b, -150, 108, -82, 126, 2, 16, "brickWarm", "-z"));
+  add("apts-s2", "Apartments", "Ordinary homes; people of every age live here.", 70, 104, 150, 126, apartments(b, 70, 108, 150, 126, 2, 17, "plasterCool", "-z"));
+  add("apts-s3", "Apartments", "Ordinary homes; people of every age live here.", -42, 106, 46, 126, apartments(b, -42, 110, 46, 126, 2, 18, "brickWarm", "-z"));
+
+  // a few street trees, restrained
+  const t = new Builder("StreetTrees", M);
+  const trees = [[-130, 13], [-90, 13], [-30, 27], [40, 27], [90, 13], [130, 13], [-120, -68], [-40, -55], [30, -68], [120, -55], [-50.4, 60], [52, -30], [-50.4, -90], [52, 90]];
+  trees.forEach(([x, z], i) => {
+    t.cyl("barkV2", x, 0, z, 0.08, 0.13, 3.4, 8);
+    t.add(leafBall(1.4, i * 3 + 1, 1), i % 4 === 0 ? "blossomV2" : "leafV2", x, 4.4, z);
+    t.add(leafBall(1.0, i * 5 + 2, 1), i % 4 === 0 ? "blossomV2" : "leafV2b", x + 0.8, 4.0, z + 0.4);
+    t.cyl("metalDark", x, 0.004, z, 0.7, 0.7, 0.02, 20);
+  });
+  root.add(b.build(), t.build());
+  return { root, registry: reg };
+}

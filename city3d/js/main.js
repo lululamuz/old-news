@@ -1,0 +1,238 @@
+// OLD NEWS — the city. Boot order: studio → materials → residence (light code model now, Blender slice later) →
+// streets and everyday buildings → the five other field locations (shells now, interiors when first visited) →
+// mobility → light, story, encounters → interface → loop.
+import * as THREE from "three";
+import { config } from "./config.js";
+import { createStage } from "./stage.js";
+import { makeMaterials } from "./materials.js";
+import { loadResidence, setOpacity } from "./model/source.js";
+import { buildSurroundings } from "./model/surroundings.js";
+import { cityMaterials } from "./model/places/common.js";
+import { buildGround, buildStops } from "./model/city/ground.js";
+import { buildBackground } from "./model/city/background.js";
+import * as Exchange from "./model/places/exchange.js";
+import * as Bathhouse from "./model/places/bathhouse.js";
+import * as AfterHours from "./model/places/afterhours.js";
+import * as Garden from "./model/places/garden.js";
+import { buildMobility } from "./model/mobility.js";
+import { Cutaway } from "./cutaway.js";
+import { Director } from "./director.js";
+import { TimeOfDay, LightPool } from "./timeofday.js";
+import { Narrative } from "./narrative.js";
+import { EncounterPlayer } from "./encounter.js";
+import { bridge } from "./bridge.js";
+import { CityUI } from "./ui.js";
+
+const MODULES = { exchange: Exchange, bathhouse: Bathhouse, afterhours: AfterHours, garden: Garden };
+const params = new URLSearchParams(location.search);
+const status = document.getElementById("loading-status");
+const say = (t) => { if (status) status.textContent = t; };
+const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+if (bridge.embedded || params.has("embed")) document.body.classList.add("is-embed");
+if (params.has("restart")) { try { localStorage.removeItem("oldnews.city.v1"); } catch (e) {} }
+
+// residence façade panels → cutaway specs (top floors first)
+function residencePanels(components) {
+  const out = [];
+  for (const [name, move] of [["FrontFacade", [0, -0.6, 7]], ["SideFacade", [6, -0.4, 0]]]) {
+    const c = components[name]; if (!c) continue;
+    const ps = c.children.slice().sort((a, b) => topOf(b) - topOf(a));
+    ps.forEach((p, i) => out.push({ obj: p, move, delay: i * 0.07 }));
+  }
+  return out;
+}
+function topOf(o) { return new THREE.Box3().setFromObject(o).max.y; }
+function stripLights(root) { const ls = []; root.traverse((o) => { if (o.isPointLight) ls.push(o); }); ls.forEach((l) => l.removeFromParent()); }
+
+async function boot() {
+  try { await document.fonts.load("600 64px 'DM Sans'"); } catch (e) {}
+  say("Setting up the studio…");
+  const stage = await createStage(document.getElementById("stage"), config);
+  const M = makeMaterials(stage.renderer);
+
+  say("Building the Integrated Residence…");
+  const resCfg = { ...config, model: { ...config.model, urls: config.model.urls, source: params.get("model") || "procedural" } };
+  if (!["procedural", "glb", "slice"].includes(resCfg.model.source)) resCfg.model.source = "procedural";
+  let res = await loadResidence(resCfg, M);
+  stripLights(res.root);
+  stage.scene.add(res.root);
+
+  // the residence's own plaza (planters, lamps, figures, trees, benches) — the city ground replaces its base and street
+  const plaza = buildSurroundings(M, { v2: true });
+  for (const n of ["ModelBase", "ContextMassing", "HopShuttle", "Street"]) { let o; while ((o = plaza.getObjectByName(n))) o.removeFromParent(); }
+  plaza.traverse((o) => { if (o.isMesh && /^Plaza_(asphalt|marking|markingLime|stoneEdge|tactile)$/.test(o.name)) o.visible = false; });
+  stage.scene.add(plaza);
+  cityMaterials(M);
+
+  say("Laying out the streets…");
+  stage.scene.add(buildGround(M), buildStops(M, config.mobility.stops));
+  const bg = buildBackground(M);
+  stage.scene.add(bg.root);
+
+  say("Building the field locations…");
+  const places = {};
+  const resPlace = config.places.find((p) => p.id === "residence");
+  places.residence = {
+    ...resPlace, root: res.root, cutaway: new Cutaway(residencePanels(res.components)), interiorBuilt: true,
+    views: { focus: { position: [38, 27, 76], target: [-1, 9, 2] }, cutaway: { position: [19, 19, 68], target: [-1, 10, 1] } },
+    lights: config.interiorLights.map(([c, x, y, z, i, d, col]) => ({ pos: V([x, y, z]), intensity: i * 1.8, distance: d * 1.25, color: col })),
+    box: new THREE.Box3().setFromObject(res.root)
+  };
+  for (const p of config.places) {
+    if (p.id === "residence") continue;
+    const mod = MODULES[p.module]; if (!mod) continue;
+    const built = mod.build(M);
+    const root = built.root;
+    root.position.set(p.origin[0], 0, p.origin[1]); root.rotation.y = p.rot || 0; root.updateMatrixWorld(true);
+    stage.scene.add(root);
+    const W = (a) => root.localToWorld(V(a));
+    const view = (v) => v && { position: W(v.position).toArray(), target: W(v.target).toArray() };
+    places[p.id] = {
+      ...p, root, built, interior: built.interior, interiorBuilt: !built.interior, nightOnly: built.nightOnly,
+      cutaway: built.panels.length ? new Cutaway(built.panels) : null,
+      views: { focus: view(built.views.focus), cutaway: view(built.views.cutaway || built.views.focus) },
+      lights: (built.lights || []).map(([x, y, z, i, d, col]) => ({ pos: W([x, y, z]), intensity: i, distance: d, color: col || 0xffc488 })),
+      box: new THREE.Box3().setFromObject(root)
+    };
+  }
+  const ensureInterior = (p) => {
+    if (!p || p.interiorBuilt || !p.interior) return;
+    const g = p.interior(); p.root.add(g); p.interiorBuilt = true; g.updateMatrixWorld(true);
+  };
+  // background buildings: a box and a camera station each
+  const background = bg.registry.map((b) => {
+    const c = V(b.center), s = V(b.size), box = new THREE.Box3().setFromCenterAndSize(c, s);
+    const r = Math.max(s.x, s.z) * 1.3 + 24, dir = new THREE.Vector3(0.55, 0.62, 1).normalize();
+    const target = c.clone(); target.y = s.y * 0.45;
+    const facing = b.center[2] > 0 && b.center[2] > 60 ? -1 : 1;        // look at the street side
+    dir.z *= facing;
+    return { ...b, box, view: { position: target.clone().addScaledVector(dir, r).toArray(), target: target.toArray() } };
+  });
+  // locations in world coordinates
+  const locations = config.locations.map((l) => {
+    const p = l.place && places[l.place];
+    const W = (a) => (p && p.id !== "residence" ? p.root.localToWorld(V(a)) : V(a));
+    const at = W(l.hitAt || l.anchor), size = V(l.hit || [6, 4, 6]);
+    return { ...l, anchorW: W(l.anchor), viewW: { position: W(l.view.position).toArray(), target: W(l.view.target).toArray() }, hitBox: new THREE.Box3().setFromCenterAndSize(at, size) };
+  });
+
+  say("Bringing out the HOP!s…");
+  const mobility = buildMobility(M, config.mobility);
+  stage.scene.add(mobility.root);
+
+  // light, story, encounters
+  const tod = new TimeOfDay(stage, M, config.times);
+  const pool = new LightPool(stage.scene, 8);
+  const narrative = new Narrative(config);
+  tod.set(narrative.time, 0);
+  const encounter = new EncounterPlayer(document.getElementById("encounter"), config, bridge);
+  const director = new Director(stage, config);
+  { const v = config.views.overview, t = V(v.target); stage.camera.position.fromArray(v.position).sub(t).multiplyScalar(director.frameFactor()).add(t); }
+  const ui = new CityUI({ stage, director, places, background, locations, narrative, encounter, config, tod, pool, ensureInterior });
+
+  // pre-compile the transparent variants of every opening façade, so the first opening never stalls
+  const warm = () => {
+    tod.collect(stage.scene);
+    for (const p of Object.values(places)) if (p.cutaway) for (const it of p.cutaway.items) setOpacity(it.p, 0.99);
+    stage.renderer.compile(stage.scene, stage.camera);
+    for (const p of Object.values(places)) if (p.cutaway) for (const it of p.cutaway.items) setOpacity(it.p, 1);
+  };
+  warm();
+
+  // story wiring
+  encounter.addEventListener("complete", (e) => narrative.complete(e.detail.id));
+  encounter.addEventListener("close", () => { if (director.state === "cinema") director.back(); });
+  narrative.addEventListener("chapter", (e) => {
+    const ch = e.detail.chapter;
+    tod.through(ch.via, ch.time, 6);
+    startChapter(ch, 6.5);
+  });
+  function startChapter(ch, wait = 0) {
+    if (!ch.start || narrative.done(ch.start.encounter)) return;
+    setTimeout(() => {
+      const loc = locations.find((l) => l.encounter === ch.start.encounter);
+      if (!loc || encounter.root.hidden === false) return;
+      director.stack = [];
+      const go = director.go("location", { place: loc.place, location: loc.id, view: loc.viewW }, { push: true });
+      (go || Promise.resolve()).then(() => ui.enter(loc.id));
+    }, (wait + (ch.start.delay || 0)) * 1000);
+  }
+
+  // the Blender slice replaces the code model of the residence once it has loaded (after the first frames)
+  const swapToSlice = async () => {
+    if (resCfg.model.source !== "procedural" || params.get("model") === "procedural") return;
+    try {
+      const slice = await loadResidence({ ...config, model: { ...config.model, urls: config.model.urls, source: config.model.source } }, M);
+      if (slice.source === "procedural") return;
+      stripLights(slice.root);
+      const wasOpen = places.residence.cutaway.isOpen;
+      stage.scene.remove(res.root); stage.scene.add(slice.root); res = slice;
+      places.residence.root = slice.root; places.residence.cutaway = new Cutaway(residencePanels(slice.components));
+      if (wasOpen) places.residence.cutaway.jump(true);
+      warm();
+      document.getElementById("model-info").textContent = "Integrated Residence: Blender slice";
+    } catch (err) { console.warn("[OLD NEWS city] slice not loaded", err); }
+  };
+  // interiors are built when first visited; on an idle moment, prepare them anyway
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  setTimeout(() => {
+    const queue = Object.values(places).filter((p) => !p.interiorBuilt);
+    const next = () => { const p = queue.shift(); if (!p) { warm(); return; } ensureInterior(p); idle(next); };
+    idle(next);
+    swapToSlice();
+  }, 2500);
+
+  // signs of life
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let liftFrom = 0, liftTo = 3, liftT = 0, liftWait = 2;
+  const bmin = V(config.bounds.min), bmax = V(config.bounds.max);
+  const clock = new THREE.Clock();
+  document.body.classList.add("is-ready");
+  startChapter(narrative.chapter, 1.5);
+
+  stage.renderer.setAnimationLoop(() => {
+    const dt = Math.min(0.25, clock.getDelta()), now = performance.now();
+    director.update(now);
+    for (const p of Object.values(places)) if (p.cutaway) p.cutaway.update(dt);
+    tod.update(dt);
+    pool.update(dt, tod.interiorFactor || 1);
+    if (!reduced) mobility.update(dt);
+    const car = res.components.Elevator && res.components.Elevator.userData.car;
+    if (!reduced && car && car.userData.levels) {
+      const Lv = car.userData.levels;
+      if (liftWait > 0) liftWait -= dt;
+      else {
+        liftT = Math.min(1, liftT + dt / (0.9 * Math.abs(liftTo - liftFrom) + 0.6));
+        const e = liftT < 0.5 ? 2 * liftT * liftT : 1 - Math.pow(-2 * liftT + 2, 2) / 2;
+        car.position.y = Lv[liftFrom] + (Lv[liftTo] - Lv[liftFrom]) * e;
+        if (liftT >= 1) { liftFrom = liftTo; liftTo = (liftTo + 1 + Math.floor(Math.random() * (Lv.length - 1))) % Lv.length; liftT = 0; liftWait = 2.5; }
+      }
+    }
+    if (!director.flight) { stage.controls.update(); stage.controls.target.clamp(bmin, bmax); }
+    // keep depth precision where we look: the near plane follows the viewing distance
+    const dist = stage.camera.position.distanceTo(stage.controls.target), near = THREE.MathUtils.clamp(dist * 0.01, 0.2, 4);
+    if (Math.abs(near - stage.camera.near) / stage.camera.near > 0.15) { stage.camera.near = near; stage.camera.updateProjectionMatrix(); }
+    ui.placeLabels();
+    stage.render();
+  });
+
+  // review shortcuts (for the team, not the reader): Shift+T cycles the light, Shift+N moves the story on one chapter
+  const order = ["morning", "day", "evening", "night"];
+  document.addEventListener("keydown", (e) => {
+    if (!e.shiftKey || e.target.closest && e.target.closest("input,textarea")) return;
+    const k = (e.key || "").toLowerCase();
+    if (k === "t") { const i = (order.indexOf(tod.name) + 1) % order.length; tod.set(order[i], 2.5); ui.render(); }
+    const d = { Digit1: "morning", Digit2: "day", Digit3: "evening", Digit4: "night" }[e.code];
+    if (d) { tod.set(d, 0); ui.render(); }
+    if (k === "n") { const a = narrative.chapter.advance; if (a) narrative.go(a.next); }
+  });
+  document.getElementById("reset-story").addEventListener("click", () => { narrative.restart(); director.stack = []; director.go("overview", {}, { push: false }); });
+  window.OLDNEWS3D = { stage, places, locations, director, narrative, encounter, tod, pool, ui, config, THREE };
+}
+
+boot().catch((err) => {
+  console.error(err);
+  say("The city couldn’t be built in this browser: " + (err && err.message ? err.message : err) + " — " + String(err && err.stack || "").split("\n").slice(0, 3).join(" | "));
+  document.body.classList.add("is-error");
+  try { if (window.parent !== window && window.parent.OLDNEWS && window.parent.OLDNEWS.city3d) window.parent.OLDNEWS.city3d.failed(); } catch (e) {}
+});

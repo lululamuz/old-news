@@ -1,0 +1,51 @@
+/* the city: additions to the prototype interface */
+.chip { position: fixed; top: 18px; left: 50%; translate: -50% 0; z-index: 3; margin: 0; display: flex; gap: 8px; align-items: center;
+  padding: 6px 14px; border-radius: 999px; background: rgba(246, 242, 235, .9); border: 1px solid rgba(31, 29, 26, .12); font-size: 12.5px; pointer-events: none; }
+.chip__time { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+.chip__label { opacity: .75; }
+.offer { position: fixed; left: 50%; bottom: 74px; translate: -50% 0; z-index: 4; padding: 12px 20px; border-radius: 999px; border: 0;
+  background: var(--ink); color: var(--paper); font: 600 15px/1 "DM Sans", sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.offer[hidden] { display: none; }
+.offer:hover { background: #3a342d; }
+.lbl--pin { padding: 6px 12px 6px 8px; font-size: 13px; background: rgba(246, 242, 235, .94); box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+.lbl--pin .lbl__dot { background: #d9822b; opacity: 1; box-shadow: 0 0 0 3px rgba(217,130,43,.22); }
+.lbl.is-open .lbl__dot { background: #d9822b; opacity: 1; }
+.card__later { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(31,29,26,.06); font-size: 14px; }
+.card__hint { margin: 0 0 12px; font-size: 13px; opacity: .65; }
+.pill--quiet { background: transparent; border-color: transparent; opacity: .7; }
+/* the encounter player */
+.enc { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: 1fr auto; background: #0c0b0a; opacity: 0; transition: opacity .45s ease; }
+.enc.is-on { opacity: 1; }
+.enc[hidden] { display: none; }
+.enc__stage { position: relative; display: grid; place-items: center; overflow: hidden; }
+.enc__video, .enc__clip, .enc__placeholder { width: 100%; height: 100%; object-fit: contain; display: block; }
+.enc__clip { position: absolute; inset: 0; }
+.enc__video[hidden], .enc__clip[hidden], .enc__placeholder[hidden] { display: none; }
+.enc__subs { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; max-width: min(900px, 86vw); margin: 0; text-align: center;
+  font: 500 clamp(16px, 2vw, 24px)/1.35 "DM Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.enc__subs:empty { display: none; }
+.enc__choices { position: absolute; inset: auto 0 0 0; padding: 28px 6vw 34px; background: linear-gradient(transparent, rgba(0,0,0,.82) 35%); color: #f3e6d4;
+  display: grid; gap: 14px; justify-items: center; opacity: 0; transition: opacity .3s ease; }
+.enc__choices.is-on { opacity: 1; }
+.enc__choices[hidden] { display: none; }
+.enc__prompt { margin: 0; font-size: 15px; opacity: .8; }
+.enc__options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.enc__opt { padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(243,230,212,.45); background: rgba(243,230,212,.08); color: #f3e6d4;
+  font: 500 15px/1.3 "DM Sans", sans-serif; cursor: pointer; max-width: 340px; text-align: left; }
+.enc__opt:hover, .enc__opt:focus-visible { background: #f3e6d4; color: #1a1613; outline: none; }
+.enc__end { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(12,11,10,.82); }
+.enc__end .pill { font-size: 16px; padding: 12px 22px; }
+.enc__end[hidden] { display: none; }
+.enc__bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px 14px; color: #f3e6d4; }
+.enc__time { font: 500 13px/1 "DM Sans", sans-serif; opacity: .7; margin-right: auto; font-variant-numeric: tabular-nums; }
+/* inside the magazine: leave room for the Pocket Bar tab on the right edge */
+.is-embed .card { right: 86px; }
+.is-embed .chip { top: 14px; }
+.is-embed .top { right: 86px; }
+@media (max-width: 1100px) { .chip, .is-embed .chip { top: 58px; left: 22px; translate: none; } }
+@media (max-width: 640px) { .offer { bottom: 120px; } }
+
+/* after dark the interface text turns light where it sits on the sky */
+.is-night .mark, .is-night .crumbs, .is-night .bar__help { color: #efe6d6; }
+.is-night .crumbs button { text-decoration-color: rgba(239,230,214,.4); }
+.is-night .pill--quiet { color: #efe6d6; }

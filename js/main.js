@@ -25,5 +25,6 @@
   NS.cityMap.setup();
   NS.interview.setup();
   NS.journey.setup();        // last: picks the opening scene and announces it to everyone above
+  NS.city3d.setup();
   NS.printLab.setup();
 })(window.OLDNEWS);

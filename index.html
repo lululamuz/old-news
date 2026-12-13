@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/pass.css">
   <link rel="stylesheet" href="css/go.css">
   <link rel="stylesheet" href="css/city.css">
+  <link rel="stylesheet" href="css/city3d.css">
   <link rel="stylesheet" href="css/interview.css">
   <link rel="stylesheet" href="css/pocket.css">
   <link rel="stylesheet" href="css/printlab.css">
@@ -342,6 +343,10 @@
 
     <!-- ---------- the city (js/city-data.js + js/city-map.js) ---------- -->
     <div class="scene scene--city" data-scene-name="city">
+      <!-- the 3D city (city3d/), loaded when the reader first arrives; the 2D map below is the fallback -->
+      <div class="city3d" id="city3d" hidden>
+        <iframe title="The city — an interactive architectural model" data-src="city3d/index.html?embed=1" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      </div>
       <div class="citymap" id="citymap" tabindex="0" aria-label="City map. Drag or use the arrow keys to look around, plus and minus to zoom. Places marked PRESS can be visited.">
         <div class="guide" aria-hidden="false">
           <p class="guide__kicker">OLD NEWS · ISSUE NO. 001</p>
@@ -495,6 +500,7 @@
   <script src="js/city-data.js"></script>
   <script src="js/city-map.js"></script>
   <script src="js/go.js"></script>
+  <script src="js/city3d.js"></script>
   <script src="js/interview.js"></script>
   <script src="js/pocket.js"></script>
   <script src="js/printlab.js"></script>

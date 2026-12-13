@@ -117,66 +117,152 @@ export function around(x0, z0, x1, z1, r, step) {
   return out;
 }
 
-// ---------------------------------------------------------------- vertical neighbourhood
-export function vertical(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
-  const { fz, dir } = faceOf(z0, z1, front), w = x1 - x0, d = z1 - z0, R = Math.min(w, d) * 0.42;
-  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, R + 0.4), "stoneBase", 0, 0, 0);
-  // street level: grocer, pharmacy, care station behind a curved glass front, under a wide white canopy ring
-  b.add(roundedSlab(x0 + 1.5, z0 + 1.5, x1 - 1.5, z1 - 1.5, GF - 0.3, R - 1.5), "winDay", 0, 0.5, 0);
-  b.add(ringSlab([x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5, R + 1.5], [x0 + 1.5, z0 + 1.5, x1 - 1.5, z1 - 1.5, R - 1.5], 0.3), "white", 0, GF + 0.2, 0);
-  plate(root, "cross", x0 + w * 0.35, 2.6, fz - dir * 1.45, 1.0, dir > 0 ? 0 : Math.PI, "#2f9a5e");   // pharmacy
-  plate(root, "cross", x0 + w * 0.2, 2.6, fz - dir * 1.45, 1.0, dir > 0 ? 0 : Math.PI, "#2f6fbe");    // care station
-  entrance(b, x1 - 11, fz, dir, 0.5);
-  // the floors: each slab shifts a little from the one below, so the block turns softly as it rises;
-  // the first floor up (shared kitchen, lounge, care team) is timber; homes above are frosted glass with a timber band
-  let y = 0.5 + GF;
-  for (let f = 0; f < floors - 1; f++, y += FL) {
-    const sx = Math.sin(f * 0.8 + seed) * 1.1, sz = Math.cos(f * 0.6 + seed) * 0.8;
-    const body = f === 0 ? "timber" : (f + seed) % 4 === 0 ? "timber" : "frost";
-    curvedFloor(b, x0 + sx, z0 + sz, x1 + sx, z1 + sz, R, y + 0.32, FL, body);
+// ---------------------------------------------------------------- the language of the homes
+// Monolithic white volumes in render, stacked and offset; very few openings toward the street (a small square window,
+// deep recessed loggias with the glass set far back), so home life stays private; walled garden courts with one tree;
+// some roofs finished with a scalloped parapet over a glass balustrade.
+
+// a white volume with crisp edges
+function volume(b, x0, z0, x1, z1, y, h) { b.add(roundedSlab(x0, z0, x1, z1, h, 0.12), "stucco", 0, y, 0); }
+
+// a deep loggia cut into a face: shadowed reveals, glass set back at the bottom of the recess, a thin rail
+function deepLoggia(b, cx, w, y, h, fz, dir, lit) {
+  b.box("stuccoShade", cx - w / 2, y, fz + dir * 0.04 - 0.02, w, h, 0.04);
+  b.box(lit ? "winWarm" : "winDay", cx - w / 2 + 0.3, y + 0.1, fz + dir * 0.06 - 0.02, w - 0.6, h - 0.6, 0.04);
+  b.box("stucco", cx - w / 2 - 0.25, y - 0.05, fz + dir * 0.3 - 0.3, 0.25, h + 0.1, 0.6);                // reveals
+  b.box("stucco", cx + w / 2, y - 0.05, fz + dir * 0.3 - 0.3, 0.25, h + 0.1, 0.6);
+  b.box("stucco", cx - w / 2 - 0.25, y + h, fz + dir * 0.3 - 0.3, w + 0.5, 0.25, 0.6);                    // head
+  b.box("glassRail", cx - w / 2, y + 0.05, fz + dir * 0.55 - 0.02, w, 1.0, 0.03);
+}
+
+// a small square window, deep-set (the only opening on a large blank wall)
+function squareWindow(b, cx, y, s, fz, dir, lit) {
+  b.box("stuccoShade", cx - s / 2 - 0.12, y - 0.12, fz + dir * 0.03 - 0.015, s + 0.24, s + 0.24, 0.03);
+  b.box(lit ? "winWarm" : "winDay", cx - s / 2, y, fz + dir * 0.05 - 0.02, s, s, 0.04);
+}
+
+// a scalloped parapet along a face: concave curved bays, each `w` wide, over a glass balustrade
+function scallops(b, x0, x1, y, h, fz, dir) {
+  const n = Math.max(1, Math.round((x1 - x0) / 3.2)), w = (x1 - x0) / n, R = w * 0.8, half = Math.asin(w / 2 / R), c = R * Math.cos(half);
+  for (let i = 0; i < n; i++) {
+    const cx = x0 + w * (i + 0.5);
+    const g = new THREE.CylinderGeometry(R, R, h, 14, 1, true, dir > 0 ? Math.PI - half : -half, 2 * half);
+    b.add(g, "stuccoDS", cx, y + h / 2, fz + dir * c);
+    b.box("stucco", cx + w / 2 - 0.06, y, fz - 0.05, 0.12, h, 0.12);                                      // seams
   }
-  // the crown: a roof garden and a round glass pavilion for everyone in the building
-  b.add(roundedSlab(x0 + 1, z0 + 1, x1 - 1, z1 - 1, 0.35, R - 1), "grass", 0, y, 0);
-  const pr = Math.min(w, d) * 0.18;
-  b.cyl("winWarm", x0 + w * 0.62, y + 0.35, (z0 + z1) / 2, pr, pr, 2.8, 40);
-  b.cyl("white", x0 + w * 0.62, y + 3.15, (z0 + z1) / 2, pr + 0.8, pr + 0.8, 0.25, 40);
-  for (let zz = z0 + 2; zz < z1 - 3; zz += 2.6) b.add(new THREE.BoxGeometry(w * 0.22, 0.08, 1.6), "solar", x0 + w * 0.25, y + 0.9, zz + 0.8, 0, -0.35, 0);
-  return y + 3.5;
+  b.box("glassRail", x0, y - 1.05, fz + dir * 0.02, x1 - x0, 1.05, 0.03);
+}
+
+// a walled garden court: low white walls, a lawn, one tree, two chairs
+function gardenCourt(b, x0, z0, x1, z1, seed) {
+  b.box("lawn", x0 + 0.2, 0.02, z0 + 0.2, x1 - x0 - 0.4, 0.05, z1 - z0 - 0.4);
+  b.box("stucco", x0, 0, z0, x1 - x0, 2.4, 0.25); b.box("stucco", x0, 0, z1 - 0.25, x1 - x0, 2.4, 0.25);
+  b.box("stucco", x0, 0, z0, 0.25, 2.4, z1 - z0); b.box("stucco", x1 - 0.25, 0, z0, 0.25, 2.4, z1 - z0);
+  const tx = x0 + (x1 - x0) * 0.3, tz = (z0 + z1) / 2;
+  b.cyl("barkV2", tx, 0, tz, 0.14, 0.22, 2.2, 8);
+  b.add(leafBall(1.7, seed, 1), "olive", tx, 3.4, tz); b.add(leafBall(1.2, seed + 3, 1), "olive", tx + 0.9, 3.0, tz + 0.4);
+  for (const k of [0, 1]) b.box("white", x0 + (x1 - x0) * 0.6 + k * 1.6, 0.05, tz - 0.4, 0.8, 0.5, 0.8);
+}
+
+// ---------------------------------------------------------------- care & health: the visible part of the system
+// Every neighbourhood has one: an almost entirely glass pavilion (floor-to-ceiling panes, slim white mullions),
+// rounded corners, a thin white roof that overhangs, a blue cross. Warm light inside; it glows at night.
+export function carePavilion(b, root, x0, z0, x1, z1, floors, front = "+z", seed = 1) {
+  const { fz, dir } = faceOf(z0, z1, front), r = Math.min(x1 - x0, z1 - z0) * 0.3, H = 3.8, rr = rnd(seed * 13 + 5);
+  b.add(roundedSlab(x0 - 0.6, z0 - 0.6, x1 + 0.6, z1 + 0.6, 0.3, r + 0.6), "white", 0, 0, 0);
+  let y = 0.3;
+  for (let f = 0; f < floors; f++, y += H) {
+    for (const [px, pz, ang] of around(x0, z0, x1, z1, r, 1.6)) {
+      b.add(new THREE.BoxGeometry(1.52, H - 0.35, 0.05), rr() < 0.45 ? "winWarm" : "winDay", px, y + (H - 0.35) / 2, pz, ang);
+      b.add(new THREE.BoxGeometry(0.07, H - 0.35, 0.12), "white", px + Math.cos(ang) * 0.8, y + (H - 0.35) / 2, pz - Math.sin(ang) * 0.8, ang);
+    }
+    b.add(roundedSlab(x0 - 1.4, z0 - 1.4, x1 + 1.4, z1 + 1.4, 0.35, r + 1.4), "white", 0, y + H - 0.35, 0);   // thin floor / roof plate
+  }
+  plate(root, "cross", (x0 + x1) / 2, y - 0.2, fz + dir * 1.45, 1.4, dir > 0 ? 0 : Math.PI, "#2f6fbe");
+  return y;
+}
+
+// ---------------------------------------------------------------- vertical neighbourhood
+// a stack of offset white volumes over a two-storey glass care & health base; grocer and pharmacy beside it
+export function vertical(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
+  const { fz, dir } = faceOf(z0, z1, front), w = x1 - x0, d = z1 - z0, r = rnd(seed);
+  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.3, 0.6), "stoneBase", 0, 0, 0);
+  // the base: care & health (glass, two floors) at one end, the grocer and pharmacy recessed under the volumes
+  const cw = Math.min(w * 0.45, 18), cz0 = dir > 0 ? z1 - Math.min(d * 0.6, 14) : z0, cz1 = dir > 0 ? z1 : z0 + Math.min(d * 0.6, 14);
+  carePavilion(b, root, x0 + 1, cz0 + (dir > 0 ? 0 : 1), x0 + 1 + cw, cz1 - (dir > 0 ? 1 : 0), 2, front, seed);
+  const sx0 = x0 + cw + 3, base = 0.3 + 2 * 3.8;
+  // beside it, a white block for the grocer and pharmacy: a deep-set shopfront under a long overhang
+  const recess = 3, sz0 = dir > 0 ? z0 + 1 : z0 + 1 + recess, sz1 = dir > 0 ? z1 - 1 - recess : z1 - 1;
+  volume(b, sx0, sz0, x1, sz1, 0.3, base - 0.3);
+  volume(b, sx0, z0 + 1, x1, z1 - 1, 4.1, base - 4.1);                                                         // the overhang above
+  b.box("winDay", sx0 + 1, 0.5, (dir > 0 ? sz1 : sz0) + dir * 0.02 - 0.03, x1 - sx0 - 2, 3.4, 0.06);
+  plate(root, "cross", sx0 + 3, 2.6, (dir > 0 ? sz1 : sz0) + dir * 0.06, 0.9, dir > 0 ? 0 : Math.PI, "#2f9a5e");
+  entrance(b, x1 - 9, fz, dir, 0.3);
+  // the homes: white volumes above the base, each shifted, with deep loggias and a few square windows
+  let y = base, top = 0;
+  const blocks = Math.max(1, Math.min(3, Math.round((floors - 2) / 2)));
+  for (let k = 0; k < blocks; k++) {
+    const fl = k === blocks - 1 ? Math.max(1, floors - 2 - 2 * (blocks - 1)) : 2, h = fl * FL;
+    const inset = k * 1.2, ox = (k % 2 ? 1 : -1) * Math.min(3, w * 0.08);
+    const bx0 = Math.max(x0, x0 + inset + ox + (k === 0 ? cw * 0.0 : 0)), bx1 = Math.min(x1, x1 - inset + ox);
+    const bz0 = z0 + (dir > 0 ? inset * 0.5 : inset), bz1 = z1 - (dir > 0 ? inset : inset * 0.5);
+    volume(b, bx0, bz0, bx1, bz1, y, h);
+    const ff = dir > 0 ? bz1 : bz0;
+    for (let f = 0; f < fl; f++) {
+      const yy = y + f * FL + 0.4, n = Math.max(1, Math.floor((bx1 - bx0) / 7));
+      for (let i = 0; i < n; i++) {
+        const cx = bx0 + (bx1 - bx0) * (i + 0.5) / n;
+        if ((i + f + k + seed) % 3 === 0) squareWindow(b, cx, yy + 0.6, 1.3, ff, dir, r() < 0.4);
+        else deepLoggia(b, cx, 4.2, yy, 2.4, ff, dir, r() < 0.45);
+      }
+      squareWindow(b, (bx0 + bx1) / 2, yy + 0.6, 1.2, dir > 0 ? bz0 : bz1, -dir, r() < 0.3);   // the back: one small window a floor
+    }
+    y += h;
+    if (k === blocks - 1) scallops(b, bx0 + 0.3, bx1 - 0.3, y, 1.3, ff, dir);
+    top = y;
+  }
+  b.add(roundedSlab(x0 + 3, z0 + 3, x0 + w * 0.5, z1 - 3, 0.1, 0.5), "grass", 0, top, 0);
+  return top + 1.3;
 }
 
 // ---------------------------------------------------------------- horizontal neighbourhood
+// low white houses with walled garden courts; a glass care & health pavilion and a white community kitchen between them
 export function horizontal(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
-  const { fz, dir } = faceOf(z0, z1, front);
-  const W = x1 - x0, D = z1 - z0, n = W > 60 ? 3 : 2, gap = 9, bw = (W - gap * (n - 1)) / n;
+  const { fz, dir } = faceOf(z0, z1, front), r = rnd(seed);
+  const W = x1 - x0, D = z1 - z0, n = W > 60 ? 3 : 2, gap = 10, bw = (W - gap * (n - 1)) / n;
   let top = 0;
   for (let i = 0; i < n; i++) {
-    const a = x0 + i * (bw + gap), c = a + bw, fl = Math.max(2, floors - (i % 2)), R = Math.min(bw, D) * 0.48;
-    b.add(roundedSlab(a - 0.3, z0 - 0.3, c + 0.3, z1 + 0.3, 0.5, R + 0.3), "stoneBase", 0, 0, 0);
-    let y = 0.5;
-    for (let f = 0; f < fl; f++, y += FL) {
-      const inset = f === 0 ? 0.6 : 0;   // the ground floor sits back under the first balcony
-      curvedFloor(b, a + inset, z0 + inset, c - inset, z1 - inset, R - inset, y + (f === 0 ? 0 : 0.32), FL, (f + i + seed) % 3 === 0 ? "timber" : "frost", { rail: f > 0, deep: f === 0 ? 1.4 : 1.6 });
+    const a = x0 + i * (bw + gap), c = a + bw, fl = Math.max(2, floors - (i % 2));
+    const courtD = Math.min(7, D * 0.35), hz0 = dir > 0 ? z0 : z0 + courtD, hz1 = dir > 0 ? z1 - courtD : z1;
+    b.add(roundedSlab(a - 0.3, z0 - 0.3, c + 0.3, z1 + 0.3, 0.3, 0.4), "stoneBase", 0, 0, 0);
+    // a ground floor set back under the volume above (glass deep in the shadow), then the white upper volume, offset
+    volume(b, a, hz0, c, hz1, 0.3, 0.3);
+    b.box("winWarm", a + 1, 0.6, (dir > 0 ? hz1 : hz0) - dir * 2.2 - 0.03, bw - 2, 2.6, 0.06);
+    volume(b, a + 0.8, hz0 + 0.8, c - 0.8, hz1 - 0.8 - (dir > 0 ? 2 : -2) * 0, 0.6, 0.2);
+    let y = 3.4;
+    const sh = (i % 2 ? 1.5 : -1.5);
+    volume(b, a + sh, hz0, c + sh, hz1, y, (fl - 1) * FL);
+    const ff = dir > 0 ? hz1 : hz0;
+    for (let f = 0; f < fl - 1; f++) {
+      const yy = y + f * FL + 0.4;
+      squareWindow(b, a + sh + bw * 0.25, yy + 0.7, 1.2, ff, dir, r() < 0.4);
+      deepLoggia(b, a + sh + bw * 0.68, Math.min(5, bw * 0.4), yy, 2.4, ff, dir, r() < 0.45);
     }
-    b.add(roundedSlab(a + 0.6, z0 + 0.6, c - 0.6, z1 - 0.6, 0.3, R - 0.6), "grass", 0, y + 0.32, 0);
-    entrance(b, (a + c) / 2 - 2, fz, dir, 0.5);
-    top = Math.max(top, y + 0.7);
+    y += (fl - 1) * FL;
+    if ((i + seed) % 2 === 0) scallops(b, a + sh + 0.3, c + sh - 0.3, y, 1.1, ff, dir);
+    // the walled garden court in front, with its tree
+    gardenCourt(b, a, dir > 0 ? z1 - courtD : z0, c, dir > 0 ? z1 : z0 + courtD, seed + i);
+    entrance(b, a + bw * 0.7, dir > 0 ? z1 : z0, dir, 0.3);
+    top = Math.max(top, y + 1.1);
   }
-  // the community kitchen: a round timber pavilion with a glass band and a wide white roof disc
-  const kx = x0 + bw + gap / 2, kz = (z0 + z1) / 2, kr = Math.min(gap, D) * 0.36;
-  b.cyl("timber", kx, 0, kz, kr, kr, 0.9, 40);
-  b.cyl("winWarm", kx, 0.9, kz, kr - 0.1, kr - 0.1, 2.1, 40);
-  b.cyl("white", kx, 3.0, kz, kr + 1.4, kr + 1.4, 0.22, 40);
-  plate(root, "note", kx, 3.8, kz + dir * (kr + 1.5), 0.8, dir > 0 ? 0 : Math.PI, "#b6763c");
-  // a light white canopy on slender posts links every entrance and the pavilion along the street
-  const wz = dir > 0 ? fz + 4.2 : fz - 5.8;
-  b.add(roundedSlab(x0, wz, x1, wz + 1.6, 0.12, 0.8), "white", 0, 2.9, 0);
-  for (let x = x0 + 2; x < x1; x += 5) b.cyl("white", x, 0, wz + 0.8, 0.07, 0.07, 2.9, 10);
-  // courtyards between buildings: paving, a tree, benches
-  for (let i = 2; i < n; i++) {
-    const cx = x0 + i * (bw + gap) - gap / 2;
-    b.box("concretePale", cx - gap / 2 + 0.5, 0, z0 + 2, gap - 1, 0.06, D - 4);
-    b.add(leafBall(1.5, seed + i, 1), "leafV2", cx, 4.4, (z0 + z1) / 2); b.cyl("barkV2", cx, 0, (z0 + z1) / 2, 0.1, 0.14, 3.6, 8);
-    b.box("timber", cx - 1.2, 0, (z0 + z1) / 2 + 2, 2.4, 0.45, 0.5);
+  // between the first two houses: the care & health pavilion (glass); between the next two, the community kitchen
+  const g0 = x0 + bw + 1, g1 = x0 + bw + gap - 1;
+  carePavilion(b, root, g0, z0 + D * 0.2, g1, z1 - D * 0.2, 1, front, seed);
+  if (n > 2) {
+    const k0 = x0 + 2 * bw + gap + 1, k1 = k0 + gap - 2;
+    volume(b, k0, z0 + D * 0.25, k1, z1 - D * 0.25, 0, 3.6);
+    b.box("winWarm", k0 + 0.8, 0.3, (dir > 0 ? z1 - D * 0.25 : z0 + D * 0.25) + dir * 0.02 - 0.03, k1 - k0 - 1.6, 2.6, 0.06);
+    plate(root, "note", (k0 + k1) / 2, 3.1, (dir > 0 ? z1 - D * 0.25 : z0 + D * 0.25) + dir * 0.05, 0.7, dir > 0 ? 0 : Math.PI, "#b6763c");
   }
   return top;
 }
@@ -184,6 +270,12 @@ export function horizontal(b, root, x0, z0, x1, z1, floors, seed, front = "+z") 
 // ---------------------------------------------------------------- adapted residence
 export function adapted(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
   const { fz, dir } = faceOf(z0, z1, front);
+  // the new care & health annex takes the end of the plot: a glass pavilion beside the old block
+  // (a narrow plot keeps the whole block; its care team is in the next building)
+  if (x1 - x0 >= 34) {
+    const X1 = x1; x1 = x1 - 16;
+    carePavilion(b, root, x1 + 2.5, z0 + 2, X1 - 1, z1 - 2, Math.min(2, Math.max(1, floors - 4)), front, seed);
+  }
   b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 0.6), "stoneBase", 0, 0, 0);
   let y = 0.5;
   for (let f = 0; f < floors; f++, y += FL) {
@@ -207,6 +299,7 @@ export function adapted(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
   b.cyl("white", lx, y + 1.1, lz, 1.9, 1.9, 0.3, 32);
   b.cyl("white", lx, 0, lz, 1.9, 1.9, 0.5, 32);
   entrance(b, x0 + 12, fz, dir, 0.5);
+
   for (let zz = z0 + 1.5; zz < z1 - 2; zz += 2.6) b.add(new THREE.BoxGeometry(x1 - x0 - 6, 0.08, 1.6), "solar", (x0 + x1) / 2 + 1, y + 1.0, zz + 0.8, 0, -0.35, 0);
   return y + 0.6;
 }

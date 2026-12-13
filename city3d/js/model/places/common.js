@@ -40,6 +40,10 @@ export function cityMaterials(M) {
     corten: std(0x7e4a30, 0.78, { metalness: 0.25 }), copperSlat: std(0xa8673f, 0.5, { metalness: 0.35 }),
     beige: std(0xd9c9ab, 0.8), beigeSlat: std(0xe6d8bd, 0.6), concrete: std(0xaeaba4, 0.9),
     hospWhite: std(0xfbfbf9, 0.45, { envMapIntensity: 0.9 }),
+    // the homes: white render, deep shadowed recesses, scalloped parapets (seen from both sides)
+    stucco: std(0xf3f0ea, 0.97, { envMapIntensity: 0.5 }), stuccoShade: std(0xd9d3c9, 0.97),
+    stuccoDS: std(0xf3f0ea, 0.97, { envMapIntensity: 0.5, side: THREE.DoubleSide }),
+    lawn: std(0x55683f, 1.0), olive: std(0x6f7a55, 0.95, { flatShading: true }),
     meadow: std(0x9aa86a, 1.0, { flatShading: true }),
     // frosted glass for homes: bright, glassy, never see-through; a soft warm glow at night
     frost: std(0xc4d3da, 0.2, { metalness: 0.1, envMapIntensity: 1.1, emissive: new THREE.Color(0x7a5a3c), emissiveIntensity: 0 }),   // the shadowed back wall of a recessed balcony

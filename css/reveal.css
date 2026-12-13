@@ -62,7 +62,7 @@
 /* dots: polka dots that swell into place, on a pale second ink */
 .r-ch[data-pat="dots"] {
   background-image:
-    radial-gradient(circle, var(--fill, var(--blue)) calc(var(--k) * 34%), transparent calc(var(--k) * 34% + 4%)),
+    radial-gradient(circle, var(--fill, var(--blue)) calc(var(--k) * 34%), transparent calc(var(--k) * 38%)),
     linear-gradient(color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent), color-mix(in srgb, var(--ink2) calc(var(--k) * 100%), transparent));
   background-size: .19em .19em, 100% 100%;
 }

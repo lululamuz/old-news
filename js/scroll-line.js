@@ -1,7 +1,8 @@
-/* Editor's Note: a curvy guide line that runs down the page, swinging out to the side of each paragraph.
+/* Editor's Note: one smooth line that connects every block of text in reading order. The blocks sit on
+   white paper boxes (css/note.css), so the line passes underneath them and is only seen in the gaps.
    It grows as the reader scrolls down and draws back when they scroll up (its tip follows a point a little
-   below the middle of the screen). Now and then it curls into a loop, and small printed shapes wait
-   along it: they pop in when the line reaches them and go again when it retracts. Rebuilt on resize. */
+   below the middle of the screen). Small printed shapes wait on it, only in open space, never touching text:
+   they pop in when the line reaches them and go again when it retracts. Rebuilt on resize. */
 (function (NS) {
   var cfg = NS.config.note.line || {};
   var note, svg, path, tip, shapesG, samples = [], total = 0, shown = 0, target = 0, raf = 0, marks = [];
@@ -40,65 +41,68 @@
   // a seeded random, so the line keeps its shape between rebuilds
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
+  // every block of text on the page: the line runs underneath them (they sit on white "paper" boxes)
+  var BLOCKS = ".note__head, .disp, .lede, .col, .aside, .nowork, .nest-word, .signoff";
+  function blockRects() {
+    var nr = note.getBoundingClientRect();
+    return Array.prototype.filter.call(note.querySelectorAll(BLOCKS), function (el) {
+      return el.offsetParent && !el.parentElement.closest(".col, .aside, .lede");
+    }).map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, l: r.left - nr.left, r: r.right - nr.left, t: r.top - nr.top, b: r.bottom - nr.top };
+    }).filter(function (b) { return b.r - b.l > 4 && b.b - b.t > 4; });
+  }
+
   function build() {
     var nr = note.getBoundingClientRect(), W = nr.width, H = note.scrollHeight;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.style.height = H + "px";
     var rand = rng(cfg.seed || 2060);
-    var pad = parseFloat(getComputedStyle(note).paddingLeft) || 40;
-    var edge = Math.max(18, pad * 0.5);                  // never closer to the paper's edge than this
-    var side = Math.max(14, Math.min(46, W * 0.03));
+    var halo = cfg.halo || 12;
 
-    // one point beside each block of body text, on whichever side of the page the block sits
-    var blocks = Array.prototype.filter.call(note.querySelectorAll(".lede, .col, .aside, .nowork, .signoff"), function (el) {
-      return !el.parentElement.closest(".col, .aside") && el.offsetParent;
-    }).map(function (el) {
-      var r = el.getBoundingClientRect();
-      return { l: r.left - nr.left, r: r.right - nr.left, t: r.top - nr.top, b: r.bottom - nr.top };
-    }).filter(function (b) { return b.b - b.t > 8; }).sort(function (a, b) { return a.t - b.t; });
-
-    var pts = [{ x: W * 0.5, y: 0 }];
-    blocks.forEach(function (b, i) {
-      var left = (b.l + b.r) / 2 < W / 2;
-      var x = left ? Math.max(edge, b.l - side) : Math.min(W - edge, b.r + side);
-      var y = b.t + Math.min(60, (b.b - b.t) * 0.35);
-      var prev = pts[pts.length - 1];
-      if (y - prev.y < 40) return;                       // blocks side by side: one point is enough
-      // now and then the line curls once on its way across
-      if (i > 0 && rand() < (cfg.loops === undefined ? 0.34 : cfg.loops) && y - prev.y > 160) {
-        var mx = Math.min(W - edge - 50, Math.max(edge + 50, (prev.x + x) / 2 + (rand() - .5) * W * 0.2)), my = (prev.y + y) / 2, r = 26 + rand() * 18, dir = rand() < .5 ? 1 : -1;
-        pts.push({ x: mx - r * dir, y: my - r * .2 }, { x: mx, y: my - r }, { x: mx + r * dir, y: my - r * .1 }, { x: mx, y: my + r * .7 }, { x: mx - r * 1.3 * dir, y: my + r * .4 });
-      }
-      pts.push({ x: x, y: y });
-    });
-    pts.push({ x: W * 0.5, y: H - 20 });
-    path.setAttribute("d", catmull(pts));
+    // reading order (document order): one smooth curve through the middle of every block. The blocks sit on
+    // white paper, so the curve is only seen in the open space between them, going from one into the next.
+    var rects = blockRects();
+    var pts = rects.map(function (b) { return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 }; });
+    pts = pts.filter(function (p, i) { return i === 0 || Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) > 30; });
+    if (pts.length < 2) { path.setAttribute("d", ""); samples = []; return; }
+    path.setAttribute("d", centripetal(pts));
 
     // sample the path once: length ↔ height on the page
     total = path.getTotalLength();
     samples = [];
-    var step = 6, maxY = 0;
-    for (var s = 0; s <= total; s += step) {
+    var maxY = 0, pathPts = [];
+    for (var s = 0; s <= total; s += 6) {
       var p = path.getPointAtLength(s);
-      maxY = Math.max(maxY, p.y);                        // loops go up and down; keep the height monotonic
+      pathPts.push({ s: s, x: p.x, y: p.y });
+      maxY = Math.max(maxY, p.y);
       samples.push({ s: s, y: maxY });
     }
     path.style.strokeDasharray = total + " " + total;
 
-    // shapes waiting along the line
+    // shapes only where the line is out in the open, and never touching a text box
+    function clear(x, y, r) {
+      for (var i = 0; i < rects.length; i++) {
+        var b = rects[i], m = halo + r + 6;
+        if (x > b.l - m && x < b.r + m && y > b.t - m && y < b.b + m) return false;
+      }
+      return x > r && x < W - r;
+    }
     shapesG.innerHTML = ""; marks = [];
-    var every = cfg.shapeEvery || 520;
-    for (var at = every * 0.6; at < total - 60; at += every * (0.75 + rand() * 0.5)) {
-      var q = path.getPointAtLength(at), q2 = path.getPointAtLength(Math.min(total, at + 2));
-      var nx = -(q2.y - q.y), ny = q2.x - q.x, nl = Math.hypot(nx, ny) || 1, off = (rand() < .5 ? -1 : 1) * (16 + rand() * 12);
-      var name = NAMES[Math.floor(rand() * NAMES.length)], size = 14 + rand() * 14;
+    var every = cfg.shapeEvery || 420, lastAt = -1e9;
+    for (var k = 0; k < pathPts.length; k++) {
+      var q = pathPts[k], size = 16 + rand() * 12;
+      if (q.s - lastAt < every || !clear(q.x, q.y, size / 2)) continue;
+      if (rand() > (cfg.shapeChance || 0.55)) { lastAt = q.s - every * 0.5; continue; }
+      lastAt = q.s;
+      var name = NAMES[Math.floor(rand() * NAMES.length)];
       var g = document.createElementNS(NS_SVG, "g");
       g.setAttribute("class", "note-line__shape");
-      g.setAttribute("transform", "translate(" + (q.x + nx / nl * off).toFixed(1) + " " + (q.y + ny / nl * off).toFixed(1) + ")");
+      g.setAttribute("transform", "translate(" + q.x.toFixed(1) + " " + q.y.toFixed(1) + ")");
       g.innerHTML = '<g class="note-line__pop" style="--rot:' + Math.floor(rand() * 360) + 'deg;color:' + INKS[Math.floor(rand() * INKS.length)] +
-        '"><g transform="scale(' + (size / 100).toFixed(3) + ')" fill="currentColor">' + SHAPES[name] + "</g></g>";
+        '"><g transform="scale(' + (size / 200).toFixed(3) + ')" fill="currentColor">' + SHAPES[name] + "</g></g>";
       shapesG.appendChild(g);
-      marks.push({ at: at, el: g, on: false });
+      marks.push({ at: q.s, el: g, on: false });
     }
 
     shown = Math.min(shown, total);
@@ -106,13 +110,21 @@
     if (NS.media.reducedMotion.matches) { shown = target = total; paint(); }
   }
 
-  // Catmull-Rom through the points, as cubic Béziers
-  function catmull(p) {
-    var d = "M" + p[0].x.toFixed(1) + " " + p[0].y.toFixed(1);
+  // centripetal Catmull-Rom through the points (no overshoot, no loops), as cubic Béziers
+  function centripetal(p) {
+    var f = function (n) { return n.toFixed(1); }, d = "M" + f(p[0].x) + " " + f(p[0].y);
     for (var i = 0; i < p.length - 1; i++) {
-      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2, k = 1 / 6;
-      d += " C" + (p1.x + (p2.x - p0.x) * k).toFixed(1) + " " + (p1.y + (p2.y - p0.y) * k).toFixed(1) + " " +
-        (p2.x - (p3.x - p1.x) * k).toFixed(1) + " " + (p2.y - (p3.y - p1.y) * k).toFixed(1) + " " + p2.x.toFixed(1) + " " + p2.y.toFixed(1);
+      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      var d1 = Math.sqrt(Math.hypot(p1.x - p0.x, p1.y - p0.y)) || 1e-4,
+          d2 = Math.sqrt(Math.hypot(p2.x - p1.x, p2.y - p1.y)) || 1e-4,
+          d3 = Math.sqrt(Math.hypot(p3.x - p2.x, p3.y - p2.y)) || 1e-4;
+      var b1x = (d1 * d1 * p2.x - d2 * d2 * p0.x + (2 * d1 * d1 + 3 * d1 * d2 + d2 * d2) * p1.x) / (3 * d1 * (d1 + d2));
+      var b1y = (d1 * d1 * p2.y - d2 * d2 * p0.y + (2 * d1 * d1 + 3 * d1 * d2 + d2 * d2) * p1.y) / (3 * d1 * (d1 + d2));
+      var b2x = (d3 * d3 * p1.x - d2 * d2 * p3.x + (2 * d3 * d3 + 3 * d3 * d2 + d2 * d2) * p2.x) / (3 * d3 * (d3 + d2));
+      var b2y = (d3 * d3 * p1.y - d2 * d2 * p3.y + (2 * d3 * d3 + 3 * d3 * d2 + d2 * d2) * p2.y) / (3 * d3 * (d3 + d2));
+      if (i === 0) { b1x = p1.x + (p2.x - p1.x) / 3; b1y = p1.y + (p2.y - p1.y) / 3; }
+      if (i === p.length - 2) { b2x = p2.x - (p2.x - p1.x) / 3; b2y = p2.y - (p2.y - p1.y) / 3; }
+      d += " C" + f(b1x) + " " + f(b1y) + " " + f(b2x) + " " + f(b2y) + " " + f(p2.x) + " " + f(p2.y);
     }
     return d;
   }

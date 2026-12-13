@@ -221,8 +221,15 @@
 /* ---------- the guide line (js/scroll-line.js): behind the text, drawn by the scroll ---------- */
 .note__leaf { isolation: isolate; }
 .note-line { position: absolute; left: 0; top: 0; width: 100%; z-index: -1; pointer-events: none; overflow: visible; }
-.note-line__path { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.note-line__path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .note-line__tip { fill: var(--blue); transition: opacity .2s ease; }
+/* every block of text sits on its own white paper, so the line runs underneath and only shows in the gaps */
+.note__leaf { --halo: 12px; }
+.note__leaf :is(.note__head, .disp, .lede, .col, .aside, .nowork, .nest-word, .signoff) {
+  background-color: var(--paper);
+  box-shadow: 0 0 0 var(--halo) var(--paper);
+}
+.note__leaf :is(.col, .aside, .lede) :is(.col, .aside, .nowork, .nest-word) { box-shadow: none; }
 .note-line__pop { transform: scale(0) rotate(var(--rot)); transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
 .note-line__shape.is-on .note-line__pop { transform: scale(1) rotate(var(--rot)); }
 @media (prefers-reduced-motion: reduce) { .note-line__pop { transition: none; } }

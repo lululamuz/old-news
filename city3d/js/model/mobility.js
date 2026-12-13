@@ -27,8 +27,8 @@ export function makePop(M, seed) {
   b.add(new RoundedBoxGeometry(0.42, 0.12, 0.46, 2, 0.05), "fabricInk", -0.15, 0.62, 0);          // seat
   b.add(new RoundedBoxGeometry(0.08, 0.5, 0.42, 2, 0.03), "fabricInk", -0.38, 0.9, 0);
   b.cyl("metalDark", 0.42, 0.45, 0, 0.025, 0.025, 0.55, 6); b.add(new RoundedBoxGeometry(0.06, 0.06, 0.5, 2, 0.02), "metalDark", 0.42, 1.02, 0);
-  b.add(new RoundedBoxGeometry(1.0, 0.04, 0.7, 2, 0.02), "hopLime", -0.05, 1.55, 0);               // a light canopy
-  b.cyl("metalDark", -0.45, 0.45, 0, 0.02, 0.02, 1.1, 6);
+  b.add(new RoundedBoxGeometry(1.1, 0.04, 0.74, 2, 0.02), "hopLime", -0.05, 2.08, 0);              // a light canopy, clear of the rider's head
+  b.cyl("metalDark", -0.45, 0.45, 0, 0.02, 0.02, 1.63, 6);
   wheels(b, [-0.42, 0.42], [-0.33, 0.33], 0.14, 0.08);
   figure(b, -0.1, 0.24, 0, -Math.PI / 2, { age: "older", seated: true, seed });
   const g = b.build(); g.userData.kind = "pop";

@@ -269,37 +269,50 @@ export function horizontal(b, root, x0, z0, x1, z1, floors, seed, front = "+z") 
 
 // ---------------------------------------------------------------- adapted residence
 export function adapted(b, root, x0, z0, x1, z1, floors, seed, front = "+z") {
-  const { fz, dir } = faceOf(z0, z1, front);
-  // the new care & health annex takes the end of the plot: a glass pavilion beside the old block
-  // (a narrow plot keeps the whole block; its care team is in the next building)
-  if (x1 - x0 >= 34) {
+  // an older block renewed in a Japanese timber language: dark charred-timber end walls and floor bands, the long
+  // faces opened up into floor-to-ceiling glass in a shoji rhythm, sliding koshi lattices (light hinoki) in front of
+  // some bays for privacy, a thin eave at every floor, engawa-like decks, and a deep, thin roof
+  const { fz, dir } = faceOf(z0, z1, front), r = rnd(seed);
+  if (x1 - x0 >= 34) {   // the care & health annex takes the end of the plot (narrow plots: in the next building)
     const X1 = x1; x1 = x1 - 16;
     carePavilion(b, root, x1 + 2.5, z0 + 2, X1 - 1, z1 - 2, Math.min(2, Math.max(1, floors - 4)), front, seed);
   }
-  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 0.6), "stoneBase", 0, 0, 0);
+  const D = z1 - z0, END = 1.2, BAY = 1.8, IN = 0.5;   // glass set IN back under the eaves
+  b.add(roundedSlab(x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4, 0.5, 0.4), "stoneBase", 0, 0, 0);
   let y = 0.5;
   for (let f = 0; f < floors; f++, y += FL) {
-    b.add(roundedSlab(x0, z0, x1, z1, FL, 0.25), "facBrick", 0, y, 0);                                   // the old brick body
-    punched(b, x0 + 0.8, x1 - 0.8, y + 0.8, 1.6, fz, dir, seed * 3 + f, { bay: 3.0, win: 1.3, sill: true });
-    punched(b, x0 + 0.8, x1 - 0.8, y + 0.8, 1.6, fz - dir * (z1 - z0), -dir, seed * 7 + f, { bay: 3.0, win: 1.3, sill: true, lit: 0.3 });
-    if (f > 0) {   // new balconies bolted on: a light steel frame, timber deck, part screened
-      for (let x = x0 + 2.5, k = 0; x < x1 - 4; x += 6.5, k++) {
-        const bz = dir > 0 ? fz : fz - 1.8;
-        b.box("roofDeck", x, y - 0.05, bz, 4.2, 0.12, 1.8);
-        b.box("aluDark", x, y + 1.0, dir > 0 ? fz + 1.75 : fz - 1.8, 4.2, 0.05, 0.05);
-        b.box("glassRail", x, y + 0.07, dir > 0 ? fz + 1.76 : fz - 1.8, 4.2, 0.95, 0.03);
-        for (let s = 0; s < 6; s++) b.box("timber", x + (k % 2 ? 0 : 2.9) + s * 0.22, y + 0.07, dir > 0 ? fz + 1.6 : fz - 1.7, 0.1, 2.5, 0.08);
+    const h = FL - 0.35;
+    b.box("timberDark", x0, y, z0 + IN, x1 - x0, h, D - 2 * IN);                                            // the core
+    b.box("timberDark", x0, y, z0, END, h, D); b.box("timberDark", x1 - END, y, z0, END, h, D);             // end walls
+    for (const [face, d] of [[fz, dir], [fz - dir * D, -dir]]) {
+      const gz = face - d * IN, n = Math.floor((x1 - x0 - 2 * END) / BAY), pad = (x1 - x0 - 2 * END - n * BAY) / 2;
+      for (let i = 0; i < n; i++) {
+        const bx = x0 + END + pad + i * BAY;
+        b.box(r() < 0.45 ? "winWarm" : "winDay", bx + 0.04, y + 0.05, gz + d * 0.02 - 0.02, BAY - 0.08, h - 0.1, 0.04);   // floor-to-ceiling pane
+        b.box("hinokiTub", bx - 0.035, y, gz + d * 0.05 - 0.035, 0.07, h, 0.07);                                    // mullion
+        b.box("hinokiTub", bx, y + 2.05, gz + d * 0.05 - 0.03, BAY, 0.05, 0.06);                                     // shoji transom
+        if (d === dir && (i + f + seed) % 5 < 2)                                                                     // koshi lattice: privacy
+          for (let sx = bx + 0.06; sx < bx + BAY - 0.05; sx += 0.13) b.box("hinokiTub", sx, y + 0.05, gz + d * 0.25 - 0.03, 0.05, h - 0.1, 0.06);
+      }
+      // the eave over each floor's glass, and an engawa deck on alternate floors
+      b.box("hinokiTub", x0 - 0.2, y + h - 0.02, d > 0 ? face - IN : face - 0.9, x1 - x0 + 0.4, 0.08, IN + 0.9);
+      if (f > 0 && f % 2 === 1 && d === dir) {
+        b.box("hinokiTub", x0 + END, y - 0.05, d > 0 ? face - IN : face - 0.7, x1 - x0 - 2 * END, 0.1, IN + 0.7);
+        b.box("timberDark", x0 + END, y + 0.95, d > 0 ? face + 0.65 : face - 0.7, x1 - x0 - 2 * END, 0.06, 0.06);
+        for (let px = x0 + END; px <= x1 - END; px += 1.8) b.box("timberDark", px, y + 0.05, d > 0 ? face + 0.65 : face - 0.7, 0.06, 0.95, 0.06);
       }
     }
+    b.box("timberDark", x0 - 0.05, y + h, z0 + IN - 0.05, x1 - x0 + 0.1, 0.35, D - 2 * IN + 0.1);           // floor band
   }
-  b.box("concretePale", x0 - 0.3, y, z0 - 0.3, x1 - x0 + 0.6, 0.5, z1 - z0 + 0.6);                        // cornice
-  // the added lift tower: glass and a white frame, beside the new level entrance
+  // a deep, thin roof with a timber fascia, solar panels on top
+  b.box("facCharcoal", x0 - 1.4, y, z0 - 1.4, x1 - x0 + 2.8, 0.22, D + 2.8);
+  b.box("hinokiTub", x0 - 1.42, y - 0.12, z0 - 1.42, x1 - x0 + 2.84, 0.14, D + 2.84);
+  for (let zz = z0 + 1.5; zz < z1 - 2; zz += 2.6) b.add(new THREE.BoxGeometry(x1 - x0 - 6, 0.08, 1.6), "solar", (x0 + x1) / 2 + 1, y + 0.6, zz + 0.8, 0, -0.35, 0);
+  // the added lift: a glass cylinder in a timber cage, beside the new level entrance
   const lx = x0 + 2.6, lz = fz + dir * 1.5;
-  b.cyl("winDay", lx, 0.5, lz, 1.6, 1.6, y + 0.6, 32);
-  b.cyl("white", lx, y + 1.1, lz, 1.9, 1.9, 0.3, 32);
-  b.cyl("white", lx, 0, lz, 1.9, 1.9, 0.5, 32);
+  b.cyl("winDay", lx, 0.5, lz, 1.5, 1.5, y + 0.4, 32);
+  for (let k = 0; k < 16; k++) { const t = (k / 16) * Math.PI * 2; b.box("hinokiTub", lx + Math.cos(t) * 1.6 - 0.04, 0.5, lz + Math.sin(t) * 1.6 - 0.04, 0.08, y + 0.4, 0.08); }
+  b.cyl("timberDark", lx, y + 0.9, lz, 1.9, 1.9, 0.3, 32);
   entrance(b, x0 + 12, fz, dir, 0.5);
-
-  for (let zz = z0 + 1.5; zz < z1 - 2; zz += 2.6) b.add(new THREE.BoxGeometry(x1 - x0 - 6, 0.08, 1.6), "solar", (x0 + x1) / 2 + 1, y + 1.0, zz + 0.8, 0, -0.35, 0);
-  return y + 0.6;
+  return y + 0.8;
 }

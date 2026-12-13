@@ -91,7 +91,7 @@ export function buildBackground(M) {
   add("corner-shops", "Corner shops", "A bakery, a florist, a key cutter and a café with two tables outside.", -48, -54, -22, -42, shopRow(b, -48, -54, -22, -42, 1, "-z"));
   add("apts-c1", "Vertical neighbourhood", "White homes stacked above a glass care & health centre, a grocer and a pharmacy; deep balconies keep each home private.", 22, -54, 50, -34, vertical(b, root, 22, -54, 50, -34, 6, 2, "-z"));
   // ---- west centre
-  add("apts-w1", "Adapted residence", "An older brick block, renovated: a lift, a level entrance, new balconies, and a glass care & health annex beside it.", -156, -54, -118, -34, adapted(b, root, -156, -54, -118, -34, 7, 3, "-z"));
+  add("apts-w1", "Adapted residence", "An older block renewed in timber: floor-to-ceiling windows behind sliding lattices, a lift, a level entrance, and a glass care & health annex beside it.", -156, -54, -118, -34, adapted(b, root, -156, -54, -118, -34, 7, 3, "-z"));
   {   // school: an L of three floors around a yard with a running track
     const h = apartments(b, -156, -22, -104, -8, 3, 4, "plasterCool", "+z");
     apartments(b, -156, -8, -140, 10, 3, 5, "plasterCool", "+z");
@@ -142,14 +142,14 @@ export function buildBackground(M) {
     add("library", "Library", "Books, newspapers in nine languages, and long tables in a reading room that floats over a meadow.", 114, -55, 158, -26, y2 + 4);
     plate(root, "book", 128.5, 3.8, -35.95, 1.3, 0, "#6b4b34"); }
   add("apts-e1", "Vertical neighbourhood", "White homes stacked above a glass care & health centre, a grocer and a pharmacy; deep balconies keep each home private.", 68, -18, 108, 8, vertical(b, root, 68, -18, 108, 8, 7, 8, "+z"));
-  add("apts-e2", "Adapted residence", "An older brick block, renovated: a lift, a level entrance, new balconies, and a glass care & health annex beside it.", 116, -16, 156, 8, adapted(b, root, 116, -16, 156, 8, 5, 9, "+z"));
+  add("apts-e2", "Adapted residence", "An older block renewed in timber: floor-to-ceiling windows behind sliding lattices, a lift, a level entrance, and a glass care & health annex beside it.", 116, -16, 156, 8, adapted(b, root, 116, -16, 156, 8, 5, 9, "+z"));
   // ---- north
   add("apts-n1", "Vertical neighbourhood", "White homes stacked above a glass care & health centre, a grocer and a pharmacy; deep balconies keep each home private.", -156, -122, -118, -76, vertical(b, root, -156, -122, -118, -76, 9, 10, "+z"));
   {   const h = shopRow(b, -108, -98, -70, -74, 4, "+z");
     add("shops-nw", "Shops & pharmacy", "Groceries, a hardware store and a second pharmacy.", -108, -98, -70, -74, h);
     plate(root, "cross", -74, 5.2, -73.9, 0.9, 0, "#2f9a5e"); }
   add("apts-n2", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", -108, -124, -70, -104, horizontal(b, root, -108, -124, -70, -104, 3, 11, "+z"));
-  add("apts-n3", "Adapted residence", "An older brick block, renovated: a lift, a level entrance, new balconies, and a glass care & health annex beside it.", -50, -122, -26, -76, adapted(b, root, -50, -122, -26, -76, 6, 12, "+z"));
+  add("apts-n3", "Adapted residence", "An older block renewed in timber: floor-to-ceiling windows behind sliding lattices, a lift, a level entrance, and a glass care & health annex beside it.", -50, -122, -26, -76, adapted(b, root, -50, -122, -26, -76, 6, 12, "+z"));
   add("shops-n", "Shops", "A tailor, a noodle bar, a bicycle shop.", 14, -84, 50, -72, shopRow(b, 14, -84, 50, -72, 5, "+z"));
   add("apts-n4", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", 14, -122, 50, -94, horizontal(b, root, 14, -122, 50, -94, 3, 13, "+z"));
   {   // hospital: pure white. A low podium of white bands and glass ribbons, a garden on its roof, and a calm tower
@@ -185,7 +185,7 @@ export function buildBackground(M) {
     plate(root, "cross", 110, y - 2, -93.2, 2.2, 0, "#2f6fbe"); }
   // ---- south edge
   add("apts-s1", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", -150, 104, -82, 126, horizontal(b, root, -150, 108, -82, 126, 2, 16, "-z"));
-  add("apts-s2", "Adapted residence", "An older brick block, renovated: a lift, a level entrance, new balconies, and a glass care & health annex beside it.", 70, 104, 150, 126, adapted(b, root, 70, 108, 150, 126, 3, 17, "-z"));
+  add("apts-s2", "Adapted residence", "An older block renewed in timber: floor-to-ceiling windows behind sliding lattices, a lift, a level entrance, and a glass care & health annex beside it.", 70, 104, 150, 126, adapted(b, root, 70, 108, 150, 126, 3, 17, "-z"));
   add("apts-s3", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", -42, 106, 46, 126, horizontal(b, root, -42, 110, 46, 126, 2, 18, "-z"));
 
   // street trees: rows along every pavement, gaps at crossings and around the residence plaza

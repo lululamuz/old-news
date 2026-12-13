@@ -6,7 +6,7 @@
 
 :root { --ink: #1f1d1a; --paper: #f6f2eb; --warm: #d9822b; --line: rgba(31, 29, 26, .18); color-scheme: light; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #e7e1d8; color: var(--ink); font: 15px/1.45 "DM Sans", system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9fbfff; color: var(--ink); font: 15px/1.45 "DM Sans", system-ui, sans-serif; }
 button { font: inherit; color: inherit; }
 
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
@@ -88,7 +88,7 @@ body.is-diving #stage { filter: blur(1.5px) brightness(.85); transition: filter 
 .pill--light { background: transparent; color: #f3e6d4; border-color: rgba(243, 230, 212, .4); }
 .pill--light:hover { background: rgba(255, 255, 255, .08); }
 
-.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; background: #e7e1d8; transition: opacity .8s ease .2s, visibility 0s linear 1s; }
+.loading { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; background: #9fbfff; transition: opacity .8s ease .2s, visibility 0s linear 1s; }
 .is-ready .loading { opacity: 0; visibility: hidden; }
 .is-error .loading { opacity: 1; visibility: visible; }
 .loading__mark { margin: 0; font: 400 64px/1 "Anton", Impact, sans-serif; transform: scaleY(1.3); }

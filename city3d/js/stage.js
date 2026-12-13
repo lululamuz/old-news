@@ -16,8 +16,8 @@ export async function createStage(canvas, config) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xd8d0c4);
-  scene.fog = new THREE.Fog(0xd8d0c4, 520, 1150);
+  scene.background = new THREE.Color(0x9fbfff);
+  scene.fog = new THREE.Fog(0x9fbfff, 520, 1150);
 
   // a neutral studio environment for reflections in glass and metal
   const pmrem = new THREE.PMREMGenerator(renderer);

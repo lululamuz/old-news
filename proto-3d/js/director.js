@@ -35,8 +35,15 @@ export class Director extends EventTarget {
     ctl.minDistance = 0.1; ctl.maxDistance = 1000; ctl.minAzimuthAngle = -Infinity; ctl.maxAzimuthAngle = Infinity; ctl.minPolarAngle = 0; ctl.maxPolarAngle = Math.PI;
     ctl.enabled = false;
     const dur = this.reduced ? 1 : ms;
+    // fly as an orbit: interpolate the target, the distance and the two angles around it, so whatever the camera
+    // looks at stays centred the whole way (a straight-line move with a lift made the model drift and come back)
+    const s0 = new THREE.Spherical().setFromVector3(p0.clone().sub(t0));
+    const s1 = new THREE.Spherical().setFromVector3(p1.clone().sub(t1));
+    let dTheta = s1.theta - s0.theta;
+    if (dTheta > Math.PI) dTheta -= 2 * Math.PI; else if (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+    ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;     // drop any leftover drag momentum
     return new Promise((resolve) => {
-      this.flight = { p0, t0, p1, t1, start: performance.now(), dur, resolve };
+      this.flight = { p0, t0, p1, t1, s0, s1, dTheta, start: performance.now(), dur, resolve };
     });
   }
 
@@ -45,10 +52,12 @@ export class Director extends EventTarget {
     if (!f) return;
     const k = Math.min(1, (now - f.start) / f.dur), e = ease(k);
     const cam = this.stage.camera, ctl = this.stage.controls;
-    cam.position.lerpVectors(f.p0, f.p1, e);
-    // a gentle arc: rise a little mid-flight, like lifting a camera over a model
-    cam.position.y += Math.sin(Math.PI * e) * Math.min(6, f.p0.distanceTo(f.p1) * 0.08);
     ctl.target.lerpVectors(f.t0, f.t1, e);
+    const r = THREE.MathUtils.lerp(f.s0.radius, f.s1.radius, e);
+    const phi = THREE.MathUtils.lerp(f.s0.phi, f.s1.phi, e);
+    const theta = f.s0.theta + f.dTheta * e;
+    cam.position.setFromSphericalCoords(r, phi, theta).add(ctl.target);
+    cam.lookAt(ctl.target);
     if (k >= 1) { this.flight = null; ctl.enabled = true; f.resolve(); }
   }
 

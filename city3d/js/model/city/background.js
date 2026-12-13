@@ -65,10 +65,10 @@ function roof(b, x0, z0, x1, z1, y, seed) {
   b.box("concretePale", x1 - 6, y, z0 + 1, 4, 2.2, 3);   // stair / plant room
 }
 
-function shopRow(b, x0, z0, x1, z1, seed, front = "+z", accents = ["accentLime", "accentOrange", "accentBlue", "fabricSage"]) {
+function shopRow(b, x0, z0, x1, z1, seed, front = "+z", accents = ["accentLime", "accentOrange", "accentBlue", "fabricSage"], mats = {}) {
   const fz = front === "-z" ? z0 : z1, dir = front === "-z" ? -1 : 1;
-  b.add(roundedSlab(x0, z0, x1, z1, 3.6, 0.8), "plasterCool", 0, 0, 0);
-  b.add(roundedSlab(x0, z0, x1, z1, 2.8, 0.8), pick(FACADES, seed + 5), 0, 3.7, 0);
+  b.add(roundedSlab(x0, z0, x1, z1, 3.6, 0.8), mats.low || "plasterCool", 0, 0, 0);
+  b.add(roundedSlab(x0, z0, x1, z1, 2.8, 0.8), mats.up || pick(FACADES, seed + 5), 0, 3.7, 0);
   b.add(roundedSlab(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.1, 0.3, 0.9), "roofGrey", 0, 6.5, 0);
   const n = Math.max(1, Math.round((x1 - x0) / 7)), w = (x1 - x0) / n;
   for (let i = 0; i < n; i++) {
@@ -107,13 +107,14 @@ export function buildBackground(M) {
     plate(root, "cross", -84, 5.2, -11.9, 1.0, 0, "#2f9a5e"); }
   add("apts-w2", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -98, -4, -68, 10, horizontal(b, root, -98, -4, -68, 10, 3, 7, "+z"));
   // ---- east centre
-  {   const h = shopRow(b, 68, -54, 108, -28, 3, "+z", ["stoneBase"]);
-    b.box("concretePale", 68, 0, -28, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concretePale", 70 + i * 4.5, 0, -25, 0.3, 0.3, 6.5, 14);
-    b.box("concretePale", 67.6, 6.5, -28.4, 40.8, 0.5, 4.8);
+  {   // public services hall: plain concrete, a deep colonnade on the street
+    const h = shopRow(b, 68, -54, 108, -28, 3, "+z", ["concrete"], { low: "concrete", up: "concrete" });
+    b.box("concrete", 68, 0, -28, 40, 0.2, 4); for (let i = 0; i < 9; i++) b.cyl("concrete", 70 + i * 4.5, 0, -25, 0.3, 0.3, 6.5, 14);
+    b.box("concrete", 67.6, 6.5, -28.4, 40.8, 0.5, 4.8);
     add("civic", "Public services hall", "Pensions, housing, transport passes and a person to help with the forms.", 68, -54, 108, -24, h);
     plate(root, "civic", 88, 7.6, -23.55, 1.4, 0, "#3d3b38"); }
-  {   // library: a weathering-steel ground block under a curved reading room that floats round it, wrapped in
-      // copper-toned vertical slats over glass (warm light behind them at dusk), set in a meadow of tall grass
+  {   // library: a beige ground block under a curved reading room that floats round it, wrapped in
+      // pale beige timber slats over glass (warm light behind them at dusk), set in a meadow of tall grass
     const cx = 136, cz = -41, RX = 17, RZ = 11.5, y1 = 4.4, y2 = 9.0;
     b.box("meadow", 114, 0.01, -55, 44, 0.06, 28);
     for (let i = 0; i < 140; i++) {   // tufts of tall grass, kept clear of the path
@@ -122,19 +123,19 @@ export function buildBackground(M) {
       b.add(new THREE.ConeGeometry(0.35, 0.9 + (i % 3) * 0.25, 5), "crop", tx + (i % 7) * 0.13, 0.45, tz);
     }
     b.box("concretePale", 126.8, 0.02, -36, 2.4, 0.06, 9);                                                 // the path in
-    // ground: a weathering-steel block, glass at the entrance and along the reading garden
-    b.box("corten", 120, 0, -50, 16, y1, 14);
+    // ground: a beige block, glass at the entrance and along the reading garden
+    b.box("beige", 120, 0, -50, 16, y1, 14);
     b.box("winWarm", 125, 0.1, -36.03, 7, 3.4, 0.06);
     b.box("winWarm", 136.03, 0.4, -48, 0.06, 3, 10);
     // the floating reading room: soffit, glass drum, slats round it, a thin roof
     b.add(roundedSlab(cx - RX, cz - RZ, cx + RX, cz + RZ, 0.45, RZ), "timberDark", 0, y1, 0);
     b.add(roundedSlab(cx - RX + 0.5, cz - RZ + 0.5, cx + RX - 0.5, cz + RZ - 0.5, y2 - y1 - 0.45, RZ - 0.5), "winWarm", 0, y1 + 0.45, 0);
     for (const [px, pz, ang] of around(cx - RX + 0.1, cz - RZ + 0.1, cx + RX - 0.1, cz + RZ - 0.1, RZ - 0.1, 0.55))
-      b.add(new THREE.BoxGeometry(0.1, y2 - y1 + 0.6, 0.22), "copperSlat", px, y1 + (y2 - y1 + 0.6) / 2, pz, ang);
-    b.add(roundedSlab(cx - RX, cz - RZ, cx + RX, cz + RZ, 0.35, RZ), "corten", 0, y2, 0);
+      b.add(new THREE.BoxGeometry(0.1, y2 - y1 + 0.6, 0.22), "beigeSlat", px, y1 + (y2 - y1 + 0.6) / 2, pz, ang);
+    b.add(roundedSlab(cx - RX, cz - RZ, cx + RX, cz + RZ, 0.35, RZ), "beige", 0, y2, 0);
     for (const [x, z] of [[cx + 9, cz + 7], [cx + 13, cz - 3], [cx - 4, cz + 9], [cx + 6, cz - 9]]) b.cyl("aluDark", x, 0, z, 0.16, 0.16, y1, 12);
     // a small study room on the roof at the west end, with a glass-railed terrace
-    b.box("corten", cx - RX + 3, y2 + 0.35, cz - 6, 9, 3.6, 12);
+    b.box("beige", cx - RX + 3, y2 + 0.35, cz - 6, 9, 3.6, 12);
     b.box("winWarm", cx - RX + 12.03, y2 + 0.9, cz - 5, 0.06, 2.4, 10);
     b.box("roofDeck", cx - RX + 12, y2 + 0.35, cz - 6, 8, 0.08, 12);
     b.box("glassRail", cx - RX + 20, y2 + 0.43, cz - 6, 0.05, 1.05, 12);
@@ -151,12 +152,37 @@ export function buildBackground(M) {
   add("apts-n3", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", -50, -122, -26, -76, adapted(b, root, -50, -122, -26, -76, 6, 12, "+z"));
   add("shops-n", "Shops", "A tailor, a noodle bar, a bicycle shop.", 14, -84, 50, -72, shopRow(b, 14, -84, 50, -72, 5, "+z"));
   add("apts-n4", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", 14, -122, 50, -94, horizontal(b, root, 14, -122, 50, -94, 3, 13, "+z"));
-  {   // hospital: a podium with a calm tower
-    apartments(b, 70, -122, 150, -84, 2, 14, "stoneBase", "+z");
-    const h = apartments(b, 86, -116, 134, -94, 7, 15, "plasterCool", "+z");
-    b.box("concretePale", 96, 0, -84, 20, 0.2, 6); b.box("concretePale", 95.6, 3.6, -84, 20.8, 0.3, 6.4);
-    add("hospital", "Hospital", "A general hospital with a garden courtyard and a day-care ward.", 70, -122, 150, -80, h);
-    plate(root, "cross", 110, 26, -93.9, 2.0, 0, "#2f6fbe"); }
+  {   // hospital: pure white. A low podium of white bands and glass ribbons, a garden on its roof, and a calm tower
+      // with rounded ends, white fins and a helipad; a wide curved canopy over the drop-off
+    const W = "hospWhite";
+    b.add(roundedSlab(70, -122, 150, -84, 0.5, 6), W, 0, 0, 0);
+    for (let f = 0; f < 2; f++) {
+      const y = 0.5 + f * 4.2;
+      b.add(roundedSlab(71, -121, 149, -85, 3.0, 5), "winDay", 0, y, 0);                                   // glass ribbon
+      b.add(roundedSlab(70, -122, 150, -84, 1.2, 6), W, 0, y + 3.0, 0);                                     // white band
+    }
+    b.add(roundedSlab(72, -120, 148, -86, 0.15, 5), "grass", 0, 8.9, 0);                                    // roof garden
+    for (const [x, z] of [[78, -90], [142, -90], [78, -116], [142, -116], [110, -88]]) {
+      b.cyl("barkV2", x, 9, z, 0.1, 0.14, 2.6, 8); b.add(leafBall(1.3, x | 0, 1), "leafV2", x, 12, z);
+    }
+    let y = 9.0;
+    const T = [86, -116, 134, -94], R = 11;
+    for (let f = 0; f < 7; f++, y += 3.6) {
+      b.add(roundedSlab(T[0] - 0.6, T[1] - 0.6, T[2] + 0.6, T[3] + 0.6, 0.5, R + 0.6), W, 0, y, 0);       // slab band
+      b.add(roundedSlab(T[0], T[1], T[2], T[3], 3.1, R), "frost", 0, y + 0.5, 0);
+      for (const [px, pz, ang] of around(T[0] - 0.05, T[1] - 0.05, T[2] + 0.05, T[3] + 0.05, R, 1.4))
+        b.add(new THREE.BoxGeometry(0.12, 3.1, 0.5), W, px, y + 0.5 + 1.55, pz, ang);
+    }
+    b.add(roundedSlab(T[0] - 0.6, T[1] - 0.6, T[2] + 0.6, T[3] + 0.6, 0.6, R + 0.6), W, 0, y, 0);
+    b.cyl("hospWhite", 120, y + 0.6, -105, 6, 6, 0.3, 48); b.cyl("roofGrey", 120, y + 0.62, -105, 5.2, 5.2, 0.3, 48);  // helipad
+    b.cyl("hospWhite", 120, y + 0.64, -105, 4.4, 4.4, 0.3, 48);
+    // the drop-off: a wide, thin curved canopy on slender white columns, a level entrance
+    b.add(roundedSlab(92, -84, 128, -76, 0.25, 4), W, 0, 4.2, 0);
+    for (const x of [96, 110, 124]) b.cyl(W, x, 0, -78.5, 0.18, 0.18, 4.2, 16);
+    b.box("winWarm", 100, 0.5, -84.03, 20, 3.0, 0.06);
+    const h = y + 1;
+    add("hospital", "Hospital", "A general hospital with a garden on its roof and a day-care ward; the care teams in every neighbourhood work with it.", 70, -122, 150, -76, h);
+    plate(root, "cross", 110, y - 2, -93.2, 2.2, 0, "#2f6fbe"); }
   // ---- south edge
   add("apts-s1", "Horizontal neighbourhood", "Smaller buildings around a courtyard, sharing a community kitchen and a covered walk; the clinic and care team are a few doors away.", -150, 104, -82, 126, horizontal(b, root, -150, 108, -82, 126, 2, 16, "-z"));
   add("apts-s2", "Adapted residence", "An older brick block, renovated: an added lift, a level entrance, new balconies, and connected to the neighbourhood’s care and kitchens.", 70, 104, 150, 126, adapted(b, root, 70, 108, 150, 126, 3, 17, "-z"));

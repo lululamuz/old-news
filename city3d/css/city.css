@@ -68,3 +68,25 @@
 .clock__time { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .clock__label { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
 body.is-encounter .clock { opacity: 0; }
+
+/* ---------------- city systems: layer switches and a quiet key (hidden by default) */
+.layers { position: fixed; left: 22px; bottom: 124px; z-index: 4; width: min(330px, calc(100vw - 44px)); max-height: calc(100vh - 220px); overflow: auto;
+  padding: 12px 14px 10px; border-radius: 14px; background: rgba(250, 247, 240, .95); color: #171313; box-shadow: 0 6px 24px rgba(0,0,0,.12);
+  backdrop-filter: blur(8px); font-size: 12.5px; }
+.layers[hidden] { display: none; }
+.layers__head { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+.layers__row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-weight: 600; cursor: pointer; }
+.layers__row input { accent-color: #171313; width: 15px; height: 15px; margin: 0; }
+.layers__key { display: none; margin: 0 0 6px 23px; }
+.layers__key.is-on { display: block; }
+.layers__key p { margin: 3px 0; line-height: 1.35; display: flex; gap: 7px; align-items: baseline; }
+.layers__key i { flex: none; width: 16px; height: 4px; border-radius: 2px; background: var(--c); transform: translateY(-2px); }
+.layers__key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 8px); }
+.layers__key i.dot { height: 5px; background: radial-gradient(circle, var(--c) 0 2px, transparent 2.5px) 0 0 / 5px 5px; }
+.layers__key i.ring { width: 10px; height: 10px; border-radius: 50%; background: none; border: 2px solid var(--c); transform: translateY(1px); }
+.layers__key i.sq { width: 9px; height: 9px; border-radius: 2px; transform: translateY(0); }
+.layers__key i.plus { width: 11px; height: 11px; background: linear-gradient(var(--c), var(--c)) center / 100% 4px no-repeat, linear-gradient(var(--c), var(--c)) center / 4px 100% no-repeat; transform: translateY(1px); }
+.layers__note { opacity: .7; font-size: 11.5px; }
+body.no-pins .lbl--pin { display: none !important; }
+#layers-btn[aria-expanded="true"] { background: #171313; color: #faf7f0; }
+body.is-encounter .layers { display: none; }

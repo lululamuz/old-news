@@ -54,6 +54,12 @@ export function cityMaterials(M) {
     // care & health pavilions: clear blue-green glass all round, and the "+" skylight in the roof
     careGlass: std(0x9fcfe0, 0.08, { metalness: 0.35, envMapIntensity: 1.3, transparent: true, opacity: 0.5 }),
     skyGlass: std(0x4f93ea, 0.06, { metalness: 0.15, envMapIntensity: 1.2, transparent: true, opacity: 0.8, emissive: new THREE.Color(0x2f6fbe), emissiveIntensity: 0.25 }),
+    // the street section: POP! slow lanes (soft sage, matte), the kerb-side furnishing band, rest furniture
+    slowLane: std(0xb9c49b, 0.95, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    furnBand: std(0xcdc6b9, 0.9), restWood: std(0xb98d5e, 0.6), restConcrete: std(0xdcd7cd, 0.85),
+    signBlue: std(0x2f6fbe, 0.5),
+    // privacy at home: frosted balustrades and light curtains
+    frostRail: std(0xdfe6e6, 0.35, { transparent: true, opacity: 0.88 }), curtain: std(0xefe7da, 0.95),
     // the kindergarten and its playground: soft rubber, candy colours
     rubber: std(0xe9a58b, 0.95), rubberMint: std(0x9fd3bd, 0.95), kgCream: std(0xf6e6c6, 0.85), kgMint: std(0xa8d5c0, 0.8),
     kgLilac: std(0xbfaedc, 0.8), playGreen: std(0x7fb878, 0.6), rope: std(0x8a6a48, 0.9)
@@ -112,6 +118,11 @@ export function pictogram(kind, color = "#2f6fbe", bg = "#f6f3ec") {
   else if (kind === "wave") { for (let k = 0; k < 3; k++) { x.beginPath(); for (let i = 0; i <= 88; i += 4) x.lineTo(20 + i, 40 + k * 24 + Math.sin(i / 10) * 6); x.stroke(); } }
   else if (kind === "child") { x.beginPath(); x.arc(64, 34, 14, 0, 7); x.fill(); x.fillRect(50, 52, 28, 34); x.fillRect(46, 86, 12, 26); x.fillRect(70, 86, 12, 26); }
   else if (kind === "civic") { x.fillRect(22, 96, 84, 10); for (let i = 0; i < 4; i++) x.fillRect(30 + i * 20, 50, 8, 44); x.beginPath(); x.moveTo(18, 46); x.lineTo(64, 18); x.lineTo(110, 46); x.closePath(); x.fill(); }
+  else if (kind === "access") { x.beginPath(); x.arc(58, 26, 10, 0, 7); x.fill(); x.fillRect(52, 40, 12, 36); x.fillRect(52, 66, 34, 10); x.fillRect(78, 66, 10, 34);
+    x.beginPath(); x.lineWidth = 9; x.arc(58, 84, 24, 0.2, 5.3); x.stroke(); }
+  else if (kind === "water") { x.beginPath(); x.moveTo(64, 18); x.bezierCurveTo(90, 54, 98, 70, 98, 82); x.arc(64, 82, 34, 0, Math.PI); x.bezierCurveTo(30, 70, 38, 54, 64, 18); x.fill(); }
+  else if (kind === "dock") { x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 40, 0, 7); x.stroke(); x.beginPath(); x.moveTo(42, 64); x.lineTo(86, 64); x.moveTo(70, 46); x.lineTo(88, 64); x.lineTo(70, 82); x.stroke(); }
+  else if (kind === "rest") { x.fillRect(24, 64, 80, 10); x.fillRect(24, 36, 10, 38); x.fillRect(30, 74, 8, 30); x.fillRect(90, 74, 8, 30); }
   else if (kind === "note") { x.beginPath(); x.arc(46, 92, 14, 0, 7); x.fill(); x.fillRect(56, 28, 8, 64); x.fillRect(56, 28, 40, 10); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;

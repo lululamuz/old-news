@@ -132,13 +132,23 @@ function deepLoggia(b, cx, w, y, h, fz, dir, lit) {
   b.box("stucco", cx - w / 2 - 0.25, y - 0.05, fz + dir * 0.3 - 0.3, 0.25, h + 0.1, 0.6);                // reveals
   b.box("stucco", cx + w / 2, y - 0.05, fz + dir * 0.3 - 0.3, 0.25, h + 0.1, 0.6);
   b.box("stucco", cx - w / 2 - 0.25, y + h, fz + dir * 0.3 - 0.3, w + 0.5, 0.25, 0.6);                    // head
-  b.box("glassRail", cx - w / 2, y + 0.05, fz + dir * 0.55 - 0.02, w, 1.0, 0.03);
+  // privacy: a frosted balustrade, curtains drawn part-way, and on some loggias a sliding timber screen
+  b.box("frostRail", cx - w / 2, y + 0.05, fz + dir * 0.55 - 0.02, w, 1.0, 0.03);
+  const hsh = Math.abs(Math.sin(cx * 12.9898 + y * 78.233) * 43758.5453) % 1, ww = w - 0.6, cw = ww * (0.22 + hsh * 0.2);
+  b.box("curtain", cx - ww / 2, y + 0.1, fz + dir * 0.09 - 0.02, cw, h - 0.65, 0.03);
+  b.box("curtain", cx + ww / 2 - cw * 0.7, y + 0.1, fz + dir * 0.09 - 0.02, cw * 0.7, h - 0.65, 0.03);
+  if (hsh > 0.55) {
+    const sx0 = hsh > 0.78 ? cx - w / 2 + 0.05 : cx, sw = w / 2 - 0.05;
+    for (let x = sx0; x < sx0 + sw - 0.04; x += 0.12) b.box("restWood", x, y + 0.05, fz + dir * 0.45 - 0.03, 0.05, h - 0.1, 0.06);
+    b.box("restWood", sx0, y + h - 0.12, fz + dir * 0.45 - 0.04, sw, 0.06, 0.08);
+  }
 }
 
 // a small square window, deep-set (the only opening on a large blank wall)
 function squareWindow(b, cx, y, s, fz, dir, lit) {
   b.box("stuccoShade", cx - s / 2 - 0.12, y - 0.12, fz + dir * 0.03 - 0.015, s + 0.24, s + 0.24, 0.03);
   b.box(lit ? "winWarm" : "winDay", cx - s / 2, y, fz + dir * 0.05 - 0.02, s, s, 0.04);
+  b.box("curtain", cx - s / 2, y + s * 0.35, fz + dir * 0.08 - 0.015, s, s * 0.65, 0.02);   // a café curtain: light in, eyes out
 }
 
 // a scalloped parapet along a face: concave curved bays, each `w` wide, over a glass balustrade
@@ -150,7 +160,7 @@ function scallops(b, x0, x1, y, h, fz, dir) {
     b.add(g, "stuccoDS", cx, y + h / 2, fz + dir * c);
     b.box("stucco", cx + w / 2 - 0.06, y, fz - 0.05, 0.12, h, 0.12);                                      // seams
   }
-  b.box("glassRail", x0, y - 1.05, fz + dir * 0.02, x1 - x0, 1.05, 0.03);
+  b.box("frostRail", x0, y - 1.05, fz + dir * 0.02, x1 - x0, 1.05, 0.03);
 }
 
 // a walled garden court: low white walls, a lawn, one tree, two chairs

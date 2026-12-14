@@ -29,12 +29,44 @@
   <div class="clock" id="clock" role="img"></div>
 
   <aside class="card" id="card" aria-live="polite" hidden></aside>
+  <section class="layers" id="layers" aria-label="City systems" hidden>
+    <p class="layers__head">City systems</p>
+    <label class="layers__row"><input type="checkbox" data-layer="places" checked> <span>Places</span></label>
+    <label class="layers__row"><input type="checkbox" data-layer="mobility"> <span>Mobility</span></label>
+    <div class="layers__key" data-key="mobility">
+      <p><i style="--c:#2f4fd8"></i>HOP! Pro · district roads, 3–10 km, up to 6 people, wheelchair ramp</p>
+      <p><i class="dash" style="--c:#e8643c"></i>HOP! Mini · on demand within the neighbourhood, 1–2 people</p>
+      <p><i class="dot" style="--c:#9aab2c"></i>POP! · slow lanes along every kerb, 0–1 km</p>
+      <p><i class="ring" style="--c:#171313"></i>Mobility docks · level boarding, a seat, POP! bays</p>
+    </div>
+    <label class="layers__row"><input type="checkbox" data-layer="rest"> <span>Rest &amp; Accessibility</span></label>
+    <div class="layers__key" data-key="rest">
+      <p><i class="dash" style="--c:#d08a2c"></i>Walking network · 3 m clear pavements and courtyard paths</p>
+      <p><i class="ring" style="--c:#2f9a5e"></i>Crossings · dropped kerbs and tactile paving</p>
+      <p><i style="--c:#b9733a"></i>Rest pockets about every 60 m, courtyards, sheltered pavilions</p>
+      <p><i class="sq" style="--c:#2f6fbe"></i>Public toilets and drinking water · free, for everyone</p>
+    </div>
+    <label class="layers__row"><input type="checkbox" data-layer="care"> <span>Care &amp; Public Services</span></label>
+    <div class="layers__key" data-key="care">
+      <p><i class="plus" style="--c:#2f6fbe"></i>Care in every home building · community care teams also visit at home</p>
+      <p><i class="ring" style="--c:#6b5b8c"></i>Neighbourhood · clinic, pharmacies, civic hall, library</p>
+      <p><i class="ring" style="--c:#171313"></i>City · the hospital</p>
+      <p class="layers__note">Health kiosks offer optional AI-assisted check-ins; a staffed desk and a phone line are always there instead. No one is monitored.</p>
+    </div>
+    <label class="layers__row"><input type="checkbox" data-layer="utilities"> <span>Utilities</span></label>
+    <div class="layers__key" data-key="utilities">
+      <p><i style="--c:#3aa0c8"></i>Water mains under the streets</p>
+      <p><i class="dash" style="--c:#e0b400"></i>District heat &amp; power loop, fed by the solar roofs</p>
+      <p><i class="sq" style="--c:#7a7468"></i>Underground waste collection in each courtyard</p>
+    </div>
+  </section>
   <p class="hint" id="hint" aria-hidden="true"></p>
 
   <footer class="bar">
     <button type="button" class="pill pill--main" id="toggle-open" hidden>Open the building</button>
     <button type="button" class="pill" id="reset">Whole city</button>
     <button type="button" class="pill pill--quiet" id="reset-story" title="Start the day again">Start the day again</button>
+    <button type="button" class="pill pill--quiet" id="layers-btn" aria-expanded="false" aria-controls="layers">Systems</button>
     <p class="bar__help">Drag to turn · scroll to zoom · right-drag to pan · Esc to step back</p>
   </footer>
 

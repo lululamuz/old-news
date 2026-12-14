@@ -163,28 +163,40 @@ export const config = {
   },
 
   // ---------------------------------------------------------------- mobility on the avenues (lane centre lines, metres)
-  // POPs ride in their own lane along the kerb, clear of the street trees, lamps, planters and people on the pavement
   mobility: {
+    // lane centres come from the street section (model/city/streetplan.js): HOP! lanes at 2.75 m from the kerb,
+    // POP! slow lanes at 0.7 m. Directions are consistent across the network (each street: one lane each way).
     routes: {
-      loopA: { points: [[-150, 21.6], [150, 21.6], [150, 17.6], [-150, 17.6]], closed: true },
-      loopB: { points: [[-150, -60.0], [150, -60.0], [150, -63.8], [-150, -63.8]], closed: true },
-      crossC: { points: [[-56, -120], [-56, 125], [-59.8, 125], [-59.8, -120]], closed: true },
-      crossD: { points: [[59.8, -120], [59.8, 125], [56, 125], [56, -120]], closed: true },
-      walkA: { points: [[-140, 15.95], [140, 15.95]], closed: false, pingpong: true },
-      walkB: { points: [[-140, 23.25], [140, 23.25]], closed: false, pingpong: true },
-      walkC: { points: [[-54.35, -100], [-54.35, 110]], closed: false, pingpong: true }
+      // district roads: HOP! Pro (and Minis passing through)
+      loopA: { points: [[-150, 20.95], [150, 20.95], [150, 18.25], [-150, 18.25]], closed: true, level: "district" },
+      loopB: { points: [[-150, -60.55], [150, -60.55], [150, -63.25], [-150, -63.25]], closed: true, level: "district" },
+      // neighbourhood roads: HOP! Mini, round the central neighbourhood and along the cross streets
+      ring: { points: [[56.55, 18.25], [-56.55, 18.25], [-56.55, -60.55], [56.55, -60.55]], closed: true, level: "neighbourhood" },
+      crossC: { points: [[-56.55, 125], [-56.55, -120], [-59.25, -120], [-59.25, 125]], closed: true, level: "neighbourhood" },
+      crossD: { points: [[56.55, -120], [56.55, 125], [59.25, 125], [59.25, -120]], closed: true, level: "neighbourhood" },
+      // POP! slow lanes along the kerbs
+      slowA0: { points: [[-150, 16.2], [150, 16.2]], closed: false, pingpong: true, level: "slow" },
+      slowA1: { points: [[-150, 23.0], [150, 23.0]], closed: false, pingpong: true, level: "slow" },
+      slowB0: { points: [[-150, -65.3], [150, -65.3]], closed: false, pingpong: true, level: "slow" },
+      slowB1: { points: [[-150, -58.5], [150, -58.5]], closed: false, pingpong: true, level: "slow" },
+      slowC1: { points: [[-54.5, -120], [-54.5, 125]], closed: false, pingpong: true, level: "slow" },
+      slowD0: { points: [[54.5, -120], [54.5, 125]], closed: false, pingpong: true, level: "slow" }
     },
+    // speeds in m/s, scaled down from the concept figures (POP! 6–10 km/h, Mini 15–25 km/h, Pro 25–40 km/h)
     fleet: [
-      { type: "hopPlus", route: "loopA", speed: 5.5, offset: 0.05 },
-      { type: "hopMini", route: "loopA", speed: 7.0, offset: 0.55 },
-      { type: "hopMini", route: "loopB", speed: 6.5, offset: 0.2 },
-      { type: "hopPlus", route: "loopB", speed: 5.0, offset: 0.7 },
-      { type: "hopMini", route: "crossC", speed: 6.5, offset: 0.35 },
-      { type: "hopPlus", route: "crossD", speed: 5.2, offset: 0.6 },
-      { type: "pop", route: "walkA", speed: 2.2, offset: 0.1 }, { type: "pop", route: "walkA", speed: 1.9, offset: 0.62 },
-      { type: "pop", route: "walkB", speed: 2.0, offset: 0.33 }, { type: "pop", route: "walkC", speed: 2.1, offset: 0.5 }
+      { type: "hopPlus", route: "loopA", speed: 8.0, offset: 0.05 },
+      { type: "hopPlus", route: "loopA", speed: 7.6, offset: 0.55 },
+      { type: "hopPlus", route: "loopB", speed: 7.8, offset: 0.3 },
+      { type: "hopMini", route: "ring", speed: 5.6, offset: 0.1 },
+      { type: "hopMini", route: "ring", speed: 5.2, offset: 0.6 },
+      { type: "hopMini", route: "crossC", speed: 5.4, offset: 0.35 },
+      { type: "hopMini", route: "crossD", speed: 5.0, offset: 0.7 },
+      { type: "pop", route: "slowA0", speed: 2.2, offset: 0.15 }, { type: "pop", route: "slowA0", speed: 1.9, offset: 0.6 },
+      { type: "pop", route: "slowA1", speed: 2.0, offset: 0.35 }, { type: "pop", route: "slowB0", speed: 2.1, offset: 0.5 },
+      { type: "pop", route: "slowB1", speed: 2.3, offset: 0.2 }, { type: "pop", route: "slowC1", speed: 2.0, offset: 0.45 },
+      { type: "pop", route: "slowD0", speed: 1.8, offset: 0.7 }
     ],
-    stops: [[6, 13.2], [-108, 26.0], [108, 26.0], [-6, -66.6], [4, 26.0]]
+    stops: []   // filled from the mobility docks in streetplan.js
   }
 };
 

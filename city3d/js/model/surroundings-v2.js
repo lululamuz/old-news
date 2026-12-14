@@ -213,7 +213,7 @@ export function addV2Surroundings(root, M) {
   const p = new Builder("PeopleV2", M);
   const ppl = [
     [-8, 10.5, 0.3, "older"], [-7.3, 10.7, 0.2, "adult"], [-6.6, 10.1, 0, "child"], [4.6, 12.2, 2.8, "adult"], [5.3, 12.0, 3.1, "older"],
-    [12, 10.8, 1.6, "adult"], [16, 12.6, -1.5, "adult"], [-16, 11.5, 1.4, "older"], [-19.5, 13.4, -1.7, "adult"], [22.5, 14.3, 0.5, "child"],
+    [12, 10.8, 1.6, "adult"], [16, 12.6, -1.5, "adult"], [-16, 11.5, 1.4, "older"], [-19.5, 13.4, -1.7, "adult"], [-27.5, 14.6, 0.5, "child"],
     [-26, 14.0, 1.5, "adult"], [1.6, 9.9, 3.14, "older"], [2.2, 10.4, 3.0, "adult"], [-33, 10, 0.8, "adult"], [35, 12, -0.9, "older"]
   ];
   ppl.forEach(([x, z, ry, age], i) => figure(p, x, 0, z, ry, { age, seed: i + 11 }));

@@ -1,5 +1,6 @@
 // Mobility: POP! (personal low-speed neighbourhood mobility), HOP! Mini (one or two passengers, on demand),
-// HOP! Plus (friends, families, wheelchair users and companions — low floor, a side ramp that unfolds at stops).
+// HOP! Pro (internally hopPlus: up to six passengers, wheelchair users and companions — low floor, a side ramp
+// that slides out at docks).
 // Real scale (metres). Vehicles follow lane centre lines from config.mobility and pause at HOP! stops.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -63,11 +64,11 @@ export function makeHopPlus(M) {
   root.add(b.build());
   // the boarding ramp lives in a slot under the floor: it slides straight out sideways, then its outer edge
   // lowers until it rests on the ground (no flipping); it slides back in before the bus moves off
-  const r = new Builder("HOP_Ramp", M), RL = 1.05;
+  const r = new Builder("HOP_Ramp", M), RL = 1.8;   // long enough to reach the kerb from the kerb-side lane
   r.add(new THREE.BoxGeometry(1.1, 0.04, RL), "metalDark", 0, 0, RL / 2);
   r.add(new THREE.BoxGeometry(1.1, 0.012, 0.06), "hopLime", 0, 0.026, RL - 0.05);                  // a lime edge strip
   const ramp = r.build(); ramp.position.set(-0.4, 0.3, 1.05 - RL);
-  ramp.userData = { e: 0, len: RL, hinge: 1.05, tilt: Math.asin((0.3 - 0.035) / RL) };
+  ramp.userData = { e: 0, len: RL, hinge: 1.05, tilt: Math.asin((0.3 - 0.145) / RL) };   // the outer edge rests on the kerb top
   root.add(ramp);
   root.userData = { kind: "hopPlus", ramp };
   return root;
@@ -123,14 +124,18 @@ export function buildMobility(M, cfg) {
         continue;
       }
       if (f.obj.userData.ramp && f.obj.userData.ramp.userData.e > 0) rampTo(f.obj.userData.ramp, 0, dt * 3);
+      if (f.kind === "pop") {   // a POP! waits while a HOP! ramp is down across its lane just ahead
+        const blocked = fleet.some((o) => o.obj.userData.ramp && o.obj.userData.ramp.userData.e > 0.05 && o.obj.position.distanceTo(f.obj.position) < 5.5);
+        if (blocked) continue;
+      }
       f.s += f.speed * dt;
       const p = f.route.at(f.s, f.tmp);
       f.obj.position.set(p.x, 0, p.z);
       f.obj.rotation.y = p.heading;
       if (f.kind !== "pop") {
         v.set(p.x, p.z);
-        stops.forEach((st, k) => {
-          if (k !== f.lastStop && v.distanceTo(st) < 5.0) { f.lastStop = k; f.pause = f.kind === "hopPlus" ? 6 : 3; }
+        stops.forEach((st, k) => {   // a dock's stop point lies on the kerb-side lane: only vehicles in that lane stop
+          if (k !== f.lastStop && v.distanceTo(st) < 1.6) { f.lastStop = k; f.pause = f.kind === "hopPlus" ? 6 : 3; }
         });
         if (f.lastStop >= 0 && v.distanceTo(stops[f.lastStop]) > 12) f.lastStop = -1;
       }

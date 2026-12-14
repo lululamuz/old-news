@@ -11,7 +11,11 @@ import { v2Materials } from "./model/surroundings-v2.js";
 import { cityMaterials } from "./model/places/common.js";
 import { buildGround, buildStops } from "./model/city/ground.js";
 import { buildBackground } from "./model/city/background.js";
+import { DOCKS } from "./model/city/streetplan.js";
+import { buildCitySystems } from "./model/city/systems.js";
 import { makeSeeThrough } from "./seethrough.js";
+import { buildOverlays } from "./overlays.js";
+import { swapGlbPeople } from "./model/glbpeople.js";
 import * as Exchange from "./model/places/exchange.js";
 import * as Bathhouse from "./model/places/bathhouse.js";
 import * as AfterHours from "./model/places/afterhours.js";
@@ -69,7 +73,8 @@ async function boot() {
   cityMaterials(M);
 
   say("Laying out the streets…");
-  stage.scene.add(buildGround(M), buildStops(M, config.mobility.stops));
+  config.mobility.stops = DOCKS.map((d) => d.stop);
+  stage.scene.add(buildGround(M), buildCitySystems(M));
   const bg = buildBackground(M);
   stage.scene.add(bg.root);
 
@@ -119,6 +124,23 @@ async function boot() {
     const at = W(l.hitAt || l.anchor), size = V(l.hit || [6, 4, 6]);
     return { ...l, anchorW: W(l.anchor), viewW: { position: W(l.view.position).toArray(), target: W(l.view.target).toArray() }, hitBox: new THREE.Box3().setFromCenterAndSize(at, size) };
   });
+
+  // system layers (hidden by default): switches in the "Systems" panel
+  const overlays = buildOverlays({ config, registry: bg.registry, places });
+  stage.scene.add(overlays.root);
+  {
+    const btn = document.getElementById("layers-btn"), panel = document.getElementById("layers");
+    if (btn && panel) {
+      btn.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
+      panel.addEventListener("change", (e) => {
+        const box = e.target.closest("input[data-layer]"); if (!box) return;
+        const k = box.dataset.layer;
+        if (k === "places") document.body.classList.toggle("no-pins", !box.checked);
+        else if (overlays.layers[k]) overlays.layers[k].visible = box.checked;
+        const key = panel.querySelector(`[data-key="${k}"]`); if (key) key.classList.toggle("is-on", box.checked);
+      });
+    }
+  }
 
   say("Bringing out the HOP!s…");
   const mobility = buildMobility(M, config.mobility);
@@ -174,6 +196,7 @@ async function boot() {
       const slice = await loadResidence({ ...config, model: { ...config.model, urls: config.model.urls, source: config.model.source } }, M);
       if (slice.source === "procedural") return;
       stripLights(slice.root);
+      try { swapGlbPeople(slice.root, M); } catch (err) { console.warn("[OLD NEWS city] people not swapped", err); }   // same toy figures as the rest of the city
       const wasOpen = places.residence.cutaway.isOpen;
       stage.scene.remove(res.root); stage.scene.add(slice.root); res = slice;
       places.residence.root = slice.root; places.residence.cutaway = new Cutaway(residencePanels(slice.components));

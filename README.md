@@ -230,9 +230,19 @@ Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/cit
 
 ## Homes: integrated living is the norm (`city3d/js/model/city/homes.js`)
 
-The Integrated Residence is one of many homes in the same system, not a special project. Every background housing block uses one of three typologies, with one 2060 design language. Plans are soft and curved. White slab edges wrap round as continuous balconies behind glass balustrades. Homes sit behind frosted glass (bright, never see-through; a soft glow at night) with slim mullions and warm timber bands. Entrances are level, with 1:12 ramps and canopies, and each building has a small forecourt and restrained planting. Older brick blocks keep their character and gain curved new parts.
-- `vertical()`: a larger mixed-use block. A grocer, a pharmacy and a care station sit behind curved glass at street level, under a white canopy ring. The shared floor (kitchen, lounge, care team) is timber. Homes stack above, and each floor shifts slightly so the block turns as it rises. On the roof are a garden, solar panels and a round glass pavilion.
-- `horizontal()`: two or three small curved buildings with green roofs, a round timber-and-glass community kitchen, and a white canopy on slender posts linking every entrance.
-- `adapted()`: an older brick block renovated and connected. It has an added round glass lift, a level entrance, bolted-on balconies with screens, and solar panels.
+The Integrated Residence is one of many homes in the same system, not a special project. Every background housing block uses one of three typologies, in one restrained language; privacy is built in (frosted balustrades, curtains drawn part-way, sliding timber screens on some loggias, café curtains in small windows; no fully transparent home façades).
+- `vertical()`: white volumes stacked above an all-glass care & health pavilion, a grocer and a pharmacy; deep loggias, square windows, scalloped parapets.
+- `horizontal()`: low white houses with walled garden courts, a glass care & health pavilion and a community kitchen between them.
+- `adapted()`: an older block renewed in a Japanese timber language: floor-to-ceiling glass behind koshi lattices, eaves, engawa decks, a glass lift in a hinoki cage, and a glass care & health annex.
 
-Each block is pickable, and its card gives the typology and a line about how it shares in care, kitchens and services.
+The Community Garden's residential care home is glazed all round with a big glass "+" in its roof.
+
+## City systems (`city3d/js/model/city/streetplan.js`, `systems.js`, `city3d/js/overlays.js`)
+
+Buildings are nodes; streets, mobility, rest and care are networks. `streetplan.js` is the single source of truth.
+- **Street section** (every street, both sides): 3 m clear walking zone · 1.6 m furnishing band by the kerb (trees, lamps, benches, docks) · kerb · 1.4 m POP! slow lane (sage) · HOP! lanes. Avenues A and B are district roads, cross streets C and D neighbourhood roads. Kerbs drop to a gentle slope at every crossing, with tactile paving.
+- **Mobility** (`config.mobility`): HOP! Pro (internally `hopPlus`, the existing model) loops the district avenues; HOP! Mini rings the central neighbourhood and runs the cross streets; POP! stays in the slow lanes. Lane directions are consistent; vehicles stop only at docks in their kerb-side lane; the Pro's ramp slides out from under the floor onto the kerb; POPs wait while a ramp is down.
+- **Mobility docks** (18): level boarding edge, a bench under a slim roof, a wheelchair space, a sign, two POP! bays with charging posts — at the residence, Global Kitchen, Exchange Hub, Bathhouse, After Hours, Community Garden, clinic, shops, hospital, civic hall and homes.
+- **Rest Network**: rest pockets about every 60 m (bench with back and arms, space for a wheelchair beside it, planter, some with drinking water); 12 rest courtyards between buildings with paths to the pavements (trees with round seats, benches, long tables open on one side, water, some public toilets); 6 rest pavilions at nodes (timber roof, windbreak, benches, water, some toilets). Free, public, for every age.
+- **System layers** ("Systems" button; hidden by default): Places, Mobility, Rest & Accessibility, Care & Public Services, Utilities. Flat, quiet diagrams; infrastructure only — nothing tracks people.
+- **People**: one blocky toy style everywhere. The Blender slice's baked people are hidden at load and rebuilt with `figure()` (`model/glbpeople.js`).

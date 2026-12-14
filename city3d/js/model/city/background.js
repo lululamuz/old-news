@@ -6,6 +6,7 @@ import { Builder, roundedSlab, leafBall } from "../kit.js";
 import { windowBand, plate } from "../places/common.js";
 import { vertical, horizontal, adapted, around } from "./homes.js";
 import { dogWalker } from "../surroundings-v2.js";
+import { TREES, SIDES, CROSSINGS, STREETS, PLAZA, at } from "./streetplan.js";
 
 const FL = 3.2;   // floor height
 // ordinary homes get a façade colour each (by seed): muted mineral tones, with a contrasting band at the base
@@ -200,42 +201,28 @@ export function buildBackground(M) {
   add("apts-s2", "Adapted residence", "An older block renewed in timber: floor-to-ceiling windows behind sliding lattices, a lift, a level entrance, and a glass care & health annex beside it.", 70, 104, 150, 126, adapted(b, root, 70, 108, 150, 126, 3, 17, "-z"));
   add("apts-s3", "Horizontal neighbourhood", "Low white houses with walled garden courts, sharing a glass care & health pavilion and a community kitchen.", -42, 106, 46, 126, horizontal(b, root, -42, 110, 46, 126, 2, 18, "-z"));
 
-  // street trees: rows along every pavement, gaps at crossings and around the residence plaza
+  // street trees in the furnishing band (positions from the street plan)
   const t = new Builder("StreetTrees", M);
-  const trees = [[-130, 13], [-90, 13], [-30, 27], [40, 27], [90, 13], [130, 13], [-120, -68], [-40, -55], [30, -68], [120, -55], [-50.4, 60], [52, -30], [-50.4, -90], [52, 90]];
-  const near = (x, z, d) => trees.some(([a, c]) => Math.hypot(a - x, c - z) < d);
-  const crossX = [-57.9, 57.9], crossZ = [19.6, -61.9];
-  for (const z of [13, 27, -68, -55]) for (let x = -156; x <= 156; x += 17) {
-    if (crossX.some((c) => Math.abs(x - c) < 11) || (Math.abs(x) < 36 && z > 0) || near(x, z, 9)) continue;
-    trees.push([x, z]);
-  }
-  for (const x of [-50.4, -65.4, 50.2, 65.6]) for (let z = -122; z <= 126; z += 17) {
-    if (crossZ.some((c) => Math.abs(z - c) < 11) || near(x, z, 9)) continue;
-    trees.push([x, z]);
-  }
-  trees.forEach(([x, z], i) => {
+  TREES.forEach(([x, z], i) => {
     t.cyl("barkV2", x, 0, z, 0.08, 0.13, 3.4, 8);
     t.add(leafBall(1.4, i * 3 + 1, 1), i % 4 === 0 ? "blossomV2" : "leafV2", x, 4.4, z);
     t.add(leafBall(1.0, i * 5 + 2, 1), i % 4 === 0 ? "blossomV2" : "leafV2b", x + 0.8, 4.0, z + 0.4);
     t.cyl("metalDark", x, 0.004, z, 0.7, 0.7, 0.02, 20);
   });
-  // people walking their dogs along the pavements, kept clear of trees, lamps, crossings and the residence plaza
+  // people walking their dogs in the clear walking zone, away from crossings and the residence plaza
   const dw = new Builder("DogWalkers", M);
-  const lamps = [];
-  for (let x = -150; x <= 150; x += 24) if (Math.abs(x) > 52 || x % 48 === 0) lamps.push([x, 13.6], [x + 12, 25.6], [x, -55.9], [x + 12, -67.9]);
-  for (let z = -114; z <= 120; z += 26) lamps.push([-51.9, z], [63.9, z + 13]);
-  const busy = trees.concat(lamps);
-  const clear = (x, z, axis) => busy.every(([a, c]) => Math.hypot(a - x, c - z) > 2.0) && !(Math.abs(x) < 46 && z > 0 && z < 30)
-    && !(axis === "x" ? [-57.9, 57.9].some((cx) => Math.abs(x - cx) < 8.5) : [19.6, -61.9].some((cz) => Math.abs(z - cz) < 8.5));   // not on a crossing
-  const lines = [[14.6, "x"], [24.6, "x"], [-66.8, "x"], [-56.6, "x"], [-63.4, "z"], [-52.8, "z"], [52.6, "z"], [63.0, "z"]];
   let n = 0;
-  lines.forEach(([v, axis], li) => {
-    for (const t of [-118, -84, -36, 12, 44, 92, 128].map((q, i) => q + ((li * 13 + i * 7) % 9) - 4)) {
-      if ((li + Math.round(t)) % 3 === 0) continue;                                   // not every spot
-      const fwd = (li + n) % 2 ? 1 : -1, x = axis === "x" ? t : v, z = axis === "x" ? v : t;
-      const ry = axis === "x" ? (fwd > 0 ? Math.PI / 2 : -Math.PI / 2) : (fwd > 0 ? 0 : Math.PI);
-      const dx = axis === "x" ? fwd * 1.5 : 0, dz = axis === "z" ? fwd * 1.5 : 0;
-      if (!clear(x, z, axis) || !clear(x + dx, z + dz, axis)) continue;
+  SIDES.forEach((sd, li) => {
+    for (const q of [-118, -84, -36, 12, 44, 92, 128]) {
+      const a = q + ((li * 13 + n * 7) % 9) - 4;
+      if ((li + Math.round(a)) % 3 === 0) continue;
+      if (CROSSINGS.some((c) => c.street === sd.street && a > c.from - 4 && a < c.to + 4)) continue;
+      if (Object.values(STREETS).some((st) => st.axis !== sd.axis && a > st.c0 - 8 && a < st.c1 + 8)) continue;
+      const [x, z] = at(sd, a, "walk");
+      if (x > PLAZA.x0 && x < PLAZA.x1 && z > PLAZA.z0 && z < PLAZA.z1 + 5) continue;
+      if (reg.some((r) => Math.abs(x - r.center[0]) < r.size[0] / 2 + 2.5 && Math.abs(z - r.center[2]) < r.size[2] / 2 + 2.5)) continue;   // never inside a building
+      const fwd = (li + n) % 2 ? 1 : -1;
+      const ry = sd.axis === "x" ? (fwd > 0 ? Math.PI / 2 : -Math.PI / 2) : (fwd > 0 ? 0 : Math.PI);
       dogWalker(dw, x, z, ry, 31 + n++);
     }
   });

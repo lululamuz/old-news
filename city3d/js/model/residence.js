@@ -399,8 +399,9 @@ function kitchen(M, lights) {
   lights.push(warm("GlobalKitchen", cx, 4.6, cz - 0.2, 34, 13, 0xffc788), warm("GlobalKitchen", cx, 3.6, cz - 3.6, 18, 8, 0xffd9ae), warm("GlobalKitchen", cx + 3.5, 3.4, cz + 3.6, 14, 8, 0xffc788));
   const g = b.build();
   const seats = [];
-  for (const tz of [cz - 0.6, cz + 1.7]) for (const s of [-1, 1]) for (const dx of [-2.1, -0.6, 1.1, 2.2]) if ((dx * 7 + tz * 3 + s) % 3 > -1.4) seats.push([cx + dx, 0.18, tz + s * 0.75, true]);
-  seats.push([cx - 1.4, 0.18, kz + 0.7], [cx + 0.9, 0.18, kz + 0.7], [cx - 0.8, 0.18, kz + 2.75, true], [cx + 2.0, h, cz + 2.6, true], [cx - 2.7, h, cz + 1, true]);
+  // on the benches, facing the table; cooks at the island; two on the roof terrace on its chairs
+  for (const tz of [cz - 0.6, cz + 1.7]) for (const s of [-1, 1]) for (const dx of [-2.1, -0.6, 1.1, 2.2]) if ((dx * 7 + tz * 3 + s) % 3 > -1.4) seats.push([cx + dx, 0.18, tz + s * 0.75, true, s < 0 ? 0 : Math.PI]);
+  seats.push([cx - 1.4, 0.18, kz + 0.7, false, Math.PI], [cx + 0.9, 0.18, kz + 0.7, false, Math.PI], [cx + 2.3, h, cz + 2.6, true, -Math.PI / 2], [cx - 2.7, h, cz + 1, true, Math.PI / 2]);
   g.add(people(M, "GlobalKitchen_People", seats));
   return g;
 }
@@ -487,9 +488,12 @@ function railArcOpen(x0, x1, z0, z1, r) {
   return g;
 }
 
+// every room's people, kept by name so the Blender slice can rebuild them in the same places (model/glbpeople.js)
+export const PEOPLE_SPOTS = {};
 function people(M, name, spots) {
+  PEOPLE_SPOTS[name] = spots;
   const b = new Builder(name, M);
-  spots.forEach(([x, y, z, seated], i) => person(b, x, y, z, i * 3 + name.length, !!seated));
+  spots.forEach(([x, y, z, seated, ry], i) => person(b, x, y, z, i * 3 + name.length, !!seated, ry));
   return b.build();
 }
 

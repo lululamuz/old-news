@@ -2,7 +2,7 @@
 // Shell 64 × 56 m, three floors around a skylit atrium. The front curtain wall opens in the cutaway.
 import * as THREE from "three";
 import { Builder, F } from "../kit.js";
-import { figure } from "../surroundings-v2.js";
+import { figure, wheelchairUser } from "../surroundings-v2.js";
 import { windowBand, panel } from "./common.js";
 
 const L = [0, 4.4, 8.8, 13.2];
@@ -151,13 +151,18 @@ function buildInterior(M) {
   for (const x of [-24, -16, 14, 22]) for (const z of [14, 20, 25]) { F.table(b, x, y2, z, 2.2, 0.9, 0, "timber"); F.chair(b, x - 0.6, y2, z + 0.7, Math.PI); F.chair(b, x + 0.6, y2, z - 0.7, 0); }
 
   // ---- people
+  // chairs for the people sitting at the workshop and repair tables
+  F.chair(b, -22, y, 17.0, 0); F.chair(b, -25.5, y, 24.0, Math.PI); F.chair(b, -20.5, y, 22.2, 0);
   const P = [
-    [-24, y, 17.2, 0, "older", true], [-22, y, 17.2, 0, "adult", true], [-25.5, y, 23.8, Math.PI, "child", true], [-8.6, y, 14.8, Math.PI, "older", false],
-    [-6.6, y, 17.2, 0.4, "adult", false], [-9.2, y, 22.8, Math.PI, "older", true], [0.5, y, 17.0, 0, "adult", false], [-1, y, 19.6, Math.PI, "older", true],
-    [1.2, y, 19.6, Math.PI, "adult", true], [20, y + 0.45, 18, Math.PI / 2, "older", true], [21.2, y + 0.9, 20, Math.PI / 2, "adult", true], [29.8, y, 16.5, -Math.PI / 2, "older", false],
-    [-4, y, 13.2, 0, "older", true], [4, y, 13.2, 0, "adult", true], [-14, 0.17, 6, 1, "adult", false], [12, 0.17, -2, 2, "older", false], [-26, 0.17, 18.4, 0, "adult", false],
-    [-16, y2, 14.7, Math.PI, "older", true], [14, y2, 20.7, Math.PI, "adult", true], [22, y2, 24.3, 0, "child", true]
+    [-22, y, 17.0, 0, "adult", true], [-25.5, y, 24.0, Math.PI, "child", true], [-8.6, y, 14.8, Math.PI, "older", false],
+    [-6.6, y, 17.2, 0.4, "adult", false], [0.5, y, 17.0, 0, "adult", false], [0, y, 19.2, Math.PI, "older", true],
+    [2, y, 19.2, Math.PI, "adult", true], [20, y + 0.45, 18, Math.PI / 2, "older", true], [21.2, y + 0.9, 20, Math.PI / 2, "adult", true], [29.8, y, 16.5, -Math.PI / 2, "older", false],
+    [-4, y, 12.5, 0, "older", true], [4, y, 12.5, 0, "adult", true], [-14, 0.17, 6, 1, "adult", false], [12, 0.17, -2, 2, "older", false], [-26, 0.17, 18.4, 0, "adult", false],
+    [-16.6, y2, 14.7, Math.PI, "older", true], [13.4, y2, 20.7, Math.PI, "adult", true], [22.6, y2, 24.3, 0, "child", true]
   ];
+  // two people in wheelchairs: at the sewing table (step-free, the table is at wheelchair height) and at the electronics bench
+  wheelchairUser(b, -24, y, 17.05, 0, { seed: 340 });
+  wheelchairUser(b, -9.2, y, 22.95, Math.PI, { seed: 341, age: "adult" });
   P.forEach(([x, yy, z, ry, age, seated], i) => figure(b, x, yy, z, ry, { age, seated, seed: 300 + i }));
   g.add(b.build());
   return g;

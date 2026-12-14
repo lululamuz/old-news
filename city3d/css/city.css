@@ -90,3 +90,8 @@ body.is-encounter .clock { opacity: 0; }
 body.no-pins .lbl--pin { display: none !important; }
 #layers-btn[aria-expanded="true"] { background: #171313; color: #faf7f0; }
 body.is-encounter .layers { display: none; }
+
+/* an invitation to open the building: a soft pulse, twice, then calm */
+@keyframes oldnews-invite { 0%, 100% { box-shadow: 0 0 0 0 rgba(23, 19, 19, .0); } 50% { box-shadow: 0 0 0 7px rgba(23, 19, 19, .14); } }
+.card__enter.is-invite, .pill.is-invite { animation: oldnews-invite 1.6s ease-in-out 0.6s 3; }
+@media (prefers-reduced-motion: reduce) { .card__enter.is-invite, .pill.is-invite { animation: none; } }

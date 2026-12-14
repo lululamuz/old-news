@@ -7,7 +7,8 @@ export function makeSeeThrough(scene) {
   const U = {
     uSee: { value: 0 }, uSeeR: { value: 10 },
     uSeeA: { value: new THREE.Vector3() }, uSeeB: { value: new THREE.Vector3() },
-    uKeepMin: { value: new THREE.Vector3() }, uKeepMax: { value: new THREE.Vector3() }
+    uKeepMin: { value: new THREE.Vector3() }, uKeepMax: { value: new THREE.Vector3() },
+    uCut: { value: 0 }, uCutY: { value: 1e5 }, uCutMin: { value: new THREE.Vector3() }, uCutMax: { value: new THREE.Vector3() }
   };
   const done = new WeakSet();
   function patchMat(m) {
@@ -25,8 +26,12 @@ export function makeSeeThrough(scene) {
           #endif
           vSeeW = (modelMatrix * seeP).xyz;`);
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-          varying vec3 vSeeW; uniform float uSee, uSeeR; uniform vec3 uSeeA, uSeeB, uKeepMin, uKeepMax;`)
+          varying vec3 vSeeW; uniform float uSee, uSeeR, uCut, uCutY; uniform vec3 uSeeA, uSeeB, uKeepMin, uKeepMax, uCutMin, uCutMax;`)
         .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+          if (uCut > 0.001 && vSeeW.y > uCutY && all(greaterThan(vSeeW.xz, uCutMin.xz)) && all(lessThan(vSeeW.xz, uCutMax.xz))) {
+            float n0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            if (uCut * 0.9 > n0) discard;   // the floors above the chosen one
+          }
           if (uSee > 0.001 && vSeeW.y > 0.45) {
             bool keep = all(greaterThan(vSeeW, uKeepMin)) && all(lessThan(vSeeW, uKeepMax));
             if (!keep) {
@@ -48,10 +53,13 @@ export function makeSeeThrough(scene) {
   return {
     patch,
     // box: the building to keep clear (THREE.Box3) or null
-    update(dt, camPos, box) {
-      const goal = box ? 1 : 0;
+    update(dt, camPos, box, cut = null) {
+      const goal = box ? 1 : 0, cgoal = cut ? 1 : 0;
       U.uSee.value += (goal - U.uSee.value) * Math.min(1, dt * 4);
       if (Math.abs(U.uSee.value - goal) < 0.002) U.uSee.value = goal;
+      U.uCut.value += (cgoal - U.uCut.value) * Math.min(1, dt * 4);
+      if (Math.abs(U.uCut.value - cgoal) < 0.002) U.uCut.value = cgoal;
+      if (cut) { U.uCutY.value = cut.y; U.uCutMin.value.copy(cut.box.min).addScalar(-1); U.uCutMax.value.copy(cut.box.max).addScalar(1); }
       if (!box) return;
       box.getCenter(c); box.getSize(s);
       U.uSeeA.value.copy(camPos); U.uSeeB.value.copy(c);

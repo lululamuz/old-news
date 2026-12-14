@@ -178,11 +178,19 @@ async function boot() {
     tod.through(ch.via, ch.time, 6);
     startChapter(ch, 6.5);
   });
+  // a chapter that starts by itself never pulls the camera away from someone who is exploring: it waits
+  // until they are back at the whole city and have left the controls alone for a moment
+  let lastUserAct = 0, pendingChapter = null;
+  for (const ev of ["pointerdown", "wheel", "keydown"]) window.addEventListener(ev, () => { lastUserAct = performance.now(); }, { passive: true });
+  director.addEventListener("change", (e) => {
+    if (e.detail.state === "overview" && pendingChapter) { const ch = pendingChapter; pendingChapter = null; startChapter(ch, 3); }
+  });
   function startChapter(ch, wait = 0) {
     if (!ch.start || narrative.done(ch.start.encounter)) return;
     setTimeout(() => {
       const loc = locations.find((l) => l.encounter === ch.start.encounter);
       if (!loc || encounter.root.hidden === false) return;
+      if (director.state !== "overview" || performance.now() - lastUserAct < 4000) { pendingChapter = ch; if (director.state === "overview") setTimeout(() => { if (pendingChapter === ch && director.state === "overview") { pendingChapter = null; startChapter(ch, 0); } }, 4500); return; }
       director.stack = [];
       const go = director.go("location", { place: loc.place, location: loc.id, view: loc.viewW }, { push: true });
       (go || Promise.resolve()).then(() => ui.enter(loc.id));
@@ -248,9 +256,12 @@ async function boot() {
     if (Math.abs(near - stage.camera.near) / stage.camera.near > 0.15) { stage.camera.near = near; stage.camera.updateProjectionMatrix(); }
     {
       const st = director.state, cx = director.ctx || {};
-      const dl = st === "location" && cx.location && locations.find((l) => l.id === cx.location && l.direct);
-      const box = dl ? dl.hitBox : st === "focus" ? (cx.bg ? (background.find((b) => b.id === cx.bg) || {}).box : cx.place && places[cx.place] && places[cx.place].box) : null;
-      see.update(dt, stage.camera.position, box || null);
+      // a room or floor in focus: whatever is in front of it turns see-through, and inside its building
+      // every floor above it fades too, so nothing hides the floor you chose
+      const loc = st === "location" && cx.location && locations.find((l) => l.id === cx.location);
+      const box = loc ? loc.hitBox : st === "focus" ? (cx.bg ? (background.find((b) => b.id === cx.bg) || {}).box : cx.place && places[cx.place] && places[cx.place].box) : null;
+      const pl = loc && !loc.direct && loc.place && places[loc.place];
+      see.update(dt, stage.camera.position, box || null, pl ? { y: loc.hitBox.max.y + 0.15, box: pl.box } : null);
     }
     ui.placeLabels();
     stage.render();

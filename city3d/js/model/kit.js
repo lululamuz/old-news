@@ -186,8 +186,8 @@ export function leafBall(r, seed = 1, detail = 2) {
 
 // architectural-model people: simple, neutral figurines
 export const hooks = {};
-export function person(b, x, y, z, i, seated = false) {
-  if (hooks.figure && b.M.clothV2) { hooks.figure(b, x, y, z, (i * 2.399) % (Math.PI * 2), { age: ["adult", "older", "adult", "child", "older"][i % 5], seated, seed: 60 + i }); return; }
+export function person(b, x, y, z, i, seated = false, ry) {
+  if (hooks.figure && b.M.clothV2) { hooks.figure(b, x, y, z, ry ?? (i * 2.399) % (Math.PI * 2), { age: ["adult", "older", "adult", "child", "older"][i % 5], seated, seed: 60 + i }); return; }
   const M = b.M, body = `people${i % M.people.length}`, skin = `skin${i % M.skin.length}`;
   if (!M[body]) M[body] = M.people[i % M.people.length];
   if (!M[skin]) M[skin] = M.skin[i % M.skin.length];

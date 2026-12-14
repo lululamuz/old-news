@@ -114,7 +114,9 @@ export class CityUI {
     const p = m.geometry.parameters;
     this.outline.position.copy(m.position); this.outline.scale.set(p.width, p.height, p.depth); this.outline.visible = true;
     const u = m.userData, name = u.kind === "place" ? this.places[u.id].name : u.kind === "bg" ? this.background.find((b) => b.id === u.id).name : this.locations.find((l) => l.id === u.id).name;
-    this.hint(name); this.stage.renderer.domElement.style.cursor = "pointer";
+    const d = this.director, cx = d.ctx || {};
+    const openHint = u.kind === "place" && d.state === "focus" && cx.place === u.id && this.places[u.id].kind === "building";
+    this.hint(openHint ? `Click to open ${name}` : name); this.stage.renderer.domElement.style.cursor = "pointer";
   }
   hint(t) { this.el.hint.textContent = t || ""; this.el.hint.classList.toggle("is-on", !!t); }
 
@@ -233,8 +235,8 @@ export class CityUI {
     this.el.crumbs.innerHTML = crumbs.join('<span class="crumbs__sep" aria-hidden="true">/</span>');
     // the context button
     const t = this.el.toggle;
-    if (s === "focus" && place && place.kind === "building") { t.hidden = false; t.textContent = "Open the building"; }
-    else if (s === "cutaway" && place) { t.hidden = false; t.textContent = "Close the building"; }
+    if (s === "focus" && place && place.kind === "building") { t.hidden = false; t.textContent = "Open the building"; t.classList.add("is-invite"); }
+    else if (s === "cutaway" && place) { t.hidden = false; t.textContent = "Close the building"; t.classList.remove("is-invite"); }
     else t.hidden = true;
     // card
     const fold = (label) => `<button class="card__fold" type="button" data-act="fold" aria-expanded="${!this.folded}" aria-label="${this.folded ? "Show" : "Hide"} details: ${esc(label)}"><span aria-hidden="true">${this.folded ? "+" : "–"}</span></button>`;
@@ -252,11 +254,11 @@ export class CityUI {
     } else if ((s === "focus" || s === "cutaway") && place) {
       title = place.name;
       const quiet = place.nightOnly && this.tod.name !== "night" && this.tod.name !== "evening";
-      const hint = place.kind === "outdoor" ? "Choose a spot to look closer." : s === "cutaway" ? "Choose a space to look closer." : "Look at the model, then open it.";
+      const hint = place.kind === "outdoor" ? "Choose a spot to look closer." : s === "cutaway" ? "Choose a space to look closer." : "Open it to see inside, floor by floor — or click the building again.";
       html = `<p class="card__floor">${place.kind === "outdoor" ? "Outdoors" : "Field location"}</p><h2 class="card__name">${esc(place.name)}</h2><p class="card__blurb">${esc(place.blurb)}</p>` +
         (quiet ? `<p class="card__later">${esc((this.config.notYet || {})[place.id] || "")}</p>` : "") +
         `<p class="card__hint">${hint}</p>` +
-        (s === "focus" && place.kind === "building" ? `<button class="card__enter" type="button" data-act="open" data-place="${place.id}">Open the building <span aria-hidden="true">→</span></button>` : "") +
+        (s === "focus" && place.kind === "building" ? `<button class="card__enter is-invite" type="button" data-act="open" data-place="${place.id}">Open the building <span aria-hidden="true">→</span></button>` : "") +
         `<button class="card__back" type="button" data-act="back">← Back</button>`;
       if (s === "focus" && place.kind === "building") mini = `<button class="card__enter card__enter--mini" type="button" data-act="open" data-place="${place.id}">Open <span aria-hidden="true">→</span></button>`;
     } else if (s === "focus" && bg) {

@@ -117,6 +117,32 @@ export function figure(b, x, y, z, ry = 0, { age = "adult", seated = false, seed
   if (age === "older" && !seated && r(8) < 0.55) { const dx = S(0.36), dz = S(0.12); b.cyl("metalDark", x + dx * c + dz * s, y, z - dx * s + dz * c, 0.014, 0.014, top - S(0.5) - y, 6); }
 }
 
+// a wheelchair (front is local +z); the person sits on it with figure(..., { seated: true }) at y + 0.04
+export function wheelchair(b, x, y, z, ry = 0) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  const put = (geo, mat, dx, yy, dz) => b.add(geo, mat, x + dx * c + dz * s, y + yy, z - dx * s + dz * c, ry);
+  const RB = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+  put(RB(0.46, 0.05, 0.44), "shoeV2", 0, 0.47, 0.02);                                  // seat
+  put(RB(0.44, 0.42, 0.04), "shoeV2", 0, 0.74, -0.21);                                  // back
+  for (const sd of [-1, 1]) {
+    const wheel = new THREE.TorusGeometry(0.29, 0.028, 8, 28); wheel.rotateY(Math.PI / 2); put(wheel, "shoeV2", sd * 0.3, 0.3, -0.06);
+    const rim = new THREE.TorusGeometry(0.25, 0.01, 6, 24); rim.rotateY(Math.PI / 2); put(rim, "alu", sd * 0.34, 0.3, -0.06);
+    const hub = new THREE.CylinderGeometry(0.26, 0.26, 0.01, 20); hub.rotateZ(Math.PI / 2); put(hub, "alu", sd * 0.3, 0.3, -0.06);
+    const cast = new THREE.CylinderGeometry(0.065, 0.065, 0.03, 12); cast.rotateZ(Math.PI / 2); put(cast, "shoeV2", sd * 0.19, 0.065, 0.26);
+    put(RB(0.025, 0.45, 0.025), "alu", sd * 0.22, 0.27, 0.24);                           // front post
+    put(RB(0.025, 0.025, 0.5), "alu", sd * 0.22, 0.45, 0.0);                             // side rail
+    put(RB(0.025, 0.55, 0.025), "alu", sd * 0.21, 0.72, -0.23);                          // back post
+    put(RB(0.1, 0.03, 0.03), "shoeV2", sd * 0.21, 1.0, -0.28);                           // push handle
+    put(RB(0.05, 0.04, 0.3), "shoeV2", sd * 0.26, 0.66, 0.02);                           // arm rest
+  }
+  put(RB(0.4, 0.025, 0.14), "alu", 0, 0.1, 0.34);                                       // footrest
+}
+// someone sitting in a wheelchair
+export function wheelchairUser(b, x, y, z, ry, opts = {}) {
+  wheelchair(b, x, y, z, ry);
+  figure(b, x, y + 0.04, z - 0.02 * Math.cos(ry), ry, { age: "older", ...opts, seated: true });
+}
+
 // a small blocky dog in the same toy style (front is local +z)
 export function dog(b, x, y, z, ry = 0, seed = 1) {
   const r = (k) => { const t = Math.sin(seed * 7919 + k * 104729) * 43758.5453; return t - Math.floor(t); };

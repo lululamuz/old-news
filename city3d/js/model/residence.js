@@ -399,9 +399,9 @@ function kitchen(M, lights) {
   lights.push(warm("GlobalKitchen", cx, 4.6, cz - 0.2, 34, 13, 0xffc788), warm("GlobalKitchen", cx, 3.6, cz - 3.6, 18, 8, 0xffd9ae), warm("GlobalKitchen", cx + 3.5, 3.4, cz + 3.6, 14, 8, 0xffc788));
   const g = b.build();
   const seats = [];
-  // on the benches, facing the table; cooks at the island; two on the roof terrace on its chairs
+  // on the benches, facing the table; cooks at the island
   for (const tz of [cz - 0.6, cz + 1.7]) for (const s of [-1, 1]) for (const dx of [-2.1, -0.6, 1.1, 2.2]) if ((dx * 7 + tz * 3 + s) % 3 > -1.4) seats.push([cx + dx, 0.18, tz + s * 0.75, true, s < 0 ? 0 : Math.PI]);
-  seats.push([cx - 1.4, 0.18, kz + 0.7, false, Math.PI], [cx + 0.9, 0.18, kz + 0.7, false, Math.PI], [cx + 2.3, h, cz + 2.6, true, -Math.PI / 2], [cx - 2.7, h, cz + 1, true, Math.PI / 2]);
+  seats.push([cx - 1.4, 0.18, kz + 0.7, false, Math.PI], [cx + 0.9, 0.18, kz + 0.7, false, Math.PI]);   // nobody on the roof
   g.add(people(M, "GlobalKitchen_People", seats));
   return g;
 }

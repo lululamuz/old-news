@@ -16,28 +16,7 @@ const answer = (about) => `${T("INTERVIEW RESPONSE")}. ${about}`;
 const system = (about) => `${T("SYSTEM EXPLANATION")}. ${about}`;
 
 export const STORIES = {
-  exchange: {
-    title: "Exchange Hub", kicker: "Shopping Mall · first floor",
-    main: P("EXCHANGE HUB · INTERIOR WIDE SHOT"),
-    hotspots: [
-      { x: 0.25, y: 0.55, label: "The sewing tables", text: `${T("DETAIL")}. Mending taught by whoever knows how.` },
-      { x: 0.55, y: 0.5, label: "The repair bench", text: `${T("DETAIL")}. Radios, bicycles, a lamp that belonged to someone's mother.` },
-      { x: 0.8, y: 0.65, label: "The stepped seats", text: `${T("DETAIL")}. Anyone can teach what they know for an hour.` }
-    ],
-    intro: T("INTRO"), brief: "Skills exchanged between generations, practical knowledge, everyday life education, learning across ages.",
-    voice: { label: P("TEACHER PORTRAIT"), name: "Teacher — name to come", role: "Teaches mending on Saturdays", quote: "QUOTE PLACEHOLDER — something they learned from a student." },
-    ask: [
-      { q: "What kinds of things are taught here?", a: answer("Mending, repair, cooking, phones, taxes, letters."), photo: P("DETAIL / OBJECT · TOOLS") },
-      { q: "Who comes here?", a: answer("All ages; teachers and learners swap places.") },
-      { q: "Is this formal education?", a: answer("No certificates; a timetable on the wall.") },
-      { q: "What do younger people gain from it?", a: answer("Skills nobody else teaches; time with people they would not otherwise meet.") }
-    ],
-    explore: [
-      { label: "This week's timetable", text: `${T("DETAIL")}. Who teaches what, and when.`, photo: P("TIMETABLE BOARD") }
-    ],
-    cards: [{ title: "How the exchange works", text: system("Time for time: an hour taught is an hour to learn; open to everyone in the neighbourhood.") }],
-    gallery: [P("A LESSON IN PROGRESS")]
-  },
+
 
   bathhouse: {
     title: "Bathhouse", kicker: "Public baths",

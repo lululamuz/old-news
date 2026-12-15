@@ -7,6 +7,8 @@
 import { bridge } from "./bridge.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const said = (o, cls = "gd-say") => typeof o === "string" ? `<p class="${cls}">“${esc(o)}”</p>` : o.act ? `<p class="gd-act">${esc(o.act)}</p>` : `<p class="${cls}">“${esc(o.say)}”</p>`;
+const words = (list) => list.map((o) => typeof o === "string" ? o : o.say || "").filter(Boolean);
 const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
 
 export class BuildingGuide {
@@ -24,6 +26,7 @@ export class BuildingGuide {
   }
 
   img(id, cls = "") {
+    if (!id) return "";
     const g = this.guide, a = (g && g.ASSETS[id]) || { alt: "", label: id };
     return `<figure class="gd-photo ${cls}"><img src="assets/stories/${esc(id)}.jpg" alt="${esc(a.alt)}" onerror="this.parentNode.classList.add('is-missing');this.remove()">
       <div class="gd-photo__box"><span>PHOTO — ${esc(id)}<br><small>${esc(a.label)}</small></span></div></figure>`;
@@ -66,11 +69,22 @@ export class BuildingGuide {
       <p class="gd-note">${esc(O.exploreNote)}</p>
       <ul class="gd-spaces">${spaces}</ul>
       ${also ? `<p class="gd-also">Also in the building: ${also}</p>` : ""}
+      ${O.learn ? this.learn(O.learn) : ""}
+      ${O.sections ? `<ul class="gd-topics gd-feature">${O.sections.map((x, k) => `<li class="gd-topic"><button type="button" class="gd-topic__btn" data-topic="s${k}" aria-expanded="false"><span>${esc(x.title)}</span><i aria-hidden="true">+</i></button>
+        <div class="gd-topic__a" hidden>${x.text ? paras(x.text) : ""}${(x.parts || []).map((pt) => `<p class="gd-part">${esc(pt.h)}</p>${paras(pt.text)}`).join("")}</div></li>`).join("")}</ul>` : ""}
       ${O.feature ? `<ul class="gd-topics gd-feature"><li class="gd-topic"><button type="button" class="gd-topic__btn" data-topic="f" aria-expanded="false"><em>Feature</em><span>${esc(O.feature.title)}</span><i aria-hidden="true">+</i></button>
         <div class="gd-topic__a" hidden>${paras(O.feature.text)}</div></li></ul>` : ""}
       ${(O.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}
       <p class="gd-take">${esc(O.takeaway)}</p>
       <nav class="gd-nav">${this.scope ? `<button type="button" class="gd-back" data-nav="place">← ${esc(O.outLabel)}</button>` : ""}<button type="button" class="gd-back" data-nav="city">Back to the city</button></nav>`;
+  }
+
+  learn(L) {
+    return `<section class="gd-learn"><h3 class="gd-h">${esc(L.title)}</h3><p class="gd-note">${esc(L.note)}</p>
+      <div class="gd-learn__opts">${L.options.map((o, k) => `<button type="button" class="gd-opt" data-learn="${k}" aria-pressed="false">${esc(o.label)}</button>`).join("")}</div>
+      <div class="gd-learn__out">${L.options.map((o, k) => `<div class="gd-learn__a" data-learn-a="${k}" hidden><p class="gd-step__who">${esc(o.label)}</p><p>${esc(o.text)}</p>
+        ${o.write ? `<label class="gd-write"><span>${esc(o.write)}</span><textarea rows="3" data-write-k="${k}"></textarea></label><button type="button" class="gd-save" data-write="${k}">Keep in Pocket Notes</button>` : ""}
+        ${o.go ? `<button type="button" class="gd-link" data-go="${o.go}">${esc(o.goLabel)} <span aria-hidden="true">→</span></button>` : ""}</div>`).join("")}</div></section>`;
   }
 
   space(locId) {
@@ -93,6 +107,7 @@ export class BuildingGuide {
       ${paras(s.intro, "gd-p")}
       ${s.action ? `<button type="button" class="gd-cta" ${s.action.go ? `data-go="${s.action.go}"` : `data-open="${s.action.open}"`}>${esc(s.action.label)} <span aria-hidden="true">→</span></button>` : ""}
       ${topics ? `<h3 class="gd-h">${esc(s.topicsTitle || "Explore")}</h3>${s.note ? `<p class="gd-note">${esc(s.note)}</p>` : ""}<ul class="gd-topics">${topics}</ul>` : ""}
+      ${s.shelf ? `<h3 class="gd-h">${esc(s.shelf.title)}</h3><ul class="gd-shelf">${s.shelf.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Keep this quote")}</figure>` : ""}
       ${(s.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}
       ${this.nav()}`;
@@ -110,6 +125,7 @@ export class BuildingGuide {
     this.page.hidden = false; this.page.scrollTop = 0; document.body.classList.add("has-page");
     requestAnimationFrame(() => this.page.classList.add("is-in"));
     this.asked = new Set();
+    if (kind === "interview" && g.INTERVIEW.met) { try { const k = "oldnews.met.v1", m = JSON.parse(localStorage.getItem(k) || "[]"); if (!m.includes(g.INTERVIEW.met)) { m.push(g.INTERVIEW.met); localStorage.setItem(k, JSON.stringify(m)); } } catch (e) {} }
     bridge.record({ type: "visit", place: `${g.OVERVIEW.title} — ${kind === "interview" ? g.INTERVIEW.title : g.HEALTH.title}`, placeId: this.place, text: kind === "interview" ? (g.INTERVIEW.visit || "Visited the resident at home") : "Read: what if healthcare came to you?" });
     const b = this.page.querySelector(".story__back"); if (b) b.focus({ preventScroll: true });
   }
@@ -128,12 +144,12 @@ export class BuildingGuide {
   }
 
   interview(iv) {
-    const lines = iv.opening.map((o) => o.say ? `<p class="gd-say">“${esc(o.say)}”</p>` : `<p class="gd-act">${esc(o.act)}</p>`).join("");
+    const lines = iv.opening.map((o) => said(o)).join("");
     const qs = iv.questions.map((q, k) => `
       <li class="st-q"><button type="button" class="st-q__btn" data-q="${k}" aria-expanded="false"><span>${esc(q.q)}</span><i aria-hidden="true">+</i></button>
         <div class="st-q__a" hidden>
-          ${q.a.map((t) => `<p class="gd-say gd-say--a">“${esc(t)}”</p>`).join("")}
-          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : this.save(`${q.q} — “${q.a.join(" ")}”`)}
+          ${q.a.map((t) => said(t, "gd-say gd-say--a")).join("")}
+          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : this.save(`${q.q} — “${words(q.a).join(" ")}”`)}
           ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
         </div></li>`).join("");
     return `${this.pageHead(iv.kicker)}
@@ -146,7 +162,7 @@ export class BuildingGuide {
           <div class="gd-opening"><span class="st-who">${esc(iv.who || "Resident")}</span>${lines}</div>
           <h2 class="st-h">What would you like to ask?</h2>
           <ol class="st-qs">${qs}</ol>
-          <div class="gd-closing" hidden><span class="st-who">${esc(iv.who || "Resident")}</span>${iv.closing.map((t) => `<p class="gd-say">“${esc(t)}”</p>`).join("")}
+          <div class="gd-closing" hidden><span class="st-who">${esc(iv.who || "Resident")}</span>${iv.closing.map((t) => said(t)).join("")}
             <div class="gd-links">${(iv.closingLinks || [{ label: "Look around the building", nav: "building" }, { label: "Back to the city", nav: "city" }]).map((l) => `<button type="button" class="gd-link" data-nav="${l.nav}">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div></div>
         </div>
       </div>
@@ -226,6 +242,12 @@ export class BuildingGuide {
 
   onClick(e) {
     const t = e.target;
+    const opt = t.closest("[data-learn]");
+    if (opt) { const on = opt.getAttribute("aria-pressed") !== "true"; opt.setAttribute("aria-pressed", String(on)); opt.classList.toggle("is-on", on);
+      const a = this.panel.querySelector(`[data-learn-a="${opt.dataset.learn}"]`); if (a) a.hidden = !on; return; }
+    const wr = t.closest("[data-write]");
+    if (wr) { const box = wr.parentNode.querySelector("textarea"), txt = box && box.value.trim(); if (!txt) { box && box.focus(); return; }
+      const o = this.guide.OVERVIEW.learn.options[+wr.dataset.write]; bridge.keep(`${o.write} ${txt}\n— ${this.guide.OVERVIEW.title}`); wr.textContent = "In your Pocket Notes"; wr.disabled = true; box.disabled = true; return; }
     const save = t.closest("[data-save]");
     if (save) { bridge.keep(`${save.dataset.save}\n— ${this.guide.OVERVIEW.title}`); save.textContent = "In your Pocket Notes"; save.disabled = true; return; }
     const nav = t.closest("[data-nav]");

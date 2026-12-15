@@ -295,3 +295,12 @@ areas, each a camera view inside the pavilion: `gk-dining` (The Dining Room), `g
 `gk-chef` (Meet Today's Guest Chef → the interview, six questions in any order). The guide's `SCOPE` tells
 js/guide.js which locations belong to it. Photographs: `kitchen_dining`, `kitchen_open`, `kitchen_guest_chef`.
 
+
+### Exchange Hub — a guide inside the shopping centre (`city3d/js/guides/exchange.js`)
+Location `exchange-hub` (first floor of the mall) opens its overview: *Knowledge goes both ways*, the optional
+"What would you like to learn?" (choose any; the last option can write a line into Pocket Notes), the concept and
+"How participation works" as expandable sections. Five sections are camera views onto what the floor already holds:
+`xh-life`, `xh-repair`, `xh-digital` (studios behind glass at the back), `xh-library`, `xh-mentor` → the mentor's
+interview (seven questions, any order). Opening the interview stores `"mentor"` in localStorage `oldnews.met.v1`;
+After Hours can read it to acknowledge an earlier meeting, and must work without it. Photographs:
+`exchange_workshop`, `exchange_digital`, `exchange_mentor` (the mentor photo is the character reference for After Hours).

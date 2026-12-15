@@ -323,3 +323,18 @@ body.is-encounter .layers { display: none; }
 .gd-step { border-left-color: var(--gd-pink); }
 .gd-step__who { color: var(--gd-pink-ink); }
 .gd-node.is-on { background: var(--gd-blue); border-color: var(--gd-blue); }
+/* Exchange Hub: "What would you like to learn?", the library shelf, sub-heads inside a section */
+.gd-learn { margin-top: 6px; }
+.gd-learn__opts { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 10px; }
+.gd-opt { padding: 8px 12px; border: 1.5px solid #171313; border-radius: 999px; background: none; color: inherit; text-align: left; font: 600 13px/1.25 "DM Sans", sans-serif; cursor: pointer; }
+.gd-opt:hover { border-color: var(--gd-pink); color: var(--gd-pink-ink); }
+.gd-opt.is-on { background: var(--gd-pink); border-color: var(--gd-pink); color: #fff; }
+.gd-learn__a { margin: 0 0 8px; padding: 12px 14px; background: #fff; border-left: 3px solid var(--gd-pink); font-size: 14.5px; animation: st-in .3s ease both; }
+.gd-learn__a p { margin: 0 0 8px; }
+.gd-learn__a .gd-link { margin-top: 2px; }
+.gd-write { display: grid; gap: 4px; margin: 4px 0 6px; font-weight: 600; font-size: 13px; }
+.gd-write textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #171313; background: #fbf9f4; font: 400 15px/1.4 Georgia, serif; resize: vertical; }
+.gd-part { margin: 10px 0 4px !important; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gd-pink-ink); }
+.gd-shelf { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid #171313; }
+.gd-shelf li { padding: 9px 2px 9px 22px; border-bottom: 1px solid #171313; font: italic 400 16px/1.35 Georgia, serif; position: relative; }
+.gd-shelf li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 8px; height: 12px; background: var(--gd-pink); }

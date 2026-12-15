@@ -114,11 +114,16 @@ export const config = {
     { id: "bath-regulars", place: "bathhouse", name: "Meet the Regulars", floor: "The card tables", hidden: true,
       anchor: [19.7, 1.4, 4], view: { position: [23, 5.5, 16], target: [19.7, 1.0, 4] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
     // After Hours (local)
-    { id: "listening-bar", place: "afterhours", name: "Listening bar", floor: "Ground floor", encounter: "afterhours",
+    { id: "listening-bar", place: "afterhours", name: "Listening Bar", floor: "Ground floor", encounter: "afterhours",
       blurb: "A walnut bar, a wall of records and two big speakers. Conversation at speaking volume.",
       anchor: [-5, 2.4, 3], view: { position: [4, 7, 22], target: [-5, 1.6, 0] }, hit: [14, 4, 18], hitAt: [-5, 2, 1] },
-    { id: "club", place: "afterhours", name: "Club room", floor: "Ground floor, back", blurb: "A small dance floor, a booth and soft coloured light.",
+    { id: "club", place: "afterhours", name: "Dance Floor", floor: "Ground floor, back", blurb: "A small dance floor, a booth and soft coloured light.",
       anchor: [7, 2.4, -2], view: { position: [14, 8, 20], target: [7, 1.4, -3] }, hit: [12, 4, 18], hitAt: [7, 2, -1] },
+    // After Hours: two camera views onto what is already there (js/guides/afterhours.js); no pins of their own
+    { id: "ah-chill", place: "afterhours", name: "Chill Room", floor: "Ground floor · the armchairs", hidden: true,
+      anchor: [-6, 1.4, 5], view: { position: [0, 5, 18], target: [-6, 1.0, 5] }, hit: [14, 4, 18], hitAt: [-5, 2, 1] },
+    { id: "ah-dj", place: "afterhours", name: "Meet the DJ", floor: "The booth", hidden: true,
+      anchor: [9, 1.6, -9.5], view: { position: [9.5, 4.5, 4], target: [9, 1.4, -9.5] }, hit: [12, 4, 18], hitAt: [7, 2, -1] },
     // Community Garden (local, outdoor)
     { id: "garden-beds", place: "garden", name: "Community Garden", floor: "Outdoors", encounter: "garden",
       blurb: "Raised beds at standing and sitting height, a glasshouse, a long table under the pergola.",
@@ -139,10 +144,9 @@ export const config = {
     { id: "intro", time: "morning", label: "Arrival", open: [], start: { encounter: "intro", delay: 2.5 },
       advance: { when: "encounter", id: "intro", mode: "auto", next: "day" } },
     { id: "day", time: "day", label: "Daytime — go where you like", open: ["residence", "global-kitchen", "exchange", "bathhouse"],
-      advance: { when: "encounters", count: 2, of: ["residence", "global-kitchen", "exchange", "bathhouse"], mode: "offer",
-        offer: "Let the evening come", next: "night" } },
+      advance: { when: "manual", mode: "offer", offer: "Let the evening come", next: "night" } },   // nothing has to be finished first
     { id: "night", time: "night", label: "After dark", open: ["afterhours"], via: "evening",
-      advance: { when: "encounter", id: "afterhours", mode: "offer", offer: "Wait for the morning", next: "morning" } },
+      advance: { when: "manual", mode: "offer", offer: "Wait for the morning", next: "morning" } },
     { id: "morning", time: "morning", label: "The next morning", open: ["garden"],
       advance: { when: "encounter", id: "garden", mode: "offer", offer: "Close the notebook", next: null } }
   ],

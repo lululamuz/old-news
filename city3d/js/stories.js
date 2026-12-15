@@ -18,26 +18,6 @@ const system = (about) => `${T("SYSTEM EXPLANATION")}. ${about}`;
 export const STORIES = {
 
 
-  afterhours: {
-    title: "After Hours", kicker: "Listening bar · after dark",
-    main: P("AFTER HOURS · NIGHT INTERIOR"),
-    hotspots: [
-      { x: 0.3, y: 0.5, label: "The record wall", text: `${T("DETAIL")}. Requests welcome; bring your own.` },
-      { x: 0.68, y: 0.62, label: "The small dance floor", text: `${T("DETAIL")}. Never empty after ten.` }
-    ],
-    intro: T("INTRO"), brief: "Nightlife; older people with style, desire, rhythm and fun; a quiet rebellion against stereotypes.",
-    voice: { label: P("NIGHT OWL PORTRAIT"), name: "Regular — name to come", role: "Here most Fridays", quote: "QUOTE PLACEHOLDER — about going out." },
-    ask: [
-      { q: "Do older people really go out this late?", a: answer("Yes — and they leave last.") },
-      { q: "What kind of place is this at night?", a: answer("Low light, good sound, a bar, dancing."), photo: P("DETAIL / OBJECT · THE BAR") },
-      { q: "What did nightlife used to look like for older people?", a: answer("Early dinners; being told it was not for them.") },
-      { q: "Why does this matter?", a: answer("Desire and fun do not retire.") }
-    ],
-    explore: [{ label: "Tonight's music", text: `${T("DETAIL")}. Who is playing, and what.` , photo: P("RECORD SLEEVES") }],
-    cards: [{ title: "Getting home", text: system("Late HOP! Minis on demand; lit streets; a rest pavilion and a dock outside the door.") }],
-    gallery: [P("ON THE DANCE FLOOR")]
-  },
-
   garden: {
     title: "Community Garden", kicker: "Next to the kindergarten and the care home",
     main: P("COMMUNITY GARDEN · MORNING WIDE SHOT"),

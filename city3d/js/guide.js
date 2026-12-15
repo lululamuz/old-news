@@ -18,8 +18,8 @@ const words = (list) => list.flatMap((o) => typeof o === "string" ? [o] : o.say 
 const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
 
 export class BuildingGuide {
-  constructor({ director, ui, locations, places, narrative, guides }) {
-    Object.assign(this, { director, ui, locations, places, narrative, guides });
+  constructor({ director, ui, locations, places, narrative, guides, tod }) {
+    Object.assign(this, { director, ui, locations, places, narrative, guides, tod });
     this.panel = document.createElement("aside");
     this.panel.className = "guide"; this.panel.hidden = true; this.panel.setAttribute("aria-live", "polite");
     this.page = document.createElement("section");
@@ -29,6 +29,7 @@ export class BuildingGuide {
     this.page.addEventListener("click", (e) => this.onClick(e));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.page.hidden) { e.stopImmediatePropagation(); this.closePage(); } }, true);
     director.addEventListener("change", () => this.sync());
+    if (narrative) narrative.addEventListener("chapter", () => { this.key = null; this.sync(); });   // night falls: After Hours opens
   }
 
   img(id, cls = "") {
@@ -49,14 +50,32 @@ export class BuildingGuide {
     if (!show) { this.panel.hidden = true; this.panel.classList.remove("is-in"); return; }
     this.guide = g; this.place = pid; this.scope = g.SCOPE || null;
     const loc = locNow && !(this.scope && locNow === this.scope.root) ? locNow : null;   // a scoped guide's root is its overview
-    const key = `${g.OVERVIEW.title}:${loc || "overview"}`;
+    const closed = g.NIGHT && !this.isNight();
+    const key = `${g.OVERVIEW.title}:${closed ? "closed" : loc || "overview"}`;
     if (this.panel.hidden || this.key !== key) {
       this.key = key;
-      this.panel.innerHTML = loc ? this.space(loc) : this.overview();
+      this.panel.innerHTML = closed ? this.closedView() : loc ? this.space(loc) : this.overview();
       this.panel.scrollTop = 0;
       this.panel.hidden = false;
       requestAnimationFrame(() => this.panel.classList.add("is-in"));
     }
+  }
+
+  isNight() {
+    const t = this.tod && this.tod.name;
+    return (this.narrative && this.narrative.time === "night") || t === "night" || t === "evening";
+  }
+  // a night-only place by day: its quiet front, and the evening one click away (never a reward for anything)
+  closedView() {
+    const O = this.guide.OVERVIEW, N = this.guide.NIGHT;
+    return `<p class="gd-kicker">${esc(O.kicker)}</p><h2 class="gd-title">${esc(O.title)}</h2>
+      <p class="gd-lede">${esc(O.lede)}</p>${paras(O.dayText, "gd-p")}<p class="gd-note">${esc(N.quiet)}</p>
+      <button type="button" class="gd-cta" data-night="1">${esc(N.wake)} <span aria-hidden="true">→</span></button>
+      <nav class="gd-nav"><button type="button" class="gd-back" data-nav="city">Back to the city</button></nav>`;
+  }
+  met(key) {
+    let m = []; try { m = JSON.parse(localStorage.getItem("oldnews.met.v1") || "[]"); } catch (e) {}
+    return m.includes(key) || (key === "mentor" && this.narrative && this.narrative.done("exchange"));
   }
 
   overview() {
@@ -151,11 +170,13 @@ export class BuildingGuide {
   }
 
   interview(iv) {
-    const lines = iv.opening.map((o) => said(o)).join("");
+    const known = iv.recognise ? this.met(iv.recognise) : false;
+    const lines = (iv.openings ? iv.openings[known ? "met" : "new"] : iv.opening).map((o) => said(o)).join("");
     const qs = iv.questions.map((q, k) => `
       <li class="st-q"><button type="button" class="st-q__btn" data-q="${k}" aria-expanded="false"><span>${esc(q.q)}</span><i aria-hidden="true">+</i></button>
         <div class="st-q__a" hidden>
           ${q.a.map((t) => said(t, "gd-say gd-say--a")).join("")}
+          ${q.metNote && known ? `<p class="gd-act gd-recall">${esc(q.metNote)}</p>` : ""}
           ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : q.keepText ? `<p class="gd-keep"><span>${esc(q.keepText)}</span>${this.save(q.keepText, "Keep")}</p>` : this.save(`${q.q} — “${words(q.a).join(" ")}”`)}
           ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
         </div></li>`).join("");
@@ -171,7 +192,7 @@ export class BuildingGuide {
           <h2 class="st-h">What would you like to ask?</h2>
           <ol class="st-qs">${qs}</ol>
           <div class="gd-closing" hidden><span class="st-who">${esc(iv.who || "Resident")}</span>${iv.closing.map((t) => said(t)).join("")}
-            ${iv.choices ? `<div class="gd-links gd-choices">${iv.choices.map((c, k) => `<button type="button" class="gd-link" ${c.nav ? `data-nav="${c.nav}"` : `data-choice="${k}"`}>${esc(c.label)}</button>`).join("")}</div>
+            ${iv.choices ? `<div class="gd-links gd-choices">${iv.choices.map((c, k) => `<button type="button" class="gd-link" ${c.nav ? `data-nav="${c.nav}"` : c.go ? `data-go="${c.go}" data-close="1"` : `data-choice="${k}"`}>${esc(c.label)}</button>`).join("")}</div>
               ${iv.choices.map((c, k) => c.reveal ? `<div class="gd-reveal" data-reveal="${k}" hidden>${c.reveal.map((o) => said(o)).join("")}</div>` : "").join("")}` : ""}
             <div class="gd-links">${(iv.choices ? [{ label: "Back to the city", nav: "city" }] : iv.closingLinks || [{ label: "Look around the building", nav: "building" }, { label: "Back to the city", nav: "city" }]).map((l) => `<button type="button" class="gd-link" data-nav="${l.nav}">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div></div>
         </div>
@@ -252,6 +273,10 @@ export class BuildingGuide {
 
   onClick(e) {
     const t = e.target;
+    if (t.closest("[data-night]")) {
+      const night = (this.narrative.config.chapters || []).find((c) => c.time === "night");
+      if (night) this.narrative.go(night.id); return;
+    }
     const ch = t.closest("[data-choice]");
     if (ch) { const r = this.page.querySelector(`[data-reveal="${ch.dataset.choice}"]`); if (r) r.hidden = false; ch.disabled = true; ch.classList.add("is-on"); return; }
     const opt = t.closest("[data-learn]");

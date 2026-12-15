@@ -10,6 +10,7 @@ export class Narrative extends EventTarget {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     this.state = saved && this.byId[saved.chapter] ? saved : { chapter: config.chapters[0].id, done: {}, offered: false };
+    if ((this.chapter.advance || {}).when === "manual") this.state.offered = true;
   }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) {} }
   get chapter() { return this.byId[this.state.chapter]; }
@@ -44,6 +45,7 @@ export class Narrative extends EventTarget {
     const prev = this.chapter;
     this.state.chapter = id; this.state.offered = false; this.save();
     this.dispatchEvent(new CustomEvent("chapter", { detail: { chapter: this.chapter, prev } }));
+    if ((this.chapter.advance || {}).when === "manual") setTimeout(() => this.check(), 0);   // an offer that needs nothing done first
   }
   restart() {
     this.state = { chapter: this.config.chapters[0].id, done: {}, offered: false }; this.save();

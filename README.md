@@ -314,3 +314,13 @@ modelled. *Meet the Regulars* is a group conversation (`{ who, say }` lines; May
 in any order, closing with "I'll stay a little longer" / "I'll keep exploring". Photographs: `bathhouse_overview`,
 `bathhouse_lounge` (also used for the dining area), `bathhouse_gaming`, `bathhouse_thermal`,
 `bathhouse_relaxation`, `bathhouse_regulars`.
+
+### After Hours — the night (`city3d/js/guides/afterhours.js`)
+By day the guide shows only the quiet front and "Let the evening come"; nothing has to be finished first (the day and
+night chapters now advance by a manual offer, `advance.when: "manual"`). At night: *Past your bedtime?*, four rooms —
+`club` (Dance Floor), `listening-bar` (Listening Bar), and two camera views onto what is already modelled: `ah-chill`
+(the armchair corner) and `ah-dj` (the booth). *Meet the DJ* opens with "Oh. You again." if the reader met the mentor
+at the Exchange Hub (`oldnews.met.v1` has `"mentor"`, or the Exchange encounter is done), otherwise with "Hello."; Q7
+then adds one line of narration recalling the Exchange Hub. Closing choices: dance floor / listening bar / keep
+exploring. Photographs: `afterhours_dancefloor`; still to come: `afterhours_listening` (also used for the chill room),
+`afterhours_dj` (identity reference: `exchange_mentor`).

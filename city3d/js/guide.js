@@ -18,8 +18,8 @@ const words = (list) => list.flatMap((o) => typeof o === "string" ? [o] : o.say 
 const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
 
 export class BuildingGuide {
-  constructor({ director, ui, locations, places, narrative, guides, tod }) {
-    Object.assign(this, { director, ui, locations, places, narrative, guides, tod });
+  constructor({ director, ui, locations, places, narrative, guides, tod, onVisit }) {
+    Object.assign(this, { director, ui, locations, places, narrative, guides, tod, onVisit });
     this.panel = document.createElement("aside");
     this.panel.className = "guide"; this.panel.hidden = true; this.panel.setAttribute("aria-live", "polite");
     this.page = document.createElement("section");
@@ -49,6 +49,7 @@ export class BuildingGuide {
     document.body.classList.toggle("has-guide", show);
     if (!show) { this.panel.hidden = true; this.panel.classList.remove("is-in"); return; }
     this.guide = g; this.place = pid; this.scope = g.SCOPE || null;
+    if (this.onVisit) this.onVisit(this.scope ? this.scope.root : pid);   // the daytime light moves on with exploration
     const loc = locNow && !(this.scope && locNow === this.scope.root) ? locNow : null;   // a scoped guide's root is its overview
     const closed = g.NIGHT && !this.isNight();
     const key = `${g.OVERVIEW.title}:${closed ? "closed" : loc || "overview"}`;

@@ -22,6 +22,13 @@ export class Narrative extends EventTarget {
     return !!encId && ((c.open || []).includes(encId) || (c.start && c.start.encounter === encId));
   }
   done(encId) { return !!this.state.done[encId]; }
+  // destinations the reader has looked into (the daytime light moves on with them); returns true the first time
+  seen(key) {
+    const list = this.state.seen || (this.state.seen = []);
+    if (!key || list.includes(key)) return false;
+    list.push(key); this.save(); return true;
+  }
+  seenCount(of) { return (this.state.seen || []).filter((k) => !of || of.includes(k)).length; }
 
   complete(encId) {
     this.state.done[encId] = true; this.save();

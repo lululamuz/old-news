@@ -150,6 +150,9 @@ export const config = {
     { id: "morning", time: "morning", label: "The next morning", open: ["garden"],
       advance: { when: "encounter", id: "garden", mode: "offer", offer: "Close the notebook", next: null } }
   ],
+  // the daytime light follows exploration, not a clock: it starts in the morning and moves on with each destination
+  // the reader looks into (morning → late morning → midday → afternoon → early evening). Night stays a choice.
+  daylight: { of: ["residence", "global-kitchen", "exchange-hub", "bathhouse", "garden"], steps: ["morning", "lateMorning", "day", "afternoon", "evening"] },
   // what a closed place says (never "locked")
   notYet: { afterhours: "Quiet until after dark." },
 

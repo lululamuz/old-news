@@ -1,9 +1,9 @@
 // A small clock at the side of the city. It does not keep real time: it follows the story's time of day
 // (TimeOfDay.name) and winds forward to that hour whenever the light changes. Hours per preset come from
 // config.times[name].clock ("HH:MM"), with the defaults below.
-const DEFAULTS = { morning: "08:10", day: "13:20", evening: "18:40", night: "22:50" };
-const LABEL = { morning: "Morning", day: "Daytime", evening: "Evening", night: "Night" };
-const FACE = { morning: "#f4e6d4", day: "#fbfaf6", evening: "#f0c98f", night: "#232a3d" };
+const DEFAULTS = { morning: "08:10", lateMorning: "10:40", day: "13:20", afternoon: "16:10", evening: "18:40", night: "22:50" };
+const LABEL = { morning: "Morning", lateMorning: "Morning", day: "Daytime", afternoon: "Afternoon", evening: "Evening", night: "Night" };
+const FACE = { morning: "#f4e6d4", lateMorning: "#f8f0e4", day: "#fbfaf6", afternoon: "#f6e3c2", evening: "#f0c98f", night: "#232a3d" };
 
 const toMin = (s) => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };
 const pad = (n) => String(n).padStart(2, "0");

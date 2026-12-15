@@ -160,11 +160,33 @@ async function boot() {
   // review only: #bg=RRGGBB previews another paper colour around the model (morning/day/evening); nothing is saved
   const bgHash = (location.hash.match(/bg=([0-9a-f]{6})/i) || [])[1];
   if (bgHash) for (const k of ["morning", "day", "evening"]) if (config.times[k]) config.times[k].bg = parseInt(bgHash, 16);
+  // two in-between lights for the day, mixed from the presets (so the day can move on in small steps)
+  {
+    const T = config.times, mix = (a, b, f, clock) => {
+      const o = { clock };
+      for (const k of Object.keys(a)) {
+        if (k === "clock") continue;
+        const x = a[k], y = b[k];
+        if (Array.isArray(x)) o[k] = x.map((v, i) => v + (y[i] - v) * f);
+        else if (typeof x === "number" && k !== "fog" && k !== "sunColor" && k !== "hemiSky" && k !== "hemiGround" && k !== "bg") o[k] = x + (y - x) * f;
+        else o[k] = new THREE.Color(x).lerp(new THREE.Color(y), f).getHex();
+      }
+      return o;
+    };
+    if (!T.lateMorning) T.lateMorning = mix(T.morning, T.day, 0.5, "10:40");
+    if (!T.afternoon) T.afternoon = mix(T.day, T.evening, 0.45, "16:10");
+  }
   const tod = new TimeOfDay(stage, M, config.times);
   const storyClock = new StoryClock(document.getElementById("clock"), tod, config.times);
   const pool = new LightPool(stage.scene, 8);
   const narrative = new Narrative(config);
-  tod.set(narrative.time, 0);
+  // the light for a chapter: a daytime chapter follows how much of the city the reader has looked into
+  const lightFor = (time) => {
+    const D = config.daylight;
+    if (time !== "day" || !D) return time;
+    return D.steps[Math.min(D.steps.length - 1, narrative.seenCount(D.of))];
+  };
+  tod.set(lightFor(narrative.time), 0);
   const encounter = new EncounterPlayer(document.getElementById("encounter"), config, bridge);
   const director = new Director(stage, config);
   { const v = config.views.overview, t = V(v.target); stage.camera.position.fromArray(v.position).sub(t).multiplyScalar(director.frameFactor()).add(t); }
@@ -173,7 +195,7 @@ async function boot() {
   const story = new StoryPanel(STORIES);
   ui.story = story;
   // the Integrated Residence's editorial guide, driven by the 3D building (photographs, text, the interview, the health system)
-  const guide = new BuildingGuide({ director, ui, locations, places, narrative, tod, guides: { residence: RESIDENCE_GUIDE, "global-kitchen": KITCHEN_GUIDE, "exchange-hub": EXCHANGE_GUIDE, bathhouse: BATH_GUIDE, afterhours: AFTER_GUIDE, garden: GARDEN_GUIDE } });
+  const guide = new BuildingGuide({ director, ui, locations, places, narrative, tod, onVisit: (key) => { if (narrative.seen(key) && narrative.time === "day") { tod.set(lightFor("day"), 6); ui.render(); } }, guides: { residence: RESIDENCE_GUIDE, "global-kitchen": KITCHEN_GUIDE, "exchange-hub": EXCHANGE_GUIDE, bathhouse: BATH_GUIDE, afterhours: AFTER_GUIDE, garden: GARDEN_GUIDE } });
   story.addEventListener("close", (e) => {
     if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
     // back to the building: the opened building (its floors) with this space's building selected;
@@ -203,7 +225,7 @@ async function boot() {
   encounter.addEventListener("close", () => { if (director.state === "cinema") director.back(); });
   narrative.addEventListener("chapter", (e) => {
     const ch = e.detail.chapter;
-    tod.through(ch.via, ch.time, 6);
+    tod.through(ch.via, lightFor(ch.time), 6);
     startChapter(ch, 6.5);
   });
   // a chapter that starts by itself never pulls the camera away from someone who is exploring: it waits

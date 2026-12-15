@@ -335,4 +335,10 @@ field notes**, read from what the reader actually saved — press pass (identity
 empty notebook; one optional question whose answer goes to Pocket Notes; then *See you when we're older.* with Return
 to the city / Revisit your field notes / Back to the cover (in the magazine). Finishing marks the `garden` encounter
 done; nothing ends the city by itself. Photographs: `garden_overview`, `garden_everyday` (the first frame of the sequence), `garden_courtyard` (the garden
-space), `ending_elder_eye`; still to come: `ending_infant_eye` (match the elder eye: position, scale, angle, light).
+space), `ending_infant_eye` (cropped to the elder eye's 16:9 frame, eye at the same place), `ending_elder_eye`.
+
+### Daylight follows exploration
+The city opens in the morning. In the daytime chapter the light moves on one step each time the reader looks into a
+new destination (`config.daylight`: residence, Global Kitchen, Exchange Hub, bathhouse, garden → morning, late morning,
+midday, afternoon, early evening). Early evening already opens After Hours; "Let the evening come" is still there at
+any time. Seen destinations are kept with the story state (restart clears them).

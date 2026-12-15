@@ -19,7 +19,7 @@ world getting smaller.
 3. **The briefing** — the Usher explains the assignment.
 4. **Your press pass** — take a photo in the booth (processed in your browser only) and choose your name.
 5. **The city** — a 3D neighbourhood of 2060. A film, *The Unexpected Guide*, introduces you to it.
-6. **Seven destinations**, in any order. The light moves from morning to evening as you explore.
+6. **Six destinations**, in any order. The light moves from morning to evening as you explore.
 7. **The ending** — a short photographic sequence, your own field report, a letter from the editor.
 
 ### Destinations
@@ -35,7 +35,7 @@ world getting smaller.
 
 ### Two ways to the ending
 
-- **Natural:** after a night at After Hours, the editor asks you to meet her at the Community Garden in the morning.
+- **Natural:** after a night at After Hours, the editor writes: meet me at the Community Garden in the morning.
 - **Any time:** *File your report* at the bottom of your Pocket. The editor has one last word before you go.
 
 Both lead to the same close: *We were all young once* → **your Field Report**, a magazine page made only from

@@ -151,7 +151,7 @@ export const config = {
       advance: { when: "encounter", id: "garden", mode: "offer", offer: "Close the notebook", next: null } }
   ],
   // what a closed place says (never "locked")
-  notYet: { afterhours: "Quiet until after dark.", garden: "Someone will be here in the morning." },
+  notYet: { afterhours: "Quiet until after dark." },
 
   // ---------------------------------------------------------------- encounters (temporary, replaceable placeholders)
   // src: a video file (mp4/webm). null = a timed placeholder that behaves exactly like a video.

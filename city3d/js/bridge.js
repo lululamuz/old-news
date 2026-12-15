@@ -30,5 +30,24 @@ export const bridge = {
     if (embedded) { try { return window.parent.OLDNEWS.store.keepInPocket(text); } catch (e) {} }
     try { const k = "oldnews.pocket.v1", cur = localStorage.getItem(k) || ""; localStorage.setItem(k, (cur ? cur.trimEnd() + "\n\n" : "") + text); return true; } catch (e) { return false; }
   },
+  // the reader's own saved material, for the closing field notes (read only)
+  pocketText() {
+    if (embedded) { try { return window.parent.OLDNEWS.store.pocket() || ""; } catch (e) {} }
+    try { return localStorage.getItem("oldnews.pocket.v1") || ""; } catch (e) { return ""; }
+  },
+  records() {
+    if (embedded) { try { return window.parent.OLDNEWS.store.records() || []; } catch (e) {} }
+    try { return JSON.parse(localStorage.getItem("oldnews.records.v1") || "[]"); } catch (e) { return []; }
+  },
+  pass() {
+    const id = this.identity(); if (id) return id;
+    try { return JSON.parse(localStorage.getItem("oldnews.identity.v1") || "null"); } catch (e) { return null; }
+  },
+  openPocket() { if (embedded) { try { window.parent.OLDNEWS.pocket.open(); return true; } catch (e) {} } return false; },
+  toCover() {
+    if (!embedded) return false;
+    try { const c = window.parent.document.getElementById("cover"); if (c) { c.scrollIntoView({ behavior: "smooth" }); return true; } } catch (e) {}
+    return false;
+  },
   ready() { if (embedded) { try { window.parent.postMessage({ oldnews: "ready" }, "*"); } catch (e) {} } }
 };

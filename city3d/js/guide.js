@@ -82,7 +82,7 @@ export class BuildingGuide {
     const O = this.guide.OVERVIEW, S = this.guide.SPACES;
     const spaces = O.explore.map((e) => { const l = this.locations.find((x) => x.id === e.loc); return `
       <li><button type="button" class="gd-space" data-go="${e.loc}"><span>${esc(e.name)}</span><small>${esc(l ? l.floor : "")}</small><i aria-hidden="true">→</i></button></li>`; }).join("");
-    const also = (O.also || []).map((id) => { const l = this.locations.find((x) => x.id === id); return l ? `<button type="button" class="gd-chip" data-go="${id}">${esc(l.name)}</button>` : ""; }).join("");
+    const also0 = (O.also || []).map((id) => { const l = this.locations.find((x) => x.id === id); return l ? `<button type="button" class="gd-chip" data-go="${id}">${esc(l.name)}</button>` : ""; }).join("");
     return `
       <p class="gd-kicker">${esc(O.kicker)}</p>
       <h2 class="gd-title">${esc(O.title)}</h2>
@@ -93,7 +93,8 @@ export class BuildingGuide {
       <h3 class="gd-h">${esc(O.exploreTitle || "Explore the building")}</h3>
       <p class="gd-note">${esc(O.exploreNote)}</p>
       <ul class="gd-spaces">${spaces}</ul>
-      ${also ? `<p class="gd-also">Also in the building: ${also}</p>` : ""}
+      ${also0 ? `<p class="gd-also">${esc(O.alsoLabel || "Also in the building:")} ${also0}</p>` : ""}
+      ${O.action ? `<button type="button" class="gd-cta" data-open="${O.action.open}">${esc(O.action.label)} <span aria-hidden="true">→</span></button>` : ""}
       ${O.learn ? this.learn(O.learn) : ""}
       ${O.sections ? `<ul class="gd-topics gd-feature">${O.sections.map((x, k) => `<li class="gd-topic"><button type="button" class="gd-topic__btn" data-topic="s${k}" aria-expanded="false"><span>${esc(x.title)}</span><i aria-hidden="true">+</i></button>
         <div class="gd-topic__a" hidden>${x.text ? paras(x.text) : ""}${(x.parts || []).map((pt) => `<p class="gd-part">${esc(pt.h)}</p>${paras(pt.text)}`).join("")}</div></li>`).join("")}</ul>` : ""}
@@ -101,6 +102,7 @@ export class BuildingGuide {
         <div class="gd-topic__a" hidden>${paras(O.feature.text)}</div></li></ul>` : ""}
       ${(O.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}
       <p class="gd-take">${esc(O.takeaway)}</p>
+      ${O.finish ? `<p class="gd-finish"><button type="button" class="gd-link" data-open="closing">${esc(O.finish)} <span aria-hidden="true">→</span></button></p>` : ""}
       <nav class="gd-nav">${this.scope ? `<button type="button" class="gd-back" data-nav="place">← ${esc(O.outLabel)}</button>` : ""}<button type="button" class="gd-back" data-nav="city">Back to the city</button></nav>`;
   }
 
@@ -147,6 +149,7 @@ export class BuildingGuide {
   openPage(kind) {
     const g = this.guide; if (!g) return;
     this.pageKind = kind;
+    if (kind === "moment" || kind === "closing") return this.openEnding(kind);
     this.page.innerHTML = `<div class="story__page">${kind === "interview" ? this.interview(g.INTERVIEW) : this.health(g.HEALTH)}</div>`;
     this.page.hidden = false; this.page.scrollTop = 0; document.body.classList.add("has-page");
     requestAnimationFrame(() => this.page.classList.add("is-in"));
@@ -158,10 +161,74 @@ export class BuildingGuide {
   closePage() {
     if (this.page.hidden) return;
     this.page.classList.remove("is-in");
-    setTimeout(() => { this.page.hidden = true; this.page.innerHTML = ""; document.body.classList.remove("has-page"); }, 240);
+    setTimeout(() => { this.page.hidden = true; this.page.innerHTML = ""; this.page.classList.remove("is-moment", "is-closing"); document.body.classList.remove("has-page"); }, 240);
     const done = this.pageKind === "interview" && ((this.guide && this.guide.INTERVIEW.complete) || "residence");
     if (done && this.narrative && !this.narrative.done(done)) this.narrative.complete(done);
   }
+  // ---- the ending (Community Garden): a quiet photographic sequence, then the closing editorial
+  openEnding(kind) {
+    const g = this.guide; this.pageKind = kind;
+    this.page.classList.toggle("is-moment", kind === "moment");
+    this.page.classList.toggle("is-closing", kind === "closing");
+    this.page.innerHTML = kind === "moment" ? this.moment(g.MOMENT) : this.closing(g.CLOSING);
+    this.page.hidden = false; this.page.scrollTop = 0; document.body.classList.add("has-page");
+    requestAnimationFrame(() => this.page.classList.add("is-in"));
+    if (kind === "moment") { this.mStep = -1; this.momentNext(); }
+    else {
+      bridge.record({ type: "visit", place: "OLD NEWS — Issue No. 001", placeId: this.place, text: "Finished the field visit" });
+      if (this.narrative && !this.narrative.done("garden")) this.narrative.complete("garden");
+    }
+    const f = this.page.querySelector("button"); if (f) f.focus({ preventScroll: true });
+  }
+  moment(M) {
+    const imgs = [...new Set(M.steps.map((s) => s.image))].map((id) => {
+      const a = (this.guide.ASSETS[id] || { alt: "", label: id });
+      return `<figure class="gd-m__frame" data-mimg="${esc(id)}"><img src="assets/stories/${esc(id)}.jpg" alt="${esc(a.alt)}" onerror="this.parentNode.classList.add('is-missing');this.remove()"><span class="gd-m__box">PHOTO — ${esc(id)}<br><small>${esc(a.label)}</small></span></figure>`;
+    }).join("");
+    return `<div class="gd-m"><div class="gd-m__stage">${imgs}</div>
+      <div class="gd-m__text" aria-live="polite"></div>
+      <div class="gd-m__ctl"><button type="button" class="gd-m__next" data-mnext="1">${esc(M.continueLabel)} <span aria-hidden="true">→</span></button>
+        <div class="gd-m__choices" hidden>${M.choices.map((c) => `<button type="button" class="gd-m__next" data-mchoice="${c.act}">${esc(c.label)}</button>`).join("")}</div></div>
+      <button type="button" class="gd-m__close" data-mchoice="explore" aria-label="Close">×</button></div>`;
+  }
+  momentNext() {
+    const M = this.guide.MOMENT, steps = M.steps; this.mStep++;
+    const text = this.page.querySelector(".gd-m__text");
+    if (this.mStep >= steps.length) {   // the end of the sequence: two ways on
+      this.page.querySelector("[data-mnext]").hidden = true; this.page.querySelector(".gd-m__choices").hidden = false;
+      this.page.querySelector(".gd-m__choices button").focus({ preventScroll: true }); return;
+    }
+    const st = steps[this.mStep], prev = steps[this.mStep - 1];
+    this.page.querySelectorAll(".gd-m__frame").forEach((f) => f.classList.toggle("is-on", f.dataset.mimg === st.image));
+    const keep = prev && prev.image === st.image ? prev.lines.length : 0;   // same photograph: the new lines join the old
+    text.innerHTML = st.lines.map((t, k) => `<p class="${k < keep ? "" : "is-new"}" style="--d:${(k - keep) * 0.9}s">${esc(t)}</p>`).join("");
+  }
+  closing(C) {
+    const recs = bridge.records(), pocket = bridge.pocketText().trim(), pass = bridge.pass();
+    const KIND = { visit: "Visited", choice: "Asked", assumption: "First thought", response: "Answered", film: "Watched", saved: "Saved" };
+    const passHtml = pass && (pass.name || pass.photo)
+      ? `<div class="gd-pass">${pass.photo ? `<img src="${esc(pass.photo)}" alt="" class="${pass.look === "bw" ? "is-bw" : ""}">` : ""}<div><p class="gd-pass__k">Press pass · OLD NEWS · Issue No. 001</p><p class="gd-pass__name">${esc(pass.name || "")}</p></div></div>` : "";
+    const recHtml = recs.length ? `<ol class="gd-recs">${recs.map((r) => `<li><span>${esc(KIND[r.type] || r.type || "")}</span><span>${esc(r.text || "")}</span><small>${esc(r.place || "")}</small></li>`).join("")}</ol>` : "";
+    return `<div class="gd-end">
+      <header class="gd-end__mast"><p class="gd-end__name">${esc(C.masthead)}</p><p class="gd-end__issue">${esc(C.issue)}</p></header>
+      <h1 class="gd-end__head">${esc(C.headline)}</h1>
+      <p class="gd-kicker">${esc(C.kicker)}</p>
+      <div class="gd-end__body">${paras(C.text)}<p class="gd-end__last">${esc(C.last)}</p></div>
+      <section class="gd-end__notes" id="gd-notes"><h2 class="gd-end__h">${esc(C.notesTitle)}</h2>
+        ${passHtml}
+        ${pocket ? `<div class="gd-pocket">${esc(pocket)}</div>` : ""}
+        ${recHtml}
+        ${!passHtml && !pocket && !recHtml ? `<div class="gd-notebook" aria-label="An empty notebook"></div>` : ""}
+        ${bridge.embedded ? `<button type="button" class="gd-link" data-cact="pocket">Open the Pocket <span aria-hidden="true">→</span></button>` : ""}
+        <label class="gd-write gd-end__q"><span>${esc(C.question)}</span><textarea rows="4" data-reflect-box="1"></textarea></label>
+        <button type="button" class="gd-save" data-reflect="1">Keep in Pocket Notes</button>
+      </section>
+      <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
+        <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
+        <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>
+    </div>`;
+  }
+
   pageHead(kicker) {
     return `<header class="story__head"><p class="story__kicker">${esc(kicker)}</p><nav class="story__nav">
       <button type="button" class="story__back" data-nav="space">← Back to the space</button>
@@ -273,6 +340,22 @@ export class BuildingGuide {
 
   onClick(e) {
     const t = e.target;
+    if (t.closest("[data-mnext]")) { this.momentNext(); return; }
+    const mc = t.closest("[data-mchoice]");
+    if (mc) { if (mc.dataset.mchoice === "finish") this.openEnding("closing"); else this.closePage(); return; }
+    const ca = t.closest("[data-cact]");
+    if (ca) {
+      const a = ca.dataset.cact;
+      if (a === "city") { this.closePage(); this.goCity(); }
+      else if (a === "notes") this.page.querySelector("#gd-notes").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      else if (a === "pocket") bridge.openPocket();
+      else if (a === "cover") bridge.toCover();
+      return;
+    }
+    if (t.closest("[data-reflect]")) {
+      const box = this.page.querySelector("[data-reflect-box]"), txt = box.value.trim(); if (!txt) { box.focus(); return; }
+      bridge.keep(`${this.guide.CLOSING.question}\n${txt}`); const b = t.closest("[data-reflect]"); b.textContent = "In your Pocket Notes"; b.disabled = true; box.disabled = true; return;
+    }
     if (t.closest("[data-night]")) {
       const night = (this.narrative.config.chapters || []).find((c) => c.time === "night");
       if (night) this.narrative.go(night.id); return;

@@ -145,7 +145,7 @@ export const SPACES = {
 };
 
 export const INTERVIEW = {
-  kicker: "Exchange Hub · Repair Studio", title: "The Quiet Mentor",
+  kicker: "Exchange Hub · Repair Studio", title: "The Quiet Mentor", byline: "A mentor, age 75",
   character: "Age 75", age: "Repair Studio", image: "exchange_mentor", who: "Mentor",
   visit: "Met the mentor in the Repair Studio", complete: "exchange", met: "mentor",
   setting: [

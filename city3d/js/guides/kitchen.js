@@ -95,7 +95,7 @@ export const SPACES = {
 };
 
 export const INTERVIEW = {
-  kicker: "Global Kitchen · Meet Today's Guest Chef", title: "A Little Something from Home",
+  kicker: "Global Kitchen · Meet Today's Guest Chef", title: "A Little Something from Home", byline: "Today's guest chef, age 74",
   character: "Guest Chef", age: "Age 74", image: "kitchen_guest_chef", who: "Guest chef",
   visit: "Met today's guest chef", complete: "global-kitchen",
   setting: [

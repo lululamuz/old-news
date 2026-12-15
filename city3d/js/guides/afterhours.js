@@ -98,7 +98,7 @@ export const SPACES = {
       { title: "Social Space", text: ["Visitors can come with friends, meet someone new or enjoy a drink alone.", "Alcoholic and non-alcoholic options are available to adult visitors.", "Drinking alcohol is not a condition of participating in nightlife."] },
       { title: "Personal Taste", text: ["Some people enjoy a loud dance floor.", "Others prefer to listen to an entire album without interruption.", "Both experiences belong within the same nightlife culture."] }
     ],
-    quote: "Nobody ever asks me what I've been listening to lately.",
+    quote: "Nobody ever asks me what I've been listening to lately.", quoteBy: "A listener at After Hours",
     action: { go: "ah-chill", label: "Somewhere quieter" }
   },
   "ah-chill": {
@@ -122,7 +122,7 @@ export const SPACES = {
 };
 
 export const INTERVIEW = {
-  kicker: "After Hours · Meet the DJ", title: "Wait. Is That Him?",
+  kicker: "After Hours · Meet the DJ", title: "Wait. Is That Him?", byline: "The DJ, age 75",
   character: "DJ", age: "Age 75", image: "afterhours_dj", who: "DJ",
   visit: "Met the DJ at After Hours", complete: "afterhours",
   recognise: "mentor",   // which earlier meeting (oldnews.met.v1) changes the opening

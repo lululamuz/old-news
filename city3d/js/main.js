@@ -195,7 +195,27 @@ async function boot() {
   const story = new StoryPanel(STORIES);
   ui.story = story;
   // the Integrated Residence's editorial guide, driven by the 3D building (photographs, text, the interview, the health system)
-  const guide = new BuildingGuide({ director, ui, locations, places, narrative, tod, onVisit: (key) => { if (narrative.seen(key) && narrative.time === "day") { tod.set(lightFor("day"), 6); ui.render(); } }, guides: { residence: RESIDENCE_GUIDE, "global-kitchen": KITCHEN_GUIDE, "exchange-hub": EXCHANGE_GUIDE, bathhouse: BATH_GUIDE, afterhours: AFTER_GUIDE, garden: GARDEN_GUIDE } });
+  // standalone (no magazine, no Pocket): FILE YOUR REPORT sits in a corner of the city
+  if (!bridge.embedded) {
+    const fb = document.createElement("button"); fb.type = "button"; fb.className = "file-btn"; fb.textContent = "File your report";
+    fb.addEventListener("click", () => guide.editorNote("file")); document.body.append(fb);
+  }
+  // the garden's pin calls softly after the Editor's invitation, until the reader goes in
+  const beckon = (on) => {
+    for (const L of ui.labels || []) if (L.kind === "pin" && L.place === "garden") L.el.classList.toggle("is-beckon", on);
+    try { on ? localStorage.setItem("oldnews.beckon.v1", "garden") : localStorage.removeItem("oldnews.beckon.v1"); } catch (e) {}
+  };
+  try { if (localStorage.getItem("oldnews.beckon.v1") === "garden") setTimeout(() => beckon(true), 0); } catch (e) {}
+  const guide = new BuildingGuide({ director, ui, locations, places, narrative, tod, onVisit: (key) => { if (key === "garden") beckon(false); if (narrative.seen(key) && narrative.time === "day") { tod.set(lightFor("day"), 6); ui.render(); } },
+    // "See you in the morning" / "One last stop": the next morning, the camera near the garden, its pin calling softly
+    onMorning: () => {
+      const m = config.chapters.find((c) => (c.open || []).includes("garden"));
+      if (m && narrative.chapter.id !== m.id) narrative.go(m.id);
+      director.stack = [];
+      const g = places.garden, c = g && g.box ? g.box.getCenter(new THREE.Vector3()) : new THREE.Vector3(4, 0, 70);
+      setTimeout(() => director.go("overview", { view: { position: [c.x + 70, 95, c.z + 120], target: [c.x, 0, c.z] } }, { push: false }), 900);
+      beckon(true);
+    }, guides: { residence: RESIDENCE_GUIDE, "global-kitchen": KITCHEN_GUIDE, "exchange-hub": EXCHANGE_GUIDE, bathhouse: BATH_GUIDE, afterhours: AFTER_GUIDE, garden: GARDEN_GUIDE } });
   story.addEventListener("close", (e) => {
     if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
     // back to the building: the opened building (its floors) with this space's building selected;
@@ -237,6 +257,7 @@ async function boot() {
   });
   // the magazine sets the reader down somewhere after a film (and marks the encounter the film fulfils)
   window.addEventListener("message", (e) => {
+    if (e.data && e.data.oldnews === "file-report") { guide.editorNote("file"); return; }
     const d = e.data; if (!d || d.oldnews !== "arrive") return;
     pendingChapter = null;
     (d.completes || []).forEach((id) => { if (!narrative.done(id)) narrative.complete(id); });

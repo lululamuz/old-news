@@ -112,7 +112,7 @@ export const SPACES = {
 
 // the resident interview (opens over the city from Private Residences)
 export const INTERVIEW = {
-  kicker: "Integrated Residence · Private Residences", title: "A Home of Her Own",
+  kicker: "Integrated Residence · Private Residences", title: "A Home of Her Own", byline: "A resident, age 78",
   character: "The Independent Woman", age: "Age 78", image: "residence_private",
   setting: ["The reporter visits a private apartment inside the Integrated Residence. The resident has invited you into her home.",
     "Afternoon sunlight enters through the window. Books, plants, personal photographs and everyday objects make the apartment feel lived in.",

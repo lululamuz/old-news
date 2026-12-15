@@ -29,7 +29,7 @@
     window.addEventListener("message", function (e) {
       if (e.source !== frame.contentWindow || !e.data) return;
       if (e.data.oldnews === "page-up") back();
-      if (e.data.oldnews === "ready") { ready = true; flush(); }
+      if (e.data.oldnews === "ready") { ready = true; flush(); document.dispatchEvent(new CustomEvent("oldnews:city-ready")); }
     });
     if (NS.journey.scene && NS.journey.scene() === "city") enter();
   }
@@ -58,5 +58,18 @@
     pending = null;
     try { frame.focus({ preventScroll: true }); } catch (e) {}
   }
-  NS.city3d = { setup: setup, failed: fail, frame: function () { return frame; }, arrive: arrive };
+  // FILE YOUR REPORT (the Pocket): back to the city, where the Editor has a word before the ending
+  var asking = false;
+  function fileReport() {
+    window.scrollTo({ top: NS.journey.stage().offsetTop, behavior: "auto" });
+    if (NS.journey.go) NS.journey.go("city");
+    enter(); asking = true; flushAsk();
+  }
+  function flushAsk() {
+    if (!asking || !ready || !frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ oldnews: "file-report" }, "*"); asking = false;
+    try { frame.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener("oldnews:city-ready", flushAsk);
+  NS.city3d = { setup: setup, failed: fail, frame: function () { return frame; }, arrive: arrive, fileReport: fileReport, ready: function () { return ready; } };
 })(window.OLDNEWS);

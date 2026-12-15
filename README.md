@@ -348,3 +348,18 @@ After the field notes, the reader can make a *Certificate of Field Reporting*: t
 typed), and one line they choose from their own Pocket Notes (their answer to the closing question goes straight in).
 Nothing is counted or scored. "Download certificate" draws it on a canvas in the browser and saves a PNG; nothing is
 uploaded.
+
+### Two ways to the same ending
+- **Natural:** closing the DJ's interview at After Hours (the first time) brings *A message from your editor* —
+  "Meet me at the Community Garden in the morning." *See you in the morning* moves the story to the next morning,
+  brings the camera near the garden and makes its pin call softly (until the reader goes in). *I'm not done exploring
+  yet* just closes it.
+- **Early:** **FILE YOUR REPORT** at the bottom of the Pocket (magazine; shown once the city is open — standalone: a
+  button in the corner of the city). The Editor asks first: *One last stop* (only if the garden hasn't been visited)
+  / *I'm ready to file my report* (the photographic sequence, then the closing) / *Keep exploring*.
+- **The closing:** the eyes → the Editor: "Well, reporter… So, what's worth reporting?" → **the reader's Field
+  Report**, built from their own Pocket Notes: *Words worth keeping* (saved quotes, with who said them), *Things I
+  noticed* (saved discoveries), *From my notebook* (their own lines); an editable headline and byline (press-pass
+  photo); click a line to leave it out; with nothing saved, one or two lines can be picked from the issue, or skipped;
+  *Dear older me* (kept in Pocket Notes). Report state: localStorage `oldnews.report.v1`. Then the editor's letter,
+  the optional certificate, and *See you when we're older!*

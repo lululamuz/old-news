@@ -61,6 +61,22 @@ export const MOMENT = {
   choices: [{ label: "Continue exploring.", act: "explore" }, { label: "Finish your field visit.", act: "finish" }]
 };
 
+// the Editor's two notes: after After Hours (an invitation to the garden), and when the reader files early
+export const NOTES = {
+  morning: {
+    kicker: "A message from your editor",
+    lines: ["Still awake, reporter?", "Quite a night, wasn't it?", "Before you head off, there's one more little thing I'd like you to see.", "Meet me at the Community Garden in the morning."],
+    sign: "— Your Editor",
+    actions: [{ label: "See you in the morning", act: "morning", main: true }, { label: "I'm not done exploring yet.", act: "close" }]
+  },
+  file: {
+    kicker: "A little word from your editor",
+    lines: ["Calling it a day?", "You've probably seen quite a bit already."],
+    invite: "There's one last place I'd love for you to visit, though.",
+    actions: [{ label: "One last stop", act: "morning", invite: true, main: true }, { label: "I'm ready to file my report", act: "file" }, { label: "Keep exploring", act: "close" }]
+  }
+};
+
 export const CLOSING = {
   // the final editorial: the editor's own sign-off, verbatim
   masthead: "OLD NEWS", issue: "Issue No. 001", headline: "OLD NEWS, GOOD NEWS!",
@@ -75,9 +91,20 @@ export const CLOSING = {
     "After all, growing old is just another part of growing up."
   ],
   close: "Until next time,", sign: "Na Zhuomalamu Lulu",
-  notesTitle: "Your field notes",
-  question: "What would you like growing older to feel like?",
-  // the reader's certificate: their name, one line they choose from their own Pocket Notes (nothing counted, nothing scored)
+  // after the eyes, the editor speaks once more, then the reader's own page
+  editor: { who: "The Editor", lines: ["Well, reporter. You've done quite a bit of snooping today.", "So, what's worth reporting?"], next: "Continue" },
+  report: {
+    issue: "Issue No. 001", est: "Est. 2060", masthead: "OLD NEWS", kind: "A Reporter's Field Report",
+    headline: "Growing old, growing up.", headlinePlaceholder: "Write your own headline", nickPlaceholder: "Your name or nickname",
+    quotes: "Words worth keeping", noticed: "Things I noticed", notebook: "From my notebook",
+    older: "A note to my older self", dear: "Dear older me,", ask: "What is something you hope never changes about you?",
+    footer: "Filed from 2060 · Your personal edition",
+    empty: "Nothing saved along the way? Choose a line or two from the issue — or skip it.",
+    pickMore: "Add a line from the issue", pickDone: "Done",
+    hint: "Click a line to leave it out. Everything here comes from what you saved.",
+    download: "Download my field report", keepNote: "Keep in Pocket Notes"
+  },
+  // the reader's certificate (optional, after the field report): their name and one line of their own Pocket Notes
   cert: {
     title: "Certificate of Field Reporting",
     lead: "This is to certify that",

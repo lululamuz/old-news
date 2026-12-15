@@ -5,6 +5,7 @@
   var pocket, tab, panel, mini, idCard, text, saved, flip, flipBtn, confirmBox, pending = null, open = false, saveT = 0;
 
   function setup() {
+    setTimeout(setupFile, 0);
     pocket = document.getElementById("pocket");
     tab = document.getElementById("pocket-tab");
     panel = document.getElementById("pocket-panel");
@@ -189,5 +190,14 @@
     pocket.classList.remove("is-new"); void pocket.offsetWidth; pocket.classList.add("is-new");
   }
 
-  NS.pocket = { setup: setup, dockRect: dockRect, arrive: arrive, open: function () { toggle(true); } };
+  // FILE YOUR REPORT: there from the moment the city is open
+  function setupFile() {
+    var box = document.getElementById("pk-file"), btn = document.getElementById("pk-file-btn");
+    if (!box || !btn) return;
+    var show = function () { box.hidden = false; };
+    if (NS.city3d && NS.city3d.ready && NS.city3d.ready()) show();
+    document.addEventListener("oldnews:city-ready", show);
+    btn.addEventListener("click", function () { toggle(false); if (NS.city3d && NS.city3d.fileReport) NS.city3d.fileReport(); });
+  }
+  NS.pocket = { setupFile: setupFile, setup: setup, dockRect: dockRect, arrive: arrive, open: function () { toggle(true); } };
 })(window.OLDNEWS);

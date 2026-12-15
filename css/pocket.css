@@ -157,3 +157,10 @@
 }
 .pk-records__again { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 5px 10px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: 600 12px/1 var(--font-text); cursor: pointer; }
 .pk-records__again:hover { background: #171313; color: #fff; border-color: #171313; }
+
+/* FILE YOUR REPORT: the last thing in the pocket, from the moment the city is open */
+.pocket__file { flex: none; position: relative; z-index: 1; padding: 12px 20px 16px; border-top: 2px solid var(--ink-n); background: #F6F0E2; display: grid; justify-items: start; gap: 4px; }
+.pocket__file[hidden] { display: none; }
+.pocket__filebtn { padding: 10px 16px; border: 2px solid var(--ink-n); border-radius: 999px; background: var(--pink); color: #fff; font: 400 16px/1 var(--f-stretch); letter-spacing: .08em; cursor: pointer; box-shadow: 3px 3px 0 var(--ink-n); }
+.pocket__filebtn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink-n); }
+.pocket__file small { font: italic 400 13px/1.3 Georgia, serif; color: #5a534a; }

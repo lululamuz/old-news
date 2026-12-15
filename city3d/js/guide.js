@@ -18,8 +18,8 @@ const words = (list) => list.flatMap((o) => typeof o === "string" ? [o] : o.say 
 const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
 
 export class BuildingGuide {
-  constructor({ director, ui, locations, places, narrative, guides, tod, onVisit }) {
-    Object.assign(this, { director, ui, locations, places, narrative, guides, tod, onVisit });
+  constructor({ director, ui, locations, places, narrative, guides, tod, onVisit, onMorning }) {
+    Object.assign(this, { director, ui, locations, places, narrative, guides, tod, onVisit, onMorning });
     this.panel = document.createElement("aside");
     this.panel.className = "guide"; this.panel.hidden = true; this.panel.setAttribute("aria-live", "polite");
     this.page = document.createElement("section");
@@ -27,7 +27,12 @@ export class BuildingGuide {
     document.body.append(this.panel, this.page);
     this.panel.addEventListener("click", (e) => this.onClick(e));
     this.page.addEventListener("click", (e) => this.onClick(e));
-    this.page.addEventListener("input", (e) => { if (e.target.closest("[data-cert-name],[data-cert-line]")) this.certUpdate(); });
+    this.page.addEventListener("input", (e) => {
+      if (e.target.closest("[data-cert-name],[data-cert-line]")) this.certUpdate();
+      if (e.target.matches("[data-rep-headline]")) { this.repState({ headline: e.target.value }); this.fitHeadline(); }
+      if (e.target.matches("[data-rep-nick]")) this.repState({ nick: e.target.value });
+      if (e.target.matches("[data-rep-older]")) this.repState({ older: e.target.value, olderKept: false });
+    });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.page.hidden) { e.stopImmediatePropagation(); this.closePage(); } }, true);
     director.addEventListener("change", () => this.sync());
     if (narrative) narrative.addEventListener("chapter", () => { this.key = null; this.sync(); });   // night falls: After Hours opens
@@ -39,7 +44,7 @@ export class BuildingGuide {
     return `<figure class="gd-photo ${cls}"><img src="assets/stories/${esc(id)}.jpg" alt="${esc(a.alt)}" onerror="this.parentNode.classList.add('is-missing');this.remove()">
       <div class="gd-photo__box"><span>PHOTO — ${esc(id)}<br><small>${esc(a.label)}</small></span></div></figure>`;
   }
-  save(text, label = "Keep in Pocket Notes") { return `<button type="button" class="gd-save" data-save="${esc(text)}">${label}</button>`; }
+  save(text, label = "Keep in Pocket Notes", by = "") { return `<button type="button" class="gd-save" data-save="${esc(text)}"${by ? ` data-by="${esc(by)}"` : ""}>${label}</button>`; }
 
   // which guide (if any) the current 3D state belongs to
   sync() {
@@ -138,7 +143,7 @@ export class BuildingGuide {
       ${s.action ? `<button type="button" class="gd-cta" ${s.action.go ? `data-go="${s.action.go}"` : `data-open="${s.action.open}"`}>${esc(s.action.label)} <span aria-hidden="true">→</span></button>` : ""}
       ${topics ? `<h3 class="gd-h">${esc(s.topicsTitle || "Explore")}</h3>${s.note ? `<p class="gd-note">${esc(s.note)}</p>` : ""}<ul class="gd-topics">${topics}</ul>` : ""}
       ${s.shelf ? `<h3 class="gd-h">${esc(s.shelf.title)}</h3><ul class="gd-shelf">${s.shelf.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-      ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Keep this quote")}</figure>` : ""}
+      ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Keep this quote", s.quoteBy || `OLD NEWS · ${s.name}`)}</figure>` : ""}
       ${(s.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}
       ${this.nav()}`;
   }
@@ -165,8 +170,43 @@ export class BuildingGuide {
     this.page.classList.remove("is-in");
     setTimeout(() => { this.page.hidden = true; this.page.innerHTML = ""; this.page.classList.remove("is-moment", "is-closing"); document.body.classList.remove("has-page"); }, 240);
     const done = this.pageKind === "interview" && ((this.guide && this.guide.INTERVIEW.complete) || "residence");
-    if (done && this.narrative && !this.narrative.done(done)) this.narrative.complete(done);
+    const first = done && this.narrative && !this.narrative.done(done);
+    if (first) this.narrative.complete(done);
+    // after the night's last conversation, the Editor writes (once): meet me at the garden in the morning
+    if (first && done === "afterhours" && !this.gardenSeen()) setTimeout(() => this.editorNote("morning"), 500);
   }
+  // ---- the Editor's notes, over the city
+  gardenSeen() { return !!(this.narrative && (this.narrative.done("garden") || this.narrative.seenCount(["garden"]))); }
+  editorNote(id) {
+    const G = this.guides.garden; if (!G || !G.NOTES) return;
+    const N = G.NOTES[id], invite = N.invite && !this.gardenSeen();
+    if (!this.note) {
+      this.note = document.createElement("div"); this.note.className = "gd-ednote"; this.note.hidden = true;
+      this.note.setAttribute("role", "dialog"); this.note.setAttribute("aria-modal", "true");
+      document.body.append(this.note);
+      this.note.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-note]"); if (!b) { if (e.target === this.note) this.noteClose(); return; }
+        const a = b.dataset.note; this.noteClose();
+        if (a === "morning" && this.onMorning) this.onMorning();
+        if (a === "file") this.startEnding();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.note && !this.note.hidden) { e.stopImmediatePropagation(); this.noteClose(); } }, true);
+    }
+    this.note.innerHTML = `<div class="gd-ednote__card"><p class="gd-ednote__kicker">${esc(N.kicker)}</p>
+      ${N.lines.map((t) => `<p class="gd-ednote__line">${esc(t)}</p>`).join("")}${invite ? `<p class="gd-ednote__line">${esc(N.invite)}</p>` : ""}
+      ${N.sign ? `<p class="gd-ednote__sign">${esc(N.sign)}</p>` : ""}
+      <div class="gd-ednote__acts">${N.actions.filter((x) => !x.invite || invite).map((x) => `<button type="button" class="${x.main ? "gd-cta" : "gd-link"}" data-note="${x.act}">${esc(x.label)}</button>`).join("")}</div></div>`;
+    this.note.hidden = false; requestAnimationFrame(() => this.note.classList.add("is-in"));
+    const f = this.note.querySelector("button"); if (f) f.focus({ preventScroll: true });
+  }
+  noteClose() { if (!this.note) return; this.note.classList.remove("is-in"); this.note.hidden = true; }
+  // the ending, from anywhere (FILE YOUR REPORT): the garden's photographic sequence, then the reader's page
+  startEnding() {
+    if (!this.page.hidden) { this.page.hidden = true; this.page.innerHTML = ""; }
+    this.guide = this.guides.garden; this.place = "garden"; this.scope = null;
+    this.openEnding("moment");
+  }
+
   // ---- the ending (Community Garden): a quiet photographic sequence, then the closing editorial
   openEnding(kind) {
     const g = this.guide; this.pageKind = kind;
@@ -177,6 +217,7 @@ export class BuildingGuide {
     requestAnimationFrame(() => this.page.classList.add("is-in"));
     if (kind === "moment") { this.mStep = -1; this.momentNext(); }
     else {
+      requestAnimationFrame(() => this.fitHeadline());
       bridge.record({ type: "visit", place: "OLD NEWS — Issue No. 001", placeId: this.place, text: "Finished the field visit" });
       if (this.narrative && !this.narrative.done("garden")) this.narrative.complete("garden");
     }
@@ -206,38 +247,95 @@ export class BuildingGuide {
     text.innerHTML = st.lines.map((t, k) => `<p class="${k < keep ? "" : "is-new"}" style="--d:${(k - keep) * 0.9}s">${esc(t)}</p>`).join("");
   }
   closing(C) {
-    const recs = bridge.records(), pocket = bridge.pocketText().trim(), pass = bridge.pass();
-    const KIND = { visit: "Visited", choice: "Asked", assumption: "First thought", response: "Answered", film: "Watched", saved: "Saved" };
-    const passHtml = pass && (pass.name || pass.photo)
-      ? `<div class="gd-pass">${pass.photo ? `<img src="${esc(pass.photo)}" alt="" class="${pass.look === "bw" ? "is-bw" : ""}">` : ""}<div><p class="gd-pass__k">Press pass · OLD NEWS · Issue No. 001</p><p class="gd-pass__name">${esc(pass.name || "")}</p></div></div>` : "";
-    const recHtml = recs.length ? `<ol class="gd-recs">${recs.map((r) => `<li><span>${esc(KIND[r.type] || r.type || "")}</span><span>${esc(r.text || "")}</span><small>${esc(r.place || "")}</small></li>`).join("")}</ol>` : "";
+    const E = C.editor;
     return `<div class="gd-end">
+      ${E ? `<section class="gd-ed" id="gd-ed"><p class="gd-who">${esc(E.who)}</p>${E.lines.map((t) => `<p class="gd-ed__line">“${esc(t)}”</p>`).join("")}
+        <button type="button" class="gd-m__next gd-ed__next" data-cact="report">${esc(E.next)} <span aria-hidden="true">↓</span></button></section>` : ""}
+      ${C.report ? `<section class="gd-rep-wrap" id="gd-report">${this.report(C.report)}</section>` : ""}
       <header class="gd-end__mast"><p class="gd-end__name">${esc(C.masthead)}</p><p class="gd-end__issue">${esc(C.issue)}</p></header>
       <h1 class="gd-end__head">${esc(C.headline)}</h1>
       <p class="gd-kicker">${esc(C.kicker)}</p>
       <div class="gd-end__body gd-end__body--letter">${paras(C.text)}
         ${C.last ? `<p class="gd-end__last">${esc(C.last)}</p>` : ""}
         ${C.sign ? `<p class="gd-letter__close">${esc(C.close)}</p><p class="gd-letter__sign">${esc(C.sign)}</p>` : ""}</div>
-      <section class="gd-end__notes" id="gd-notes"><h2 class="gd-end__h">${esc(C.notesTitle)}</h2>
-        ${passHtml}
-        ${pocket ? `<div class="gd-pocket">${esc(pocket)}</div>` : ""}
-        ${recHtml}
-        ${!passHtml && !pocket && !recHtml ? `<div class="gd-notebook" aria-label="An empty notebook"></div>` : ""}
-        ${bridge.embedded ? `<button type="button" class="gd-link" data-cact="pocket">Open the Pocket <span aria-hidden="true">→</span></button>` : ""}
-        <label class="gd-write gd-end__q"><span>${esc(C.question)}</span><textarea rows="4" data-reflect-box="1"></textarea></label>
-        <button type="button" class="gd-save" data-reflect="1">Keep in Pocket Notes</button>
-      </section>
-      ${C.cert ? this.certSection(C.cert, pass) : ""}
+      ${bridge.embedded ? `<p><button type="button" class="gd-link" data-cact="pocket">Open the Pocket <span aria-hidden="true">→</span></button></p>` : ""}
+      ${C.cert ? `<p class="gd-cert-open"><button type="button" class="gd-link" data-cact="cert">${esc(C.cert.title)} <span aria-hidden="true">+</span></button></p><div class="gd-cert-slot" hidden></div>` : ""}
       <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
         <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
         <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>
     </div>`;
   }
 
+  // ---- the reader's own page: everything on it comes from what they saved (Pocket Notes), plus what they type here
+  repState(patch) {
+    const k = "oldnews.report.v1"; let st = {};
+    try { st = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {}
+    if (patch) { st = { ...st, ...patch }; try { localStorage.setItem(k, JSON.stringify(st)); } catch (e) {} }
+    return st;
+  }
+  // split the Pocket into quotes (“…” — who), things noticed (a line — where) and the reader's own notes
+  pocketItems() {
+    const out = { quotes: [], noticed: [], notes: [] }, D = this.guide.CLOSING.report;
+    for (const raw of bridge.pocketText().split(/\n\s*\n/)) {
+      const p = raw.trim(); if (!p) continue;
+      if (p.startsWith(D.dear)) continue;                                        // the note to an older self has its own place
+      const lines = p.split("\n"), last = lines[lines.length - 1].trim();
+      const by = lines.length > 1 && /^[—–-]\s/.test(last) ? last.replace(/^[—–-]\s*/, "") : "";
+      const body = (by ? lines.slice(0, -1) : lines).join(" ").trim();
+      const key = body.slice(0, 80);
+      if (/^[“"]/.test(body)) out.quotes.push({ key, text: body.replace(/^[“"]|[”"]$/g, ""), by });
+      else if (by) out.noticed.push({ key, text: body.replace(/^[^:]{3,60}:\s/, (m) => m), by });
+      else out.notes.push({ key, text: body });
+    }
+    return out;
+  }
+  // every quote the issue offers (for a reader who saved none and would like one or two)
+  issueQuotes() {
+    const list = [];
+    for (const g of Object.values(this.guides)) {
+      const iv = g.INTERVIEW;
+      if (iv) for (const q of iv.questions || []) if (q.keep) list.push({ key: q.keep.slice(0, 80), text: q.keep, by: q.keepBy || iv.byline || g.OVERVIEW.title });
+      for (const sp of Object.values(g.SPACES || {})) if (sp.quote) list.push({ key: sp.quote.slice(0, 80), text: sp.quote, by: sp.quoteBy || `OLD NEWS · ${sp.name}` });
+    }
+    const seen = new Set(); return list.filter((q) => !seen.has(q.key) && seen.add(q.key));
+  }
+  report(D) {
+    const st = this.repState(), pass = bridge.pass() || {}, it = this.pocketItems(), hide = new Set(st.hide || []);
+    const picks = this.issueQuotes().filter((q) => (st.picks || []).includes(q.key));
+    const quotes = [...it.quotes, ...picks.filter((q) => !it.quotes.some((x) => x.key === q.key))];
+    const item = (q, cls) => `<li class="${cls}${hide.has(q.key) ? " is-off" : ""}" data-rep-item="${esc(q.key)}" title="Click to leave it out (or put it back)">${cls === "gd-rep__q" ? `<p>“${esc(q.text)}”</p>` : `<p>${esc(q.text)}</p>`}${q.by ? `<small>— ${esc(q.by)}</small>` : ""}</li>`;
+    const nothing = !it.quotes.length && !picks.length;
+    const pickList = this.issueQuotes().map((q) => `<button type="button" class="gd-opt${(st.picks || []).includes(q.key) ? " is-on" : ""}" data-rep-pick="${esc(q.key)}">“${esc(q.text)}”</button>`).join("");
+    const name = st.nick != null ? st.nick : (pass.name || "");
+    return `<article class="gd-rep">
+      <header class="gd-rep__mast"><span>${esc(D.issue)}</span><span class="gd-rep__name">${esc(D.masthead)}</span><span>${esc(D.est)}</span></header>
+      <p class="gd-rep__kind">${esc(D.kind)}</p>
+      <textarea class="gd-rep__headline" data-rep-headline rows="1" placeholder="${esc(D.headlinePlaceholder)}" aria-label="${esc(D.headlinePlaceholder)}" maxlength="90">${esc(st.headline != null ? st.headline : D.headline)}</textarea>
+      <div class="gd-rep__byline">${pass.photo ? `<img src="${esc(pass.photo)}" alt="" class="${pass.look === "bw" ? "is-bw" : ""}">` : ""}<span>By</span><input data-rep-nick value="${esc(name)}" placeholder="${esc(D.nickPlaceholder)}" aria-label="${esc(D.nickPlaceholder)}" maxlength="40"></div>
+      <p class="gd-note gd-rep__hint">${esc(D.hint)}</p>
+      <section class="gd-rep__sec"><h3>${esc(D.quotes)}</h3>
+        ${quotes.length ? `<ul class="gd-rep__list">${quotes.map((q) => item(q, "gd-rep__q")).join("")}</ul>` : ""}
+        ${nothing ? `<p class="gd-note">${esc(D.empty)}</p>` : ""}
+        <div class="gd-rep__pick"${nothing || st.picking ? "" : " hidden"}>${pickList}</div>
+        ${nothing ? "" : `<button type="button" class="gd-link gd-rep__more" data-rep-more="1">${esc(st.picking ? D.pickDone : D.pickMore)}</button>`}
+      </section>
+      ${it.noticed.length ? `<section class="gd-rep__sec"><h3>${esc(D.noticed)}</h3><ul class="gd-rep__list">${it.noticed.map((q) => item(q, "gd-rep__n")).join("")}</ul></section>` : ""}
+      ${it.notes.length ? `<section class="gd-rep__sec"><h3>${esc(D.notebook)}</h3><ul class="gd-rep__list">${it.notes.map((q) => item(q, "gd-rep__n")).join("")}</ul></section>` : ""}
+      <section class="gd-rep__sec gd-rep__older"><h3>${esc(D.older)}</h3>
+        <p class="gd-rep__dear">${esc(D.dear)}</p>
+        <label class="gd-write"><span>${esc(D.ask)}</span><textarea rows="3" data-rep-older>${esc(st.older || "")}</textarea></label>
+        <button type="button" class="gd-save" data-rep-keep="1"${st.olderKept ? " disabled" : ""}>${st.olderKept ? "In your Pocket Notes" : esc(D.keepNote)}</button>
+      </section>
+      <footer class="gd-rep__foot">${esc(D.footer)}</footer>
+    </article>`;
+  }
+  fitHeadline() { const h = this.page.querySelector("[data-rep-headline]"); if (h) { h.style.height = "auto"; h.style.height = h.scrollHeight + "px"; } }
+  repRefresh() { const w = this.page.querySelector("#gd-report"); if (w) { w.innerHTML = this.report(this.guide.CLOSING.report); this.fitHeadline(); } }
+
   // ---- the reader's certificate: built from their own name and one line of their own Pocket Notes
   pocketLines() { return bridge.pocketText().split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean); }
   certSection(K, pass) {
-    const lines = this.pocketLines(), name = (pass && pass.name) || "";
+    const st = this.repState(), lines = this.pocketLines(), name = (st.nick != null && st.nick) || (pass && pass.name) || "";
     return `<section class="gd-cert-wrap" id="gd-cert">
       <div class="gd-cert-ctl">
         <label class="gd-write"><span>${esc(K.namePlaceholder)}</span><input type="text" data-cert-name value="${esc(name)}" maxlength="40"></label>
@@ -322,7 +420,7 @@ export class BuildingGuide {
         <div class="st-q__a" hidden>
           ${q.a.map((t) => said(t, "gd-say gd-say--a")).join("")}
           ${q.metNote && known ? `<p class="gd-act gd-recall">${esc(q.metNote)}</p>` : ""}
-          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : q.keepText ? `<p class="gd-keep"><span>${esc(q.keepText)}</span>${this.save(q.keepText, "Keep")}</p>` : this.save(`${q.q} — “${words(q.a).join(" ")}”`)}
+          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote", q.keepBy || iv.byline)}</p>` : q.keepText ? `<p class="gd-keep"><span>${esc(q.keepText)}</span>${this.save(q.keepText, "Keep")}</p>` : this.save(`“${words(q.a).join(" ")}”`, "Keep in Pocket Notes", iv.byline)}
           ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
         </div></li>`).join("");
     return `${this.pageHead(iv.kicker)}
@@ -425,19 +523,23 @@ export class BuildingGuide {
     if (ca) {
       const a = ca.dataset.cact;
       if (a === "city") { this.closePage(); this.goCity(); }
-      else if (a === "notes") this.page.querySelector("#gd-notes").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      else if (a === "notes") this.page.querySelector("#gd-report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       else if (a === "pocket") bridge.openPocket();
+      else if (a === "report") this.page.querySelector("#gd-report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      else if (a === "cert") { const slot = this.page.querySelector(".gd-cert-slot"); if (slot.hidden) { slot.innerHTML = this.certSection(this.guide.CLOSING.cert, bridge.pass()); slot.hidden = false; } else slot.hidden = true; }
       else if (a === "cover") bridge.toCover();
       return;
     }
     if (t.closest("[data-cert-dl]")) { this.certDownload(); return; }
-    if (t.closest("[data-reflect]")) {
-      const box = this.page.querySelector("[data-reflect-box]"), txt = box.value.trim(); if (!txt) { box.focus(); return; }
-      bridge.keep(`${this.guide.CLOSING.question}\n${txt}`); const b = t.closest("[data-reflect]"); b.textContent = "In your Pocket Notes"; b.disabled = true; box.disabled = true;
-      // the new note can go straight onto the certificate
-      const sel = this.page.querySelector("[data-cert-line]");
-      if (sel) { const lines = this.pocketLines(); sel.innerHTML = `<option value="">${esc(this.guide.CLOSING.cert.none)}</option>` + lines.map((l, k) => `<option value="${k}">${esc(l.replace(/\s+/g, " ").slice(0, 90))}${l.length > 90 ? "…" : ""}</option>`).join(""); sel.value = String(lines.length - 1); this.certUpdate(); }
-      return;
+    const ri = t.closest("[data-rep-item]");
+    if (ri) { const k = ri.dataset.repItem, st = this.repState(), h = new Set(st.hide || []); h.has(k) ? h.delete(k) : h.add(k); this.repState({ hide: [...h] }); ri.classList.toggle("is-off", h.has(k)); return; }
+    const rp = t.closest("[data-rep-pick]");
+    if (rp) { const k = rp.dataset.repPick, st = this.repState(), ps = new Set(st.picks || []); ps.has(k) ? ps.delete(k) : ps.add(k); this.repState({ picks: [...ps] }); this.repRefresh(); return; }
+    if (t.closest("[data-rep-more]")) { const st = this.repState(); this.repState({ picking: !st.picking }); this.repRefresh(); return; }
+    if (t.closest("[data-rep-keep]")) {
+      const box = this.page.querySelector("[data-rep-older]"), txt = box.value.trim(); if (!txt) { box.focus(); return; }
+      bridge.keep(`${this.guide.CLOSING.report.dear}\n${txt}`); this.repState({ older: txt, olderKept: true });
+      const b = t.closest("[data-rep-keep]"); b.textContent = "In your Pocket Notes"; b.disabled = true; return;
     }
     if (t.closest("[data-night]")) {
       const night = (this.narrative.config.chapters || []).find((c) => c.time === "night");
@@ -452,7 +554,7 @@ export class BuildingGuide {
     if (wr) { const box = wr.parentNode.querySelector("textarea"), txt = box && box.value.trim(); if (!txt) { box && box.focus(); return; }
       const o = this.guide.OVERVIEW.learn.options[+wr.dataset.write]; bridge.keep(`${o.write} ${txt}\n— ${this.guide.OVERVIEW.title}`); wr.textContent = "In your Pocket Notes"; wr.disabled = true; box.disabled = true; return; }
     const save = t.closest("[data-save]");
-    if (save) { bridge.keep(`${save.dataset.save}\n— ${this.guide.OVERVIEW.title}`); save.textContent = "In your Pocket Notes"; save.disabled = true; return; }
+    if (save) { bridge.keep(`${save.dataset.save}\n— ${save.dataset.by || this.guide.OVERVIEW.title}`); save.textContent = "In your Pocket Notes"; save.disabled = true; return; }
     const nav = t.closest("[data-nav]");
     if (nav) {
       const to = nav.dataset.nav;

@@ -164,7 +164,7 @@ export const SPACES = {
 
 const M = "Maya", E = "Eleanor", D = "Daniel";
 export const INTERVIEW = {
-  kicker: "Bathhouse · Meet the Regulars", title: "Love, Life & a Very Bad Hand of Cards",
+  kicker: "Bathhouse · Meet the Regulars", title: "Love, Life & a Very Bad Hand of Cards", byline: "A regular at the Bathhouse",
   character: "Maya · Eleanor · Daniel", age: "The regulars", image: "bathhouse_regulars", who: "At the card table",
   visit: "Sat down with the regulars at the card table", complete: "bathhouse",
   setting: [
@@ -220,13 +220,13 @@ export const INTERVIEW = {
       { who: M, say: ["Good for your memory. Good for your circulation. Good for whatever else.", "Sometimes I just want to play cards."] },
       { who: D, say: "And win." },
       { who: M, say: "Obviously." }],
-      keep: "Does there have to be another reason?" },
+      keep: "Does there have to be another reason?", keepBy: "Daniel, age 74" },
     { q: "What do you wish younger people understood about getting older?", a: [
       { who: M, say: "You don't stop being yourself." },
       { who: E, say: ["You might change your mind about some things.", "You might become a completely different person in other ways.", "But you're still allowed to want things."] },
       { who: D, say: "And you're still allowed to be ridiculous." },
       { who: M, say: "Especially that." }],
-      keep: "You don't stop being yourself." }
+      keep: "You don't stop being yourself.", keepBy: "Maya, age 71" }
   ],
   closing: [
     { who: E, say: "Anyway, are we going to finish this game?" },

@@ -214,7 +214,9 @@ export class BuildingGuide {
       <header class="gd-end__mast"><p class="gd-end__name">${esc(C.masthead)}</p><p class="gd-end__issue">${esc(C.issue)}</p></header>
       <h1 class="gd-end__head">${esc(C.headline)}</h1>
       <p class="gd-kicker">${esc(C.kicker)}</p>
-      <div class="gd-end__body">${paras(C.text)}<p class="gd-end__last">${esc(C.last)}</p></div>
+      <div class="gd-end__body gd-end__body--letter">${paras(C.text)}
+        ${C.last ? `<p class="gd-end__last">${esc(C.last)}</p>` : ""}
+        ${C.sign ? `<p class="gd-letter__close">${esc(C.close)}</p><p class="gd-letter__sign">${esc(C.sign)}</p>` : ""}</div>
       <section class="gd-end__notes" id="gd-notes"><h2 class="gd-end__h">${esc(C.notesTitle)}</h2>
         ${passHtml}
         ${pocket ? `<div class="gd-pocket">${esc(pocket)}</div>` : ""}
@@ -224,8 +226,6 @@ export class BuildingGuide {
         <label class="gd-write gd-end__q"><span>${esc(C.question)}</span><textarea rows="4" data-reflect-box="1"></textarea></label>
         <button type="button" class="gd-save" data-reflect="1">Keep in Pocket Notes</button>
       </section>
-      ${C.letter ? `<section class="gd-letter"><h2 class="gd-letter__title">${esc(C.letter.title)}</h2>${paras(C.letter.lines)}
-        <p class="gd-letter__close">${esc(C.letter.close)}</p><p class="gd-letter__sign">${esc(C.letter.sign)}</p></section>` : ""}
       <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
         <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
         <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>

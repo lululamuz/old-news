@@ -62,47 +62,21 @@ export const MOMENT = {
 };
 
 export const CLOSING = {
-  masthead: "OLD NEWS", issue: "Issue No. 001", headline: "Back in my day...",
+  // the final editorial: the editor's own sign-off, verbatim
+  masthead: "OLD NEWS", issue: "Issue No. 001", headline: "OLD NEWS, GOOD NEWS!",
   kicker: "Final editorial",
   text: [
-    "There was a time when growing older meant watching the world around you gradually become smaller.",
-    "Your home might no longer accommodate you.",
-    "Your health might determine how far you could travel.",
-    "Your financial circumstances might determine the support you received.",
-    "Your relationships might determine whether you had someone to rely on.",
-    "Even the things you loved — music, fashion, learning, romance, a good night out — could become things you were expected to leave behind.",
-    "None of these experiences were inevitable consequences of growing older.",
-    "Many were consequences of the way society had been designed.",
-    "Today, people still grow old.",
-    "They still experience illness, grief, loneliness, uncertainty and change.",
-    "We have not eliminated the difficulties of being human.",
-    "But we no longer accept that growing older should automatically mean losing access to the world.",
-    "A joyful life does not look the same for everyone.",
-    "For one person, it is a quiet afternoon at home.",
-    "For another, it is cooking for strangers, learning something new, falling in love or dancing until late at night.",
-    "And sometimes, it is simply having the freedom to do nothing at all.",
-    "The future we have built is not a world without aging.",
-    "It is a world in which aging does not take away the possibility of living on your own terms.",
-    "After all, older people are not a separate kind of person.",
-    "They are who we may all become."
+    "Well, look at you! A little nosier than when we first met, I hope.",
+    "So, what did you find? People falling in love at seventy? Grandparents gaming? A seventy-five-year-old DJ?",
+    "Pretty ordinary stuff, if you ask me.",
+    "And that's the good news! A joyful old age is finally no longer a matter of luck.",
+    "Of course, there's no single way to grow old. Some of us want to dance all night. Some of us would much rather be in bed by nine.",
+    "Both sound pretty wonderful to me.",
+    "After all, growing old is just another part of growing up."
   ],
-  last: "Perhaps the extraordinary thing about life today is how ordinary all of this has become.",
+  close: "Until next time,", sign: "Na Zhuomalamu Lulu",
   notesTitle: "Your field notes",
   question: "What would you like growing older to feel like?",
-  // the editor's sign-off, verbatim from the editor, before the last line
-  letter: {
-    title: "OLD NEWS, GOOD NEWS!",
-    lines: [
-      "Well, look at you! A little nosier than when we first met, I hope.",
-      "So, what did you find? People falling in love at seventy? Grandparents gaming? A seventy-five-year-old DJ?",
-      "Pretty ordinary stuff, if you ask me.",
-      "And that's the good news! A joyful old age is finally no longer a matter of luck.",
-      "Of course, there's no single way to grow old. Some of us want to dance all night. Some of us would much rather be in bed by nine.",
-      "Both sound pretty wonderful to me.",
-      "After all, growing old is just another part of growing up."
-    ],
-    close: "Until next time,", sign: "Na Zhuomalamu Lulu"
-  },
   final: { line: "See you when we're older!", masthead: "OLD NEWS", issue: "Issue No. 001", est: "Est. 2060" },
   nav: [{ label: "Return to the city", act: "city" }, { label: "Revisit your field notes", act: "notes" }, { label: "Back to the cover", act: "cover" }]
 };

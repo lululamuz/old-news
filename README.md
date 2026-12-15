@@ -330,7 +330,7 @@ The garden guide is open at any time of day; the next-morning chapter still lead
 *Another ordinary morning*, one space (`garden-beds`: four topics and a quote), the kindergarten and care home next
 door. **Take a moment.** opens a photographic sequence (garden → infant's eye → crossfade → older person's eye, lines
 added step by step; manual Continue, opacity only, no motion under `prefers-reduced-motion`), ending with
-*Continue exploring* / *Finish your field visit*. The closing editorial (masthead, *Back in my day...*), then **Your
+*Continue exploring* / *Finish your field visit*. The closing editorial (masthead; the editor's letter *OLD NEWS, GOOD NEWS!*, signed Na Zhuomalamu Lulu), then **Your
 field notes**, read from what the reader actually saved — press pass (identity), Pocket Notes, Field Records — or an
 empty notebook; one optional question whose answer goes to Pocket Notes; then *See you when we're older.* with Return
 to the city / Revisit your field notes / Back to the cover (in the magazine). Finishing marks the `garden` encounter

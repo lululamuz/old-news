@@ -413,3 +413,7 @@ body.is-encounter .layers { display: none; }
 .gd-letter__close { margin-top: 22px !important; font-style: italic !important; }
 .gd-letter__sign { margin: 0 !important; font: italic 400 30px/1.1 Georgia, serif !important; color: var(--gd-pink-ink, #D10068); }
 .gd-letter + .gd-end__final { margin-top: 4vh; }
+.gd-end__body--letter { columns: auto; max-width: 640px; }
+.gd-end__body--letter p { font-size: 19px; }
+.gd-end__body--letter .gd-letter__close { margin-top: 26px; font-style: italic; }
+.gd-end__body--letter .gd-letter__sign { margin: 0; font: italic 400 32px/1.1 Georgia, serif; color: var(--gd-pink-ink, #D10068); }

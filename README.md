@@ -304,3 +304,13 @@ Location `exchange-hub` (first floor of the mall) opens its overview: *Knowledge
 interview (seven questions, any order). Opening the interview stores `"mentor"` in localStorage `oldnews.met.v1`;
 After Hours can read it to acknowledge an earlier meeting, and must work without it. Photographs:
 `exchange_workshop`, `exchange_digital`, `exchange_mentor` (the mentor photo is the character reference for After Hours).
+
+### Bathhouse — a guide beside the bathhouse model (`city3d/js/guides/bathhouse.js`)
+Selecting the bathhouse shows *Nothing to do. Nowhere else to be.*, six places and two expandable sections (*The Art
+of Doing Nothing*, *Pleasure Is Part of Public Life*). Existing locations are renamed to the brief: `bath-pools`
+(Bathing & Thermal Rooms), `bath-lounge` (Social Lounge), `bath-upper` (Massage & Relaxation); three camera views onto
+the lounge's own corners: `bath-gaming`, `bath-dining`, `bath-regulars`. The PC gaming room is described, not
+modelled. *Meet the Regulars* is a group conversation (`{ who, say }` lines; Maya, Eleanor, Daniel), eight questions
+in any order, closing with "I'll stay a little longer" / "I'll keep exploring". Photographs: `bathhouse_overview`,
+`bathhouse_lounge` (also used for the dining area), `bathhouse_gaming`; still to come: `bathhouse_thermal`,
+`bathhouse_relaxation`, `bathhouse_regulars`.

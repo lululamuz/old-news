@@ -18,26 +18,6 @@ const system = (about) => `${T("SYSTEM EXPLANATION")}. ${about}`;
 export const STORIES = {
 
 
-  bathhouse: {
-    title: "Bathhouse", kicker: "Public baths",
-    main: P("BATHHOUSE · WIDE SHOT UNDER THE GLASS ROOF"),
-    hotspots: [
-      { x: 0.35, y: 0.6, label: "The warm pool", text: `${T("DETAIL")}. Step-free entry, handrails, a lift chair for whoever wants it.` },
-      { x: 0.72, y: 0.48, label: "The rest room", text: `${T("DETAIL")}. Loungers, tea, conversation or silence.` }
-    ],
-    intro: T("INTRO"), brief: "Rest, social life, physical ease, intimacy without stigma, ageing with pleasure and comfort.",
-    voice: { label: P("REGULAR PORTRAIT"), name: "Regular — name to come", role: "Comes every Tuesday", quote: "QUOTE PLACEHOLDER — on warmth, and on bodies." },
-    ask: [
-      { q: "Is this mainly for health or for socializing?", a: answer("Both; most people would say both.") },
-      { q: "Who comes here?", a: answer("Everyone, of every age and body.") },
-      { q: "What makes this different from older models of elder care?", a: answer("Pleasure and comfort, not treatment; nobody is a patient here."), photo: P("DETAIL / OBJECT · TOWELS AND TEA") },
-      { q: "Why is bathing still important?", a: answer("Touch, warmth, ritual, being among others.") }
-    ],
-    explore: [{ label: "The changing rooms", text: `${T("SPACE")}. Private cubicles, benches, room to take your time.` }],
-    cards: [{ title: "How the baths are run", text: system("A public bath: free to enter, staff on hand, water heated by the district heat loop.") }],
-    gallery: [P("STEAM"), P("THE CAFÉ")]
-  },
-
   afterhours: {
     title: "After Hours", kicker: "Listening bar · after dark",
     main: P("AFTER HOURS · NIGHT INTERIOR"),

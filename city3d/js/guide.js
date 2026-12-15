@@ -7,8 +7,14 @@
 import { bridge } from "./bridge.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const said = (o, cls = "gd-say") => typeof o === "string" ? `<p class="${cls}">“${esc(o)}”</p>` : o.act ? `<p class="gd-act">${esc(o.act)}</p>` : `<p class="${cls}">“${esc(o.say)}”</p>`;
-const words = (list) => list.map((o) => typeof o === "string" ? o : o.say || "").filter(Boolean);
+// a line: "text" | { say } | { act } | { who, say: "text" | ["text", …] } (a group conversation: the name before the lines)
+const said = (o, cls = "gd-say") => {
+  if (typeof o === "string") return `<p class="${cls}">“${esc(o)}”</p>`;
+  if (o.act) return `<p class="gd-act">${esc(o.act)}</p>`;
+  const lines = [].concat(o.say).map((t) => `<p class="${cls}">“${esc(t)}”</p>`).join("");
+  return o.who ? `<div class="gd-line"><span class="gd-who">${esc(o.who)}</span>${lines}</div>` : lines;
+};
+const words = (list) => list.flatMap((o) => typeof o === "string" ? [o] : o.say ? [].concat(o.say).map((t) => (o.who ? `${o.who}: ${t}` : t)) : []).filter(Boolean);
 const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
 
 export class BuildingGuide {
@@ -105,6 +111,7 @@ export class BuildingGuide {
       <h2 class="gd-title gd-title--space">${esc(s.title)}</h2>
       ${this.img(s.image, "gd-photo--wide")}
       ${paras(s.intro, "gd-p")}
+      ${s.scene ? `<div class="gd-scene">${s.scene.map((o) => said(o)).join("")}</div>` : ""}
       ${s.action ? `<button type="button" class="gd-cta" ${s.action.go ? `data-go="${s.action.go}"` : `data-open="${s.action.open}"`}>${esc(s.action.label)} <span aria-hidden="true">→</span></button>` : ""}
       ${topics ? `<h3 class="gd-h">${esc(s.topicsTitle || "Explore")}</h3>${s.note ? `<p class="gd-note">${esc(s.note)}</p>` : ""}<ul class="gd-topics">${topics}</ul>` : ""}
       ${s.shelf ? `<h3 class="gd-h">${esc(s.shelf.title)}</h3><ul class="gd-shelf">${s.shelf.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -149,7 +156,7 @@ export class BuildingGuide {
       <li class="st-q"><button type="button" class="st-q__btn" data-q="${k}" aria-expanded="false"><span>${esc(q.q)}</span><i aria-hidden="true">+</i></button>
         <div class="st-q__a" hidden>
           ${q.a.map((t) => said(t, "gd-say gd-say--a")).join("")}
-          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : this.save(`${q.q} — “${words(q.a).join(" ")}”`)}
+          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : q.keepText ? `<p class="gd-keep"><span>${esc(q.keepText)}</span>${this.save(q.keepText, "Keep")}</p>` : this.save(`${q.q} — “${words(q.a).join(" ")}”`)}
           ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
         </div></li>`).join("");
     return `${this.pageHead(iv.kicker)}
@@ -159,11 +166,14 @@ export class BuildingGuide {
         <div class="st-iv__text">
           <p class="st-label">${esc(iv.character)} · ${esc(iv.age)}</p>
           ${paras(iv.setting, "st-setting")}
+          ${iv.cast ? `<ul class="gd-cast">${iv.cast.map((c) => `<li><p class="gd-cast__name">${esc(c.name)} <small>${esc(c.age)}</small></p>${paras(c.text)}</li>`).join("")}</ul>` : ""}
           <div class="gd-opening"><span class="st-who">${esc(iv.who || "Resident")}</span>${lines}</div>
           <h2 class="st-h">What would you like to ask?</h2>
           <ol class="st-qs">${qs}</ol>
           <div class="gd-closing" hidden><span class="st-who">${esc(iv.who || "Resident")}</span>${iv.closing.map((t) => said(t)).join("")}
-            <div class="gd-links">${(iv.closingLinks || [{ label: "Look around the building", nav: "building" }, { label: "Back to the city", nav: "city" }]).map((l) => `<button type="button" class="gd-link" data-nav="${l.nav}">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div></div>
+            ${iv.choices ? `<div class="gd-links gd-choices">${iv.choices.map((c, k) => `<button type="button" class="gd-link" ${c.nav ? `data-nav="${c.nav}"` : `data-choice="${k}"`}>${esc(c.label)}</button>`).join("")}</div>
+              ${iv.choices.map((c, k) => c.reveal ? `<div class="gd-reveal" data-reveal="${k}" hidden>${c.reveal.map((o) => said(o)).join("")}</div>` : "").join("")}` : ""}
+            <div class="gd-links">${(iv.choices ? [{ label: "Back to the city", nav: "city" }] : iv.closingLinks || [{ label: "Look around the building", nav: "building" }, { label: "Back to the city", nav: "city" }]).map((l) => `<button type="button" class="gd-link" data-nav="${l.nav}">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div></div>
         </div>
       </div>
       ${this.homeDesign()}`;
@@ -242,6 +252,8 @@ export class BuildingGuide {
 
   onClick(e) {
     const t = e.target;
+    const ch = t.closest("[data-choice]");
+    if (ch) { const r = this.page.querySelector(`[data-reveal="${ch.dataset.choice}"]`); if (r) r.hidden = false; ch.disabled = true; ch.classList.add("is-on"); return; }
     const opt = t.closest("[data-learn]");
     if (opt) { const on = opt.getAttribute("aria-pressed") !== "true"; opt.setAttribute("aria-pressed", String(on)); opt.classList.toggle("is-on", on);
       const a = this.panel.querySelector(`[data-learn-a="${opt.dataset.learn}"]`); if (a) a.hidden = !on; return; }

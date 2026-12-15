@@ -99,13 +99,20 @@ export const config = {
     { id: "mall-top", place: "exchange", name: "Food hall", floor: "Second floor", blurb: "Counters from everywhere and tables under the skylight.",
       anchor: [8, 11.6, 4], view: { position: [16, 12.4, 38], target: [4, 10.2, 8] }, hit: [44, 4.4, 26], hitAt: [0, 11, 4] },
     // Bathhouse (local)
-    { id: "bath-lounge", place: "bathhouse", name: "Heated lounge", floor: "Ground floor", encounter: "bathhouse",
+    { id: "bath-lounge", place: "bathhouse", name: "Social Lounge", floor: "Ground floor", encounter: "bathhouse",
       blurb: "Warm floors and mats, people talking, sleeping, playing cards, eating eggs from the kiln.",
       anchor: [8, 2.4, 6], view: { position: [20, 9, 34], target: [8, 1.2, 6] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
-    { id: "bath-pools", place: "bathhouse", name: "Baths", floor: "Ground floor", blurb: "Hot, warm and cold pools, washing stations and two clay saunas.",
+    { id: "bath-pools", place: "bathhouse", name: "Bathing & Thermal Rooms", floor: "Ground floor", blurb: "Hot, warm and cold pools, washing stations and two clay saunas.",
       anchor: [-12, 2.2, 4], view: { position: [-2, 9, 32], target: [-12, 0.8, 4] }, hit: [24, 4.5, 22], hitAt: [-13, 2.4, 11] },
-    { id: "bath-upper", place: "bathhouse", name: "Rest floor", floor: "First floor", blurb: "Reading tables, reclining chairs and quiet sleeping rooms.",
+    { id: "bath-upper", place: "bathhouse", name: "Massage & Relaxation", floor: "First floor", blurb: "Reading tables, reclining chairs and quiet sleeping rooms.",
       anchor: [0, 6.4, -8], view: { position: [12, 14, 22], target: [0, 5.4, -10] }, hit: [50, 4, 22], hitAt: [0, 6.6, -11] },
+    // Bathhouse: three camera views onto corners of the lounge (js/guides/bathhouse.js); no pins of their own
+    { id: "bath-gaming", place: "bathhouse", name: "Gaming Room", floor: "Ground floor · dry side", hidden: true,
+      anchor: [19, 1.4, 11], view: { position: [24, 6, 28], target: [19, 1.0, 11] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
+    { id: "bath-dining", place: "bathhouse", name: "Dining Area", floor: "Ground floor · dry side", hidden: true,
+      anchor: [12, 1.4, 14], view: { position: [9, 6.5, 30], target: [12, 1.0, 14] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
+    { id: "bath-regulars", place: "bathhouse", name: "Meet the Regulars", floor: "The card tables", hidden: true,
+      anchor: [19.7, 1.4, 4], view: { position: [23, 5.5, 16], target: [19.7, 1.0, 4] }, hit: [24, 4.5, 22], hitAt: [13, 2.4, 11] },
     // After Hours (local)
     { id: "listening-bar", place: "afterhours", name: "Listening bar", floor: "Ground floor", encounter: "afterhours",
       blurb: "A walnut bar, a wall of records and two big speakers. Conversation at speaking volume.",

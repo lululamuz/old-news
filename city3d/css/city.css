@@ -338,3 +338,17 @@ body.is-encounter .layers { display: none; }
 .gd-shelf { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid #171313; }
 .gd-shelf li { padding: 9px 2px 9px 22px; border-bottom: 1px solid #171313; font: italic 400 16px/1.35 Georgia, serif; position: relative; }
 .gd-shelf li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 8px; height: 12px; background: var(--gd-pink); }
+/* group conversations (Bathhouse): the speaker's name before their lines; the cast; a small scene in a space */
+.gd-line { margin: 0 0 10px; }
+.gd-line .gd-say { margin-bottom: 4px; }
+.gd-who { display: block; margin: 0 0 2px; font: 700 10.5px/1.2 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gd-blue, #3155ff); }
+.guide-page .st-q__a .gd-line .gd-who { color: var(--gd-pink-ink, #D10068); }
+.gd-cast { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 18px; padding: 0; }
+.gd-cast li { padding: 10px 12px; background: #fff; border-top: 3px solid var(--gd-pink, #FF007D); font-size: 13.5px; line-height: 1.4; }
+.gd-cast li p { margin: 0 0 4px; }
+.gd-cast__name { font: 400 22px/1 "Anton", sans-serif !important; text-transform: uppercase; margin-bottom: 6px !important; }
+.gd-cast__name small { font: 700 10px/1 "DM Sans", sans-serif; letter-spacing: .1em; color: var(--gd-pink-ink, #D10068); vertical-align: middle; }
+.gd-scene { margin: 10px 0 12px; padding: 10px 14px; border-left: 3px solid var(--gd-pink, #FF007D); background: #fff; }
+.gd-scene .gd-say { font-size: 19px; color: var(--gd-pink-ink, #D10068); margin-bottom: 4px; }
+.gd-choices .gd-link.is-on { background: var(--gd-pink, #FF007D); border-color: var(--gd-pink, #FF007D); color: #fff; }
+.gd-reveal { margin-top: 12px; animation: st-in .3s ease both; }

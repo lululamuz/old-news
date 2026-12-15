@@ -102,19 +102,7 @@ export const CLOSING = {
     empty: "Nothing saved along the way? Choose a line or two from the issue — or skip it.",
     pickMore: "Add a line from the issue", pickDone: "Done",
     hint: "Click a line to leave it out. Everything here comes from what you saved.",
-    download: "Download my field report", keepNote: "Keep in Pocket Notes"
-  },
-  // the reader's certificate (optional, after the field report): their name and one line of their own Pocket Notes
-  cert: {
-    title: "Certificate of Field Reporting",
-    lead: "This is to certify that",
-    body: "has reported from the city of 2060 for OLD NEWS, Issue No. 001.",
-    from: "From their Pocket Notes",
-    sign: "Na Zhuomalamu Lulu", role: "Editor", filed: "Filed · 2060",
-    namePlaceholder: "Your name",
-    pick: "Choose a line from your Pocket Notes for your certificate",
-    none: "No line — just my name",
-    download: "Download certificate"
+    save: "Save my field report", saveNote: "Saved as an image on your device. Nothing is uploaded.", keepNote: "Keep in Pocket Notes"
   },
   final: { line: "See you when we're older!", masthead: "OLD NEWS", issue: "Issue No. 001", est: "Est. 2060" },
   nav: [{ label: "Return to the city", act: "city" }, { label: "Revisit your field notes", act: "notes" }, { label: "Back to the cover", act: "cover" }]

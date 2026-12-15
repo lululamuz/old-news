@@ -361,5 +361,5 @@ uploaded.
   Report**, built from their own Pocket Notes: *Words worth keeping* (saved quotes, with who said them), *Things I
   noticed* (saved discoveries), *From my notebook* (their own lines); an editable headline and byline (press-pass
   photo); click a line to leave it out; with nothing saved, one or two lines can be picked from the issue, or skipped;
-  *Dear older me* (kept in Pocket Notes). Report state: localStorage `oldnews.report.v1`. Then the editor's letter,
-  the optional certificate, and *See you when we're older!*
+  *Dear older me* (kept in Pocket Notes). Report state: localStorage `oldnews.report.v1`. **Save my field report** draws the page (without the lines left out) on a canvas and saves a PNG;
+  nothing is uploaded. Then the editor's letter and *See you when we're older!* (the certificate was removed)

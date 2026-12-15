@@ -28,7 +28,6 @@ export class BuildingGuide {
     this.panel.addEventListener("click", (e) => this.onClick(e));
     this.page.addEventListener("click", (e) => this.onClick(e));
     this.page.addEventListener("input", (e) => {
-      if (e.target.closest("[data-cert-name],[data-cert-line]")) this.certUpdate();
       if (e.target.matches("[data-rep-headline]")) { this.repState({ headline: e.target.value }); this.fitHeadline(); }
       if (e.target.matches("[data-rep-nick]")) this.repState({ nick: e.target.value });
       if (e.target.matches("[data-rep-older]")) this.repState({ older: e.target.value, olderKept: false });
@@ -259,7 +258,6 @@ export class BuildingGuide {
         ${C.last ? `<p class="gd-end__last">${esc(C.last)}</p>` : ""}
         ${C.sign ? `<p class="gd-letter__close">${esc(C.close)}</p><p class="gd-letter__sign">${esc(C.sign)}</p>` : ""}</div>
       ${bridge.embedded ? `<p><button type="button" class="gd-link" data-cact="pocket">Open the Pocket <span aria-hidden="true">→</span></button></p>` : ""}
-      ${C.cert ? `<p class="gd-cert-open"><button type="button" class="gd-link" data-cact="cert">${esc(C.cert.title)} <span aria-hidden="true">+</span></button></p><div class="gd-cert-slot" hidden></div>` : ""}
       <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
         <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
         <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>
@@ -327,82 +325,73 @@ export class BuildingGuide {
         <button type="button" class="gd-save" data-rep-keep="1"${st.olderKept ? " disabled" : ""}>${st.olderKept ? "In your Pocket Notes" : esc(D.keepNote)}</button>
       </section>
       <footer class="gd-rep__foot">${esc(D.footer)}</footer>
-    </article>`;
+    </article>
+    <p class="gd-rep__save"><button type="button" class="gd-cta" data-rep-save="1">${esc(D.save)} <span aria-hidden="true">↓</span></button><small>${esc(D.saveNote)}</small></p>`;
   }
   fitHeadline() { const h = this.page.querySelector("[data-rep-headline]"); if (h) { h.style.height = "auto"; h.style.height = h.scrollHeight + "px"; } }
   repRefresh() { const w = this.page.querySelector("#gd-report"); if (w) { w.innerHTML = this.report(this.guide.CLOSING.report); this.fitHeadline(); } }
 
-  // ---- the reader's certificate: built from their own name and one line of their own Pocket Notes
-  pocketLines() { return bridge.pocketText().split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean); }
-  certSection(K, pass) {
-    const st = this.repState(), lines = this.pocketLines(), name = (st.nick != null && st.nick) || (pass && pass.name) || "";
-    return `<section class="gd-cert-wrap" id="gd-cert">
-      <div class="gd-cert-ctl">
-        <label class="gd-write"><span>${esc(K.namePlaceholder)}</span><input type="text" data-cert-name value="${esc(name)}" maxlength="40"></label>
-        <label class="gd-write"><span>${esc(K.pick)}</span><select data-cert-line>
-          <option value="">${esc(K.none)}</option>
-          ${lines.map((t, k) => `<option value="${k}"${k === lines.length - 1 ? " selected" : ""}>${esc(t.replace(/\s+/g, " ").slice(0, 90))}${t.length > 90 ? "…" : ""}</option>`).join("")}
-        </select></label>
-      </div>
-      <div class="gd-cert" data-cert>${this.certInner(K, pass, name, lines[lines.length - 1] || "")}</div>
-      <button type="button" class="gd-cta" data-cert-dl="1">${esc(K.download)} <span aria-hidden="true">↓</span></button>
-    </section>`;
-  }
-  certInner(K, pass, name, line) {
-    return `<div class="gd-cert__top"><span>OLD NEWS</span><span>Issue No. 001 · Est. 2060</span></div>
-      <p class="gd-cert__title">${esc(K.title)}</p>
-      ${pass && pass.photo ? `<img class="gd-cert__photo${pass.look === "bw" ? " is-bw" : ""}" src="${esc(pass.photo)}" alt="">` : ""}
-      <p class="gd-cert__lead">${esc(K.lead)}</p>
-      <p class="gd-cert__name">${esc(name || "—")}</p>
-      <p class="gd-cert__body">${esc(K.body)}</p>
-      ${line ? `<p class="gd-cert__from">${esc(K.from)}</p><blockquote class="gd-cert__quote">${esc(line)}</blockquote>` : ""}
-      <div class="gd-cert__foot"><span class="gd-cert__sign">${esc(K.sign)}<small>${esc(K.role)}</small></span><span class="gd-cert__stamp">${esc(K.filed)}</span></div>`;
-  }
-  certUpdate() {
-    const K = this.guide.CLOSING.cert, box = this.page.querySelector("[data-cert]"); if (!box) return;
-    const name = this.page.querySelector("[data-cert-name]").value.trim(), sel = this.page.querySelector("[data-cert-line]").value;
-    const lines = this.pocketLines(), line = sel === "" ? "" : lines[+sel] || "";
-    box.innerHTML = this.certInner(K, bridge.pass(), name, line);
-    return { name, line };
-  }
-  // drawn locally on a canvas; nothing leaves the reader's browser
-  async certDownload() {
-    const K = this.guide.CLOSING.cert, { name, line } = this.certUpdate(), pass = bridge.pass();
-    try { await document.fonts.ready; } catch (e) {}
-    const W = 1600, H = 1130, c = document.createElement("canvas"); c.width = W; c.height = H;
-    const x = c.getContext("2d"), pink = "#FF007D", ink = "#171313";
-    x.fillStyle = "#f7f3ea"; x.fillRect(0, 0, W, H);
-    const star = (cx, cy, r, rot, col) => { x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.42 : r, a = rot - Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fillStyle = col; x.fill(); };
-    [[90, 100, 34, .2, "#FF5AA8"], [1500, 120, 22, -.3, "#FFB3D6"], [140, 1010, 18, .4, "#FFB3D6"], [1470, 990, 40, .1, "#FF8CC4"], [260, 70, 10, 0, pink], [1350, 70, 9, .5, pink], [1540, 860, 12, .2, pink], [70, 860, 9, -.2, pink]].forEach((s) => star(...s));
-    x.strokeStyle = ink; x.lineWidth = 4; x.strokeRect(50, 50, W - 100, H - 100);
-    x.strokeStyle = pink; x.lineWidth = 2; x.strokeRect(66, 66, W - 132, H - 132);
-    x.fillStyle = ink; x.textBaseline = "alphabetic";
-    x.font = '400 64px "Anton", sans-serif'; x.textAlign = "left"; x.fillText("OLD NEWS", 120, 175);
-    x.font = '700 22px "DM Sans", sans-serif'; x.textAlign = "right"; x.fillText("ISSUE NO. 001 · EST. 2060", W - 120, 172);
-    x.fillRect(120, 195, W - 240, 4);
-    x.textAlign = "center"; x.fillStyle = pink; x.font = '400 78px "Anton", sans-serif'; x.fillText(K.title.toUpperCase(), W / 2, 315);
-    x.fillStyle = ink; x.font = 'italic 400 34px Georgia, serif'; x.fillText(K.lead, W / 2, 400);
-    x.font = '400 96px "Anton", sans-serif'; x.fillText((name || "—").toUpperCase(), W / 2, 510);
-    x.fillRect(W / 2 - 360, 530, 720, 2);
-    x.font = '400 32px Georgia, serif'; x.fillText(K.body, W / 2, 590);
-    let y = 660;
-    if (line) {
-      x.fillStyle = pink; x.font = '700 20px "DM Sans", sans-serif'; x.fillText(K.from.toUpperCase(), W / 2, y); y += 50;
-      x.fillStyle = ink; x.font = 'italic 400 34px Georgia, serif';
-      const words = line.replace(/\s+/g, " ").split(" "), rows = []; let cur = "";
-      for (const w of words) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > 1080 && cur) { rows.push(cur); cur = w; } else cur = t; }
-      if (cur) rows.push(cur);
-      rows.slice(0, 5).forEach((r, i) => { x.fillText(i === 4 && rows.length > 5 ? r + " …" : r, W / 2, y + i * 46); });
+  // ---- save the reader's page as an image, drawn locally on a canvas (nothing is uploaded)
+  async reportSave() {
+    const D = this.guide.CLOSING.report, st = this.repState(), pass = bridge.pass() || {}, it = this.pocketItems(), hide = new Set(st.hide || []);
+    const picks = this.issueQuotes().filter((q) => (st.picks || []).includes(q.key));
+    const quotes = [...it.quotes, ...picks.filter((q) => !it.quotes.some((x) => x.key === q.key))].filter((q) => !hide.has(q.key));
+    const noticed = it.noticed.filter((q) => !hide.has(q.key)), notes = it.notes.filter((q) => !hide.has(q.key));
+    const headline = (st.headline != null ? st.headline : D.headline).trim() || D.headline, name = (st.nick != null ? st.nick : pass.name || "").trim();
+    const older = (this.page.querySelector("[data-rep-older]") || {}).value || st.older || "";
+    try { await Promise.all(['400 40px "Anton"', '700 20px "DM Sans"', 'italic 400 20px Georgia'].map((f) => document.fonts.load(f))); } catch (e) {}
+    let photo = null;
+    if (pass.photo) photo = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = pass.photo; });
+
+    const W = 1240, M = 90, IN = W - 2 * M, c = document.createElement("canvas"); c.width = W; c.height = 7000;
+    const x = c.getContext("2d"), pink = "#FF007D", pinkInk = "#D10068", ink = "#171313", grey = "#6d665a";
+    x.fillStyle = "#fffdf8"; x.fillRect(0, 0, W, c.height);
+    const wrap = (text, font, maxW) => { x.font = font; const out = []; for (const para of String(text).split("\n")) { let cur = ""; for (const w of para.split(/\s+/)) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } out.push(cur); } return out; };
+    const lines = (text, font, size, lh, color, align = "left", maxW = IN, x0 = M) => { const ls = wrap(text, font, maxW); x.fillStyle = color; x.font = font; x.textAlign = align; const ax = align === "center" ? W / 2 : x0; ls.forEach((l, i) => x.fillText(l, ax, y + size + i * lh)); y += size + (ls.length - 1) * lh; };
+    const rule = (h = 3) => { x.fillStyle = ink; x.fillRect(M, y, IN, h); };
+    let y = 70;
+    // masthead
+    x.fillStyle = ink; x.font = '400 150px "Anton", sans-serif'; x.textAlign = "center"; x.fillText(D.masthead, W / 2, y + 140);
+    x.font = '700 18px "DM Sans", sans-serif'; x.textAlign = "left"; x.fillText(D.issue.toUpperCase(), M, y + 136); x.textAlign = "right"; x.fillText(D.est.toUpperCase(), W - M, y + 136);
+    y += 158; rule(4); y += 26;
+    lines(D.kind.toUpperCase(), '700 20px "DM Sans", sans-serif', 20, 26, pinkInk, "center"); y += 26;
+    lines(headline.toUpperCase(), '400 88px "Anton", sans-serif', 88, 96, ink, "center"); y += 34;
+    // byline
+    const by = name ? `By ${name}` : "";
+    if (photo || by) {
+      x.font = 'italic 400 30px Georgia, serif'; const bw = by ? x.measureText(by).width : 0, pw = photo ? 76 : 0, gap = photo && by ? 20 : 0, sx = (W - (pw + gap + bw)) / 2;
+      if (photo) { x.save(); if (pass.look === "bw") x.filter = "grayscale(1)"; x.drawImage(photo, sx, y, 76, 95); x.restore(); x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(sx, y, 76, 95); }
+      if (by) { x.fillStyle = ink; x.textAlign = "left"; x.fillText(by, sx + pw + gap, y + (photo ? 58 : 30)); }
+      y += photo ? 95 : 34;
     }
-    x.textAlign = "left"; x.fillStyle = pink; x.font = 'italic 400 44px Georgia, serif'; x.fillText(K.sign, 150, H - 150);
-    x.fillStyle = ink; x.font = '700 18px "DM Sans", sans-serif'; x.fillText(K.role.toUpperCase(), 150, H - 115);
-    x.save(); x.translate(W - 260, H - 175); x.rotate(-0.18); x.strokeStyle = pink; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.stroke();
-    x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 78, 0, Math.PI * 2); x.stroke(); x.fillStyle = pink; x.textAlign = "center"; x.font = '400 40px "Anton", sans-serif'; x.fillText("FILED", 0, 6); x.font = '700 18px "DM Sans", sans-serif'; x.fillText("2060", 0, 38); x.restore();
-    if (pass && pass.photo) {
-      await new Promise((res) => { const im = new Image(); im.onload = () => { x.save(); if (pass.look === "bw") x.filter = "grayscale(1)"; x.drawImage(im, W - 300, 380, 150, 188); x.restore(); x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(W - 300, 380, 150, 188); res(); }; im.onerror = res; im.src = pass.photo; });
+    y += 24; rule(1); y += 14;
+    const section = (title) => { y += 40; lines(title.toUpperCase(), '400 42px "Anton", sans-serif', 42, 46, pink); y += 10; rule(2); y += 8; };
+    const entry = (q, quote) => {
+      y += 16;
+      if (quote) lines(`“${q.text}”`, 'italic 400 36px Georgia, serif', 36, 48, ink);
+      else lines(q.text, '400 28px Georgia, serif', 28, 40, ink);
+      if (q.by) { y += 10; lines(`— ${q.by}`.toUpperCase(), '700 16px "DM Sans", sans-serif', 16, 22, grey); }
+      y += 18; x.fillStyle = "#e3dccf"; x.fillRect(M, y, IN, 1);
+    };
+    if (quotes.length) { section(D.quotes); quotes.forEach((q) => entry(q, true)); }
+    if (noticed.length) { section(D.noticed); noticed.forEach((q) => entry(q, false)); }
+    if (notes.length) { section(D.notebook); notes.forEach((q) => entry(q, false)); }
+    if (older.trim()) {
+      y += 46; const top = y;
+      const inner = () => { y += 30; lines(D.older.toUpperCase(), '400 36px "Anton", sans-serif', 36, 40, pink, "left", IN - 80, M + 40); y += 16;
+        lines(D.dear, 'italic 400 46px Georgia, serif', 46, 52, pinkInk, "left", IN - 80, M + 40); y += 16;
+        lines(older.trim(), 'italic 400 32px Georgia, serif', 32, 44, ink, "left", IN - 80, M + 40); y += 34; };
+      const save = y; inner(); const h = y - top; y = save;   // measure, then paint the box under the text
+      x.fillStyle = "#fdf1f6"; x.fillRect(M, top, IN, h); x.fillStyle = pink; x.fillRect(M, top, 6, h); inner();
     }
-    const a = document.createElement("a"); a.download = `OLD NEWS certificate${name ? " - " + name.replace(/[^\p{L}\p{N} _.-]/gu, "") : ""}.png`;
-    a.href = c.toDataURL("image/png"); document.body.append(a); a.click(); a.remove();
+    y += 50; rule(4); y += 16;
+    lines(D.footer.toUpperCase(), '700 18px "DM Sans", sans-serif', 18, 24, ink, "center"); y += 60;
+    // frame and crop to the page's length
+    const out = document.createElement("canvas"); out.width = W; out.height = Math.ceil(y);
+    const o = out.getContext("2d"); o.drawImage(c, 0, 0);
+    o.strokeStyle = ink; o.lineWidth = 4; o.strokeRect(30, 30, W - 60, out.height - 60);
+    const a = document.createElement("a"); a.download = `OLD NEWS field report${name ? " - " + name.replace(/[^\p{L}\p{N} _.-]/gu, "") : ""}.png`;
+    a.href = out.toDataURL("image/png"); document.body.append(a); a.click(); a.remove();
   }
 
   pageHead(kicker) {
@@ -526,11 +515,11 @@ export class BuildingGuide {
       else if (a === "notes") this.page.querySelector("#gd-report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       else if (a === "pocket") bridge.openPocket();
       else if (a === "report") this.page.querySelector("#gd-report").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      else if (a === "cert") { const slot = this.page.querySelector(".gd-cert-slot"); if (slot.hidden) { slot.innerHTML = this.certSection(this.guide.CLOSING.cert, bridge.pass()); slot.hidden = false; } else slot.hidden = true; }
+
       else if (a === "cover") bridge.toCover();
       return;
     }
-    if (t.closest("[data-cert-dl]")) { this.certDownload(); return; }
+    if (t.closest("[data-rep-save]")) { this.reportSave(); return; }
     const ri = t.closest("[data-rep-item]");
     if (ri) { const k = ri.dataset.repItem, st = this.repState(), h = new Set(st.hide || []); h.has(k) ? h.delete(k) : h.add(k); this.repState({ hide: [...h] }); ri.classList.toggle("is-off", h.has(k)); return; }
     const rp = t.closest("[data-rep-pick]");

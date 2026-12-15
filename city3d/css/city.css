@@ -516,3 +516,4 @@ body.is-encounter .layers { display: none; }
 body.has-page .file-btn, body.has-guide .file-btn { display: none; }
 .gd-m__choices[hidden], .gd-m__next[hidden] { display: none; }
 .gd-m__frame img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+.gd-rep__save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 0; } .gd-rep__save small { font: italic 400 14px/1.3 Georgia, serif; color: #6d665a; }

@@ -6,9 +6,9 @@
 export const SCOPE = { place: "residence", root: "global-kitchen", locations: ["global-kitchen", "gk-dining", "gk-kitchen", "gk-chef"] };
 
 export const ASSETS = {
-  kitchen_dining:     { alt: "A shared table in the Global Kitchen: neighbours of different ages eating together while a resident brings a dish", label: "The dining room" },
-  kitchen_open:       { alt: "The open kitchen behind the dining tables: professional cooks and residents preparing food", label: "The open kitchen" },
-  kitchen_guest_chef: { alt: "Today's guest chef talks with the reporter in the dining room", label: "Today's guest chef" }
+  kitchen_dining:     { alt: "Inside the circular timber pavilion: friends sharing lunch at a round table, a parent and child, a young man eating alone with headphones", label: "The dining room" },
+  kitchen_open:       { alt: "The open kitchen: professional cooks and an older resident plating food together", label: "The open kitchen" },
+  kitchen_guest_chef: { alt: "Today's guest chef, 74, in a deep blue embroidered shirt and apron, standing at the kitchen counter", label: "Today's guest chef" }
 };
 
 export const OVERVIEW = {

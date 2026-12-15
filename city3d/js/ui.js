@@ -88,7 +88,7 @@ export class CityUI {
       L.el.classList.toggle("is-current", L.kind === "loc" && ctx.location === L.loc);
       if (L.kind === "loc") {
         const loc = this.locations.find((x) => x.id === L.loc);
-        L.el.classList.toggle("is-open", !!(loc.encounter && this.narrative.available(loc.encounter)));
+        L.el.classList.toggle("is-open", !!(loc.encounter && (this.narrative.available(loc.encounter) || (this.story && this.story.has(loc.encounter)))));
       }
     }
   }
@@ -247,7 +247,7 @@ export class CityUI {
     let title = null, html = "", mini = "";
     if (s === "location" && loc) {
       title = loc.name;
-      const enc = loc.encounter, avail = enc && this.narrative.available(enc), done = enc && this.narrative.done(enc);
+      const enc = loc.encounter, avail = enc && (this.narrative.available(enc) || (this.story && this.story.has(enc))), done = enc && this.narrative.done(enc);   // photo-and-text visits are open at any time
       let action = "";
       if (enc && (avail || done)) {
         action = `<button class="card__enter" type="button" data-act="enter" data-loc="${loc.id}">${done ? "See it again" : "Go in"} <span aria-hidden="true">→</span><small>${this.story && this.story.has(loc.encounter) ? "photos & questions" : (this.config.encounters[loc.encounter] || {}).film ? "film" : "interview"}</small></button>`;

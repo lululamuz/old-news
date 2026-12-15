@@ -4,10 +4,11 @@
 // opens the closing editorial, the reader's own field notes (read from what they actually saved) and the final page.
 
 export const ASSETS = {
-  garden_overview:   { alt: "The neighbourhood garden in morning light, between the residences and the kindergarten", label: "Community Garden — overview" },
-  garden_everyday:   { alt: "Different generations sharing the garden on an ordinary morning", label: "An ordinary morning in the garden" },
+  garden_overview:   { alt: "The neighbourhood garden in morning light: raised beds and a winding path between the residences and the kindergarten's glass front", label: "Community Garden — overview" },
+  garden_everyday:   { alt: "An ordinary morning in the garden: a woman resting in the sun, a man in a wheelchair, children playing by the beds, a parent with a baby", label: "An ordinary morning in the garden" },
+  garden_courtyard:  { alt: "Two women tending a raised bed, children running past the kindergarten, a young family with a pram, neighbours resting on the planter edge", label: "Growing together" },
   ending_infant_eye: { alt: "An infant's eye, very close", label: "An infant's eye" },
-  ending_elder_eye:  { alt: "An older person's eye, framed the same way", label: "An older person's eye" }
+  ending_elder_eye:  { alt: "An older person's eye, very close: grey brows, the folds and freckles of the skin, a garden reflected in the iris", label: "An older person's eye" }
 };
 
 export const OVERVIEW = {
@@ -34,7 +35,7 @@ export const OVERVIEW = {
 
 export const SPACES = {
   "garden-beds": {
-    name: "Explore the Garden", title: "Growing Together, Without Having To", image: "garden_everyday",
+    name: "Explore the Garden", title: "Growing Together, Without Having To", image: "garden_courtyard",
     intro: [],
     topicsTitle: "Explore the garden",
     topics: [

@@ -334,5 +334,5 @@ added step by step; manual Continue, opacity only, no motion under `prefers-redu
 field notes**, read from what the reader actually saved — press pass (identity), Pocket Notes, Field Records — or an
 empty notebook; one optional question whose answer goes to Pocket Notes; then *See you when we're older.* with Return
 to the city / Revisit your field notes / Back to the cover (in the magazine). Finishing marks the `garden` encounter
-done; nothing ends the city by itself. Photographs still to come: `garden_overview`, `garden_everyday`,
-`ending_infant_eye`, `ending_elder_eye` (align the two eyes: position, scale, angle, light).
+done; nothing ends the city by itself. Photographs: `garden_overview`, `garden_everyday` (the first frame of the sequence), `garden_courtyard` (the garden
+space), `ending_elder_eye`; still to come: `ending_infant_eye` (match the elder eye: position, scale, angle, light).

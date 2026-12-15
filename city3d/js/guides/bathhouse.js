@@ -6,11 +6,11 @@
 
 export const ASSETS = {
   bathhouse_overview:   { alt: "The bathhouse at evening: friends in robes playing cards on a sunken seat, pools behind glass-block walls", label: "Bathhouse — overview" },
-  bathhouse_thermal:    { alt: "Bathing and thermal rooms", label: "Bathing & thermal rooms" },
+  bathhouse_thermal:    { alt: "Tiled pools under white mosaic arches: an older man and woman talking with younger bathers, a child running, a sauna behind glass", label: "Bathing & thermal rooms" },
   bathhouse_lounge:     { alt: "The communal lounge: an older woman and man playing cards with younger friends, someone reading on a sofa, people eating at long tables", label: "Social lounge" },
   bathhouse_gaming:     { alt: "The gaming room: a grandfather and grandchild laughing at a screen, players of different ages at desktop computers", label: "Gaming room" },
-  bathhouse_relaxation: { alt: "Massage and quiet relaxation rooms", label: "Massage & relaxation" },
-  bathhouse_regulars:   { alt: "Three older friends playing cards and talking", label: "The regulars — Maya, Eleanor, Daniel" }
+  bathhouse_relaxation: { alt: "The quiet room: an older woman resting on a recliner with headphones, others reading; massage rooms behind frosted glass", label: "Massage & relaxation" },
+  bathhouse_regulars:   { alt: "Maya in pink, Eleanor in black and Daniel with a towel round his neck, laughing over a game of cards", label: "The regulars — Maya, Eleanor, Daniel" }
 };
 
 export const OVERVIEW = {

@@ -264,3 +264,15 @@ GO WITH HER. → journey. At the end the reader is set down in the 3D city at th
 city's first encounter (`intro`) is marked done, and the film is saved in Field Records with a "Watch again"
 button. Shot 02 has no sound, so its five lines are forced captions; the spoken dialogue of all three parts is in
 `guide_0N_*.en.vtt` (from the script, timed to the speech).
+
+## GO IN: photo-and-text visits (`city3d/js/story.js`, `city3d/js/stories.js`)
+
+GO IN at the six destinations (Integrated Residence apartments, Global Kitchen, Exchange Hub, Bathhouse, After
+Hours, Community Garden) opens an editorial page over the city instead of a video: the space's name, a main
+photograph with numbered hotspots, an intro, the resident's portrait and quote, "What would you like to ask?"
+(answers open in place, some with a second photograph), "Look more closely", system cards, more photographs,
+and Back to the building / Back to the city. Every photo and text is a labelled placeholder
+(PHOTO PLACEHOLDER — …, TEXT PLACEHOLDER — …) in `stories.js`; replace them there. Questions asked go to Field
+Records; any answer, detail or card can be kept in Pocket Notes. Leaving a visit counts as having been there
+(the day's chapters move on as before). Add a story under a location's encounter id to give it the same page.
+The Unexpected Guide stays a film.

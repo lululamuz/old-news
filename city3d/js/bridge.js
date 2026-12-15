@@ -25,5 +25,10 @@ export const bridge = {
   },
   filmActive() { if (embedded) { try { return window.parent.OLDNEWS.cinema.active(); } catch (e) {} } return false; },
   filmDone(id) { if (embedded) { try { return window.parent.OLDNEWS.cinema.done(id); } catch (e) {} } return false; },
+  // keep a line in the reader's Pocket Notes (the magazine's notebook; standalone: the same local storage)
+  keep(text) {
+    if (embedded) { try { return window.parent.OLDNEWS.store.keepInPocket(text); } catch (e) {} }
+    try { const k = "oldnews.pocket.v1", cur = localStorage.getItem(k) || ""; localStorage.setItem(k, (cur ? cur.trimEnd() + "\n\n" : "") + text); return true; } catch (e) { return false; }
+  },
   ready() { if (embedded) { try { window.parent.postMessage({ oldnews: "ready" }, "*"); } catch (e) {} } }
 };

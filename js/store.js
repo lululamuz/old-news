@@ -51,6 +51,11 @@
       return t;
     },
     savePocket: function (text) { return write(KEY_POCKET, text); },
+    // a line the reader chose to keep (from a place in the city): added to the end of Pocket Notes
+    keepInPocket: function (text) {
+      var cur = this.pocket(), ok = write(KEY_POCKET, (cur ? cur.replace(/\s+$/, "") + "\n\n" : "") + text);
+      emit("pocket"); return ok;
+    },
 
     /* Field Records: what actually happened — places visited, choices, first assumptions, answers.
        { type: visit|choice|assumption|response, place, placeId, text, at } */

@@ -16,6 +16,8 @@ import { buildCitySystems } from "./model/city/systems.js";
 import { makeSeeThrough } from "./seethrough.js";
 import { buildOverlays } from "./overlays.js";
 import { swapGlbPeople } from "./model/glbpeople.js";
+import { StoryPanel } from "./story.js";
+import { STORIES } from "./stories.js";
 import * as Exchange from "./model/places/exchange.js";
 import * as Bathhouse from "./model/places/bathhouse.js";
 import * as AfterHours from "./model/places/afterhours.js";
@@ -160,6 +162,14 @@ async function boot() {
   const director = new Director(stage, config);
   { const v = config.views.overview, t = V(v.target); stage.camera.position.fromArray(v.position).sub(t).multiplyScalar(director.frameFactor()).add(t); }
   const ui = new CityUI({ stage, director, places, background, locations, narrative, encounter, config, tod, pool, ensureInterior });
+  // GO IN: a photo-and-text visit (stories.js). Leaving it counts as having been there; "Back to the city" goes all the way out
+  const story = new StoryPanel(STORIES);
+  ui.story = story;
+  story.addEventListener("close", (e) => {
+    if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
+    if (e.detail.to === "city") { director.stack = []; director.go("overview", {}, { push: false }); }
+    ui.render && ui.render();
+  });
 
   // pre-compile the transparent variants of every opening façade, so the first opening never stalls
   const warm = () => {

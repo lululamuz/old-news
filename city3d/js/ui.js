@@ -139,7 +139,7 @@ export class CityUI {
         else this.focusPlace(u.id);
       }
     });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.director.state !== "cinema") this.back(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.director.state !== "cinema" && !(this.story && !this.story.root.hidden)) this.back(); });
     this.el.toggle.addEventListener("click", () => {
       const d = this.director, ctx = d.ctx || {};
       if (d.state === "focus" && ctx.place) this.openPlace(ctx.place);
@@ -216,6 +216,7 @@ export class CityUI {
     const l = this.locations.find((x) => x.id === locId); if (!l || !l.encounter) return;
     const enc = this.config.encounters[l.encounter];
     if (enc && enc.film && bridge.playFilm(enc.film)) return;   // a finished film is played by the magazine, over the city
+    if (this.story && this.story.has(l.encounter)) { this.story.open(l.encounter, { location: locId }); return; }   // a photo-and-text visit
     this.director.go("cinema", { place: l.place, location: locId });
     this.encounter.open(l.encounter, { location: locId });
   }
@@ -249,7 +250,7 @@ export class CityUI {
       const enc = loc.encounter, avail = enc && this.narrative.available(enc), done = enc && this.narrative.done(enc);
       let action = "";
       if (enc && (avail || done)) {
-        action = `<button class="card__enter" type="button" data-act="enter" data-loc="${loc.id}">${done ? "See it again" : "Go in"} <span aria-hidden="true">→</span><small>interview</small></button>`;
+        action = `<button class="card__enter" type="button" data-act="enter" data-loc="${loc.id}">${done ? "See it again" : "Go in"} <span aria-hidden="true">→</span><small>${this.story && this.story.has(loc.encounter) ? "photos & questions" : (this.config.encounters[loc.encounter] || {}).film ? "film" : "interview"}</small></button>`;
         mini = `<button class="card__enter card__enter--mini" type="button" data-act="enter" data-loc="${loc.id}">${done ? "Again" : "Go in"} <span aria-hidden="true">→</span></button>`;
       } else if (enc) action = `<p class="card__later">${esc((this.config.notYet || {})[loc.place] || "Nobody is expecting you here just now.")}</p>`;
       html = `<p class="card__floor">${esc(loc.floor || "")}</p><h2 class="card__name">${esc(loc.name)}</h2><p class="card__blurb">${esc(loc.blurb)}</p>${action}` +

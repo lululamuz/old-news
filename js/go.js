@@ -29,6 +29,7 @@
     later(function () { go.classList.add("s4"); }, 1400);
     later(function () { go.classList.add("s5"); }, 2000);
     later(finish, 4200);
+    var fid = NS.cinema && NS.cinema.arrivalFilm(); if (fid) NS.cinema.prime(fid);
     document.getElementById("go-skip").focus({ preventScroll: true });
   }
 
@@ -40,6 +41,13 @@
     go.classList.add("s1", "s2", "s3", "s4", "s5");
     scene.classList.add("is-peeling");
     NS.journey.go("city");
+    // the first time: the film plays over the city (which loads underneath), then the reader is set down
+    // in the city where the film ends
+    var fid = NS.cinema && NS.cinema.arrivalFilm();
+    if (fid) {
+      var f = NS.config.films[fid];
+      NS.cinema.play(fid, { onEnd: function () { if (NS.city3d && NS.city3d.arrive) NS.city3d.arrive(f.arrival); } });
+    }
     setTimeout(function () { scene.classList.remove("is-peeling"); }, 1300);
     var map = document.querySelector(".scene--city.is-3d") ? null : document.getElementById("citymap");
     if (map) map.focus({ preventScroll: true });

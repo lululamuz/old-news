@@ -125,6 +125,36 @@ OLDNEWS.config.city = {
         look: "dots" }   // "red": YOURSELF in red · "dots": red polka-dot paper, YOURSELF plain black
 };
 
+// Cinematic encounters: interactive films inside the magazine (js/cinema.js). Reusable: a film is a list of
+// parts; after each part comes a moment — "choice" (options, the answer is kept in Field Records, every option
+// leads on to the same next part), "action" (one quiet button) or "end".
+//   captions: dialogue subtitles, shown when CC is on (WebVTT)
+//   forced:   lines that carry the story where the footage is silent — always shown, CC on or off (WebVTT)
+//   arrival:  where the reader stands in the city when the film ends (a city location id) and which city
+//             encounter it fulfils
+OLDNEWS.config.films = {
+  "unexpected-guide": {
+    title: "The Unexpected Guide",
+    place: "On the avenue",
+    aspect: 3384 / 1440,
+    onArrival: true,                       // plays once, when the reader first goes to see for themselves
+    arrival: { location: "global-kitchen", completes: ["intro"] },
+    parts: [
+      { id: "encounter", src: "assets/video/guide/guide_01_encounter.mp4", srcSmall: "assets/video/guide/guide_01_encounter-1280.mp4",
+        poster: "assets/video/guide/guide_01_encounter-poster.jpg",
+        forced: "assets/video/guide/guide_01_encounter.forced.en.vtt", captions: null,
+        then: { type: "choice", id: "age", prompt: "Be honest. How old do I look?",
+          options: ["Not a day over fifty.", "Seventy-ish?", "Is that a trick question?", "I was actually looking at your earrings."] } },
+      { id: "invitation", src: "assets/video/guide/guide_02_invitation.mp4", srcSmall: "assets/video/guide/guide_02_invitation-1280.mp4",
+        poster: "assets/video/guide/guide_02_invitation-poster.jpg", forced: null, captions: null,
+        then: { type: "action", label: "GO WITH HER." } },
+      { id: "journey", src: "assets/video/guide/guide_03_journey.mp4", srcSmall: "assets/video/guide/guide_03_journey-1280.mp4",
+        poster: "assets/video/guide/guide_03_journey-poster.jpg", forced: null, captions: null,
+        then: { type: "end" } }
+    ]
+  }
+};
+
 OLDNEWS.media = {
   reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)"),
   finePointer: window.matchMedia("(hover: hover) and (pointer: fine)")

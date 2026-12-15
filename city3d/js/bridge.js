@@ -14,5 +14,16 @@ export const bridge = {
   },
   // during an encounter the magazine hides its docked pass, like any cinematic moment
   cinematic(on) { if (embedded) { try { window.parent.OLDNEWS.journey.setCinematic("city", !!on); } catch (e) {} } },
-  identity() { if (embedded) { try { return window.parent.OLDNEWS.store.identity(); } catch (e) {} } return null; }
+  identity() { if (embedded) { try { return window.parent.OLDNEWS.store.identity(); } catch (e) {} } return null; },
+  // films are played by the magazine (its cinema sits over the city); the magazine then sends "arrive"
+  playFilm(id) {
+    if (!embedded) return false;
+    try {
+      const P = window.parent.OLDNEWS, f = P.config.films && P.config.films[id]; if (!f) return false;
+      return P.cinema.play(id, { onEnd: () => P.city3d && P.city3d.arrive(f.arrival) });
+    } catch (e) { return false; }
+  },
+  filmActive() { if (embedded) { try { return window.parent.OLDNEWS.cinema.active(); } catch (e) {} } return false; },
+  filmDone(id) { if (embedded) { try { return window.parent.OLDNEWS.cinema.done(id); } catch (e) {} } return false; },
+  ready() { if (embedded) { try { window.parent.postMessage({ oldnews: "ready" }, "*"); } catch (e) {} } }
 };

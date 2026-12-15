@@ -1,0 +1,60 @@
+/* Cinematic encounters (js/cinema.js): the film on black, its own aspect ratio, understated captions inside the
+   frame, the moment between parts under it, and a thin row of controls. Sits under the Pocket Bar (z 40). */
+.cine {
+  --cine-aspect: 2.35;
+  position: fixed; inset: 0; z-index: 36;
+  display: grid; place-items: center;
+  background: #0b0b0c; color: #f4f1ea;
+  opacity: 1; transition: opacity .7s ease;
+}
+.cine[hidden] { display: none; }
+.cine.is-leaving { opacity: 0; }
+.cine__box { width: min(calc(100vw - 180px), calc(72svh * var(--cine-aspect)), 1500px);   /* clear of the Pocket tab on the right */
+  display: flex; flex-direction: column; gap: 14px; }
+.cine__frame { position: relative; aspect-ratio: var(--cine-aspect); background: #000; overflow: hidden; }
+.cine__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; }
+.cine__video.is-on { opacity: 1; }
+
+/* captions: low in the frame, small, a soft shadow rather than a box */
+.cine__caps {
+  position: absolute; left: 50%; bottom: 6.5%; transform: translateX(-50%);
+  width: min(88%, 900px); margin: 0; text-align: center; pointer-events: none;
+  font: 500 clamp(15px, 1.55vw, 21px)/1.35 var(--font-text); letter-spacing: .005em;
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.55);
+}
+.cine__caps span { display: block; }
+.cine.is-asking .cine__caps { display: none; }
+
+.cine__start {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 12px 20px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px;
+  background: rgba(0,0,0,.35); color: #fff; font: 600 14px/1 var(--font-text); letter-spacing: .04em; cursor: pointer;
+}
+.cine__start[hidden] { display: none; }
+
+/* the moment between parts: her line, then the answers, under the held frame */
+.cine__ask { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: cine-in .5s ease both; }
+.cine__ask[hidden] { display: none; }
+.cine__q { margin: 0; font: 400 clamp(22px, 2.6vw, 34px)/1.15 var(--font-letter, Georgia, serif); font-style: italic; text-align: center; }
+.cine__opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; max-width: 980px; }
+.cine__opt {
+  padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(244,241,234,.45); background: transparent; color: #f4f1ea;
+  font: 500 14.5px/1.2 var(--font-text); cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.cine__opt:hover, .cine__opt:focus-visible { background: #f4f1ea; color: #0b0b0c; border-color: #f4f1ea; outline: none; }
+.cine__opt--go { font: 400 clamp(22px, 2.2vw, 30px)/1 var(--font-display); letter-spacing: .02em; padding: 12px 26px; border-color: #f4f1ea; }
+@keyframes cine-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* controls: one thin, quiet row */
+.cine__bar { display: flex; align-items: center; gap: 4px; font: 500 12px/1 var(--font-text); color: rgba(244,241,234,.62); }
+.cine__title { font-weight: 700; color: rgba(244,241,234,.85); letter-spacing: .02em; }
+.cine__part { margin-left: 10px; font-variant-numeric: tabular-nums; }
+.cine__sp { flex: 1; }
+.cine__btn { padding: 7px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cine__btn:hover, .cine__btn:focus-visible { color: #fff; background: rgba(255,255,255,.08); outline: none; }
+.cine__btn--cc.is-off { text-decoration: line-through; }
+.cine__btn[hidden] { display: none; }
+body.is-cine #city3d-up { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .cine, .cine__ask { transition: none; animation: none; } }
+@media (max-width: 700px) { .cine__box { width: 92vw; } }
+.cine.is-asking .cine__btn--pause, .cine.is-asking .cine__btn--skip { visibility: hidden; }

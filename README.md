@@ -246,3 +246,21 @@ Buildings are nodes; streets, mobility, rest and care are networks. `streetplan.
 - **Rest Network**: rest pockets about every 60 m (bench with back and arms, space for a wheelchair beside it, planter, some with drinking water); 12 rest courtyards between buildings with paths to the pavements (trees with round seats, benches, long tables open on one side, water, some public toilets); 6 rest pavilions at nodes (timber roof, windbreak, benches, water, some toilets). Free, public, for every age.
 - **System layers** ("Systems" button; hidden by default): Places, Mobility, Rest & Accessibility, Care & Public Services, Utilities. Flat, quiet diagrams; infrastructure only — nothing tracks people.
 - **People**: one blocky toy style everywhere. The Blender slice's baked people are hidden at load and rebuilt with `figure()` (`model/glbpeople.js`).
+
+## Cinematic encounters (`js/cinema.js`, `css/cinema.css`, `OLDNEWS.config.films`)
+
+Interactive films inside the magazine, reusable for any character: a film is a list of parts, each followed by a
+moment — `choice` (the answer goes to Field Records; every option leads to the same next part), `action` (one
+button) or `end`. Two `<video>` elements take turns so the next part preloads while this one plays; each part
+holds its final frame during the moment. Controls: pause, mute, CC, skip (and close, for a replay). If the browser
+blocks autoplay, a quiet Play button appears on the frame.
+
+Captions are WebVTT files next to the videos: `forced` lines always show (they carry the story where footage is
+silent); `captions` show when CC is on (same CC setting as the Usher's film).
+
+**The Unexpected Guide** (`assets/video/guide/`): plays once, when the reader first chooses GO SEE FOR
+YOURSELF (the city loads underneath). Parts: encounter → "Be honest. How old do I look?" → invitation →
+GO WITH HER. → journey. At the end the reader is set down in the 3D city at the Global Kitchen (`arrival`), the
+city's first encounter (`intro`) is marked done, and the film is saved in Field Records with a "Watch again"
+button. Shot 02 has no sound, so its four lines are forced captions. Dialogue captions for the spoken parts are
+not written yet: add `captions: "….vtt"` to each part once the transcript is final.

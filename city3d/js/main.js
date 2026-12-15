@@ -185,11 +185,27 @@ async function boot() {
   director.addEventListener("change", (e) => {
     if (e.detail.state === "overview" && pendingChapter) { const ch = pendingChapter; pendingChapter = null; startChapter(ch, 3); }
   });
+  // the magazine sets the reader down somewhere after a film (and marks the encounter the film fulfils)
+  window.addEventListener("message", (e) => {
+    const d = e.data; if (!d || d.oldnews !== "arrive") return;
+    pendingChapter = null;
+    (d.completes || []).forEach((id) => { if (!narrative.done(id)) narrative.complete(id); });
+    const loc = locations.find((l) => l.id === d.location); if (!loc) return;
+    encounter.root.hidden = true;
+    director.stack = [{ state: "overview", ctx: {} }];
+    const p = loc.place && places[loc.place];
+    if (p) { ensureInterior(p); director.stack.push({ state: "focus", ctx: { place: p.id, view: p.views.focus } }); }
+    if (p && p.kind === "building") director.stack.push({ state: "cutaway", ctx: { place: p.id, view: p.views.cutaway } });
+    director.go("location", { place: loc.place, location: loc.id, view: loc.viewW }, { push: false });
+  });
+  // seen the film before (in the magazine)? then the arrival is already behind the reader
+  if (bridge.filmDone("unexpected-guide") && !narrative.done("intro")) narrative.complete("intro");
   function startChapter(ch, wait = 0) {
     if (!ch.start || narrative.done(ch.start.encounter)) return;
     setTimeout(() => {
       const loc = locations.find((l) => l.encounter === ch.start.encounter);
       if (!loc || encounter.root.hidden === false) return;
+      if (bridge.filmActive()) { pendingChapter = ch; return; }   // a film is playing over the city: wait for it
       if (director.state !== "overview" || performance.now() - lastUserAct < 4000) { pendingChapter = ch; if (director.state === "overview") setTimeout(() => { if (pendingChapter === ch && director.state === "overview") { pendingChapter = null; startChapter(ch, 0); } }, 4500); return; }
       director.stack = [];
       const go = director.go("location", { place: loc.place, location: loc.id, view: loc.viewW }, { push: true });
@@ -229,6 +245,7 @@ async function boot() {
   const clock = new THREE.Clock();
   const see = makeSeeThrough(stage.scene);   // buildings in the way of the one in focus turn see-through
   document.body.classList.add("is-ready");
+  bridge.ready();   // the magazine may be waiting to set the reader down somewhere (after a film)
   startChapter(narrative.chapter, 1.5);
 
   stage.renderer.setAnimationLoop(() => {

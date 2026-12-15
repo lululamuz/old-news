@@ -2,6 +2,7 @@
 // the narrative chip and its quiet "move on" offer, and the hand-over to encounters.
 // City Overview → Building Focus → Architectural Cutaway → Specific Interior Location → Cinematic Encounter.
 import * as THREE from "three";
+import { bridge } from "./bridge.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TIME_LABEL = { morning: "Morning", day: "Day", evening: "Evening", night: "Night" };
@@ -213,6 +214,8 @@ export class CityUI {
   }
   enter(locId) {
     const l = this.locations.find((x) => x.id === locId); if (!l || !l.encounter) return;
+    const enc = this.config.encounters[l.encounter];
+    if (enc && enc.film && bridge.playFilm(enc.film)) return;   // a finished film is played by the magazine, over the city
     this.director.go("cinema", { place: l.place, location: locId });
     this.encounter.open(l.encounter, { location: locId });
   }

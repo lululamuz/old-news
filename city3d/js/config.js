@@ -130,7 +130,9 @@ export const config = {
   // stops: pause at `at` seconds and offer choices. choice.clip (optional) plays first; then the main video resumes.
   // record: every choice is written to Field Records in the magazine.
   encounters: {
-    intro: { title: "First encounter", place: "HOP! stop", src: null, duration: 48, subtitles: placeholderSubs(48),
+    // The Unexpected Guide: a finished film, played by the magazine (config.films["unexpected-guide"]); it ends at
+    // the Global Kitchen. The placeholder below only runs where the city is opened on its own.
+    intro: { title: "The Unexpected Guide", place: "On the avenue", film: "unexpected-guide", src: null, duration: 48, subtitles: placeholderSubs(48),
       stops: [{ id: "q1", at: 16, prompt: "[Reporter's opening line — placeholder]", choices: [
         { id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }, { id: "c", label: "[Response option C]" }] },
         { id: "q2", at: 33, prompt: "[Second moment — placeholder]", choices: [{ id: "a", label: "[Response option A]" }, { id: "b", label: "[Response option B]" }] }],

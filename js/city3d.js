@@ -2,7 +2,7 @@
    sits under the Pocket Bar, writes Field Records through NS.store and hides the docked pass during encounters
    (city3d/js/bridge.js). Without WebGL — or if the city fails to build — the 2D city map stays, as before. */
 (function (NS) {
-  var wrap, frame, scene, loaded = false, failed = false;
+  var wrap, frame, scene, loaded = false, failed = false, ready = false, pending = null;
 
   function webgl() {
     try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
@@ -27,7 +27,9 @@
       });
     }
     window.addEventListener("message", function (e) {
-      if (e.source === frame.contentWindow && e.data && e.data.oldnews === "page-up") back();
+      if (e.source !== frame.contentWindow || !e.data) return;
+      if (e.data.oldnews === "page-up") back();
+      if (e.data.oldnews === "ready") { ready = true; flush(); }
     });
     if (NS.journey.scene && NS.journey.scene() === "city") enter();
   }
@@ -48,5 +50,13 @@
     if (scene) scene.classList.remove("is-3d");
     if (wrap) wrap.hidden = true;
   }
-  NS.city3d = { setup: setup, failed: fail, frame: function () { return frame; } };
+  // after a film: set the reader down at a place in the city (and mark the city encounter it fulfils)
+  function arrive(a) { if (!a) return; pending = a; enter(); flush(); }
+  function flush() {
+    if (!pending || !ready || !frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ oldnews: "arrive", location: pending.location, completes: pending.completes || [] }, "*");
+    pending = null;
+    try { frame.focus({ preventScroll: true }); } catch (e) {}
+  }
+  NS.city3d = { setup: setup, failed: fail, frame: function () { return frame; }, arrive: arrive };
 })(window.OLDNEWS);

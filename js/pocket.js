@@ -137,7 +137,7 @@
   }
 
   /* ---------- field records ---------- */
-  var KIND = { visit: "Visited", choice: "Chose", assumption: "First thought", response: "Answered" };
+  var KIND = { visit: "Visited", choice: "Chose", assumption: "First thought", response: "Answered", film: "Watched" };
   function renderRecords() {
     var list = NS.store.records(), ol = document.getElementById("pk-rec-list");
     ol.innerHTML = "";
@@ -164,6 +164,12 @@
       var w = document.createElement("time"); w.className = "pk-records__when"; w.dateTime = r.at;
       w.textContent = new Date(r.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
       li.appendChild(k); li.appendChild(t); li.appendChild(w);
+      if (r.type === "film" && NS.cinema) {
+        var again = document.createElement("button");
+        again.type = "button"; again.className = "pk-records__again"; again.textContent = "↺ Watch again";
+        again.addEventListener("click", function () { toggle(false); NS.cinema.play(r.film, { replay: true }); });
+        li.appendChild(again);
+      }
       ol.appendChild(li);
     });
   }

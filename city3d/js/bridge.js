@@ -17,14 +17,19 @@ export const bridge = {
   identity() { if (embedded) { try { return window.parent.OLDNEWS.store.identity(); } catch (e) {} } return null; },
   // films are played by the magazine (its cinema sits over the city); the magazine then sends "arrive"
   playFilm(id) {
-    if (!embedded) return false;
+    if (!embedded) {   // on its own, the city carries the same player (js/standalone-films.js)
+      try {
+        const L = window.OLDNEWS, f = L && L.config.films[id]; if (!f || !L.cinema) return false;
+        return L.cinema.play(id, { onEnd: () => window.postMessage({ oldnews: "arrive", location: f.arrival.location, completes: f.arrival.completes || [] }, "*") });
+      } catch (e) { return false; }
+    }
     try {
       const P = window.parent.OLDNEWS, f = P.config.films && P.config.films[id]; if (!f) return false;
       return P.cinema.play(id, { onEnd: () => P.city3d && P.city3d.arrive(f.arrival) });
     } catch (e) { return false; }
   },
-  filmActive() { if (embedded) { try { return window.parent.OLDNEWS.cinema.active(); } catch (e) {} } return false; },
-  filmDone(id) { if (embedded) { try { return window.parent.OLDNEWS.cinema.done(id); } catch (e) {} } return false; },
+  filmActive() { try { return (embedded ? window.parent.OLDNEWS : window.OLDNEWS).cinema.active(); } catch (e) {} return false; },
+  filmDone(id) { try { return (embedded ? window.parent.OLDNEWS : window.OLDNEWS).cinema.done(id); } catch (e) {} return false; },
   // keep a line in the reader's Pocket Notes (the magazine's notebook; standalone: the same local storage)
   keep(text) {
     if (embedded) { try { return window.parent.OLDNEWS.store.keepInPocket(text); } catch (e) {} }

@@ -292,3 +292,7 @@ body.is-encounter .layers { display: none; }
   .gd-node { font-size: 10.5px; padding: 6px 8px; }
 }
 .guide-page { background: #f7f3ea; } body.has-page .guide { visibility: hidden; }
+/* inside the magazine the Pocket tab (with its mini pass) sits on the right edge: keep the guide and its pages clear of it */
+.is-embed .guide { right: 108px; width: min(410px, calc(100vw - 140px)); }
+.is-embed .guide-page .story__page, .is-embed .story .story__page { padding-right: max(clamp(18px, 4vw, 48px), 112px); }
+@media (max-width: 860px) { .is-embed .guide { right: 10px; width: auto; bottom: 12px; } }

@@ -27,7 +27,7 @@ export class BuildingGuide {
     return `<figure class="gd-photo ${cls}"><img src="assets/stories/${esc(id)}.jpg" alt="${esc(a.alt)}" onerror="this.parentNode.classList.add('is-missing');this.remove()">
       <div class="gd-photo__box"><span>PHOTO — ${esc(id)}<br><small>${esc(a.label)}</small></span></div></figure>`;
   }
-  save(text, label = "Save to Field Records") { return `<button type="button" class="gd-save" data-save="${esc(text)}">${label}</button>`; }
+  save(text, label = "Keep in Pocket Notes") { return `<button type="button" class="gd-save" data-save="${esc(text)}">${label}</button>`; }
 
   // which guide (if any) the current 3D state belongs to
   sync() {
@@ -87,8 +87,8 @@ export class BuildingGuide {
       ${paras(s.intro, "gd-p")}
       ${s.action ? `<button type="button" class="gd-cta" data-open="${s.action.open}">${esc(s.action.label)} <span aria-hidden="true">→</span></button>` : ""}
       ${topics ? `<h3 class="gd-h">${esc(s.topicsTitle || "Explore")}</h3>${s.note ? `<p class="gd-note">${esc(s.note)}</p>` : ""}<ul class="gd-topics">${topics}</ul>` : ""}
-      ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Save this quote")}</figure>` : ""}
-      ${(s.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Save")}</p>`).join("")}
+      ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Keep this quote")}</figure>` : ""}
+      ${(s.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}
       ${this.nav()}`;
   }
   nav() {
@@ -125,7 +125,7 @@ export class BuildingGuide {
       <li class="st-q"><button type="button" class="st-q__btn" data-q="${k}" aria-expanded="false"><span>${esc(q.q)}</span><i aria-hidden="true">+</i></button>
         <div class="st-q__a" hidden>
           ${q.a.map((t) => `<p class="gd-say gd-say--a">“${esc(t)}”</p>`).join("")}
-          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Save this quote")}</p>` : this.save(`${q.q} — “${q.a.join(" ")}”`)}
+          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Keep this quote")}</p>` : this.save(`${q.q} — “${q.a.join(" ")}”`)}
           ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
         </div></li>`).join("");
     return `${this.pageHead(iv.kicker)}
@@ -180,7 +180,7 @@ export class BuildingGuide {
       </section>
       <h2 class="st-h st-h--small">How it fits together</h2>
       <ul class="st-xs">${secs}</ul>
-      ${(H.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Save")}</p>`).join("")}`;
+      ${(H.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Keep")}</p>`).join("")}`;
   }
   showPath(id, step = 0) {
     const p = this.guide.HEALTH.example.paths.find((x) => x.id === id), box = this.page.querySelector(".gd-steps");
@@ -213,7 +213,7 @@ export class BuildingGuide {
   onClick(e) {
     const t = e.target;
     const save = t.closest("[data-save]");
-    if (save) { bridge.record({ type: "saved", place: this.guide.OVERVIEW.title, placeId: this.place, text: save.dataset.save }); save.textContent = "Saved to Field Records"; save.disabled = true; return; }
+    if (save) { bridge.keep(`${save.dataset.save}\n— ${this.guide.OVERVIEW.title}`); save.textContent = "In your Pocket Notes"; save.disabled = true; return; }
     const nav = t.closest("[data-nav]");
     if (nav) {
       const to = nav.dataset.nav;

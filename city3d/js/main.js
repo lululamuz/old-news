@@ -19,6 +19,7 @@ import { swapGlbPeople } from "./model/glbpeople.js";
 import { StoryPanel } from "./story.js";
 import { STORIES } from "./stories.js";
 import { BuildingGuide } from "./guide.js";
+import * as KITCHEN_GUIDE from "./guides/kitchen.js";
 import * as RESIDENCE_GUIDE from "./guides/residence.js";
 import * as Exchange from "./model/places/exchange.js";
 import * as Bathhouse from "./model/places/bathhouse.js";
@@ -168,7 +169,7 @@ async function boot() {
   const story = new StoryPanel(STORIES);
   ui.story = story;
   // the Integrated Residence's editorial guide, driven by the 3D building (photographs, text, the interview, the health system)
-  const guide = new BuildingGuide({ director, ui, locations, places, narrative, guides: { residence: RESIDENCE_GUIDE } });
+  const guide = new BuildingGuide({ director, ui, locations, places, narrative, guides: { residence: RESIDENCE_GUIDE, "global-kitchen": KITCHEN_GUIDE } });
   story.addEventListener("close", (e) => {
     if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
     // back to the building: the opened building (its floors) with this space's building selected;

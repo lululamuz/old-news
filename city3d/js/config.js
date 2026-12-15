@@ -55,8 +55,15 @@ export const config = {
   locations: [
     // Integrated Residence (world coordinates = local, origin 0,0)
     { id: "global-kitchen", place: "residence", name: "Global Kitchen", floor: "Ground & first floor", encounter: "global-kitchen",
-      blurb: "The building's shared dining room: long tables, small tables, an open kitchen anyone can cook in.",
+      blurb: "There's always room at the table. A neighbourhood dining room for every generation, with an open kitchen and today's guest chef.",
       anchor: [-18.5, 3.2, 2.5], view: { position: [-9, 7.5, 21], target: [-18.6, 2.4, 0.6] }, hit: [15, 7.6, 15], hitAt: [-18.6, 3.2, 1.6] },
+    // Global Kitchen's three areas (js/guides/kitchen.js): no pins of their own, a camera view each
+    { id: "gk-dining", place: "residence", name: "The Dining Room", floor: "Ground floor", hidden: true,
+      anchor: [-18.6, 1.4, 2.6], view: { position: [-12.5, 6.2, 12.5], target: [-18.6, 0.9, 1.4] }, hit: [15, 7.6, 15], hitAt: [-18.6, 3.2, 1.6] },
+    { id: "gk-kitchen", place: "residence", name: "The Open Kitchen", floor: "Ground floor", hidden: true,
+      anchor: [-18.6, 1.6, -2.8], view: { position: [-15.2, 5.6, 6.4], target: [-18.6, 1.2, -2.6] }, hit: [15, 7.6, 15], hitAt: [-18.6, 3.2, 1.6] },
+    { id: "gk-chef", place: "residence", name: "Meet Today's Guest Chef", floor: "In the kitchen today", hidden: true,
+      anchor: [-20.1, 1.6, -0.6], view: { position: [-17.2, 3.4, 4.6], target: [-20.1, 1.3, -1.6] }, hit: [15, 7.6, 15], hitAt: [-18.6, 3.2, 1.6] },
     { id: "market", place: "residence", name: "Market & everyday services", floor: "Ground floor", blurb: "Groceries, a café and the mobility dock at the front door.",
       anchor: [10, 2.6, 2], view: { position: [17, 6.5, 22], target: [9.5, 1.6, 0] }, hit: [11.5, 4.2, 16], hitAt: [10, 2.6, 1.6] },
     { id: "pharmacy", place: "residence", name: "Neighbourhood clinic & pharmacy", floor: "Ground floor", blurb: "A familiar doctor, prescriptions, and a chair while you wait.",

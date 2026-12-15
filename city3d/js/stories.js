@@ -16,31 +16,6 @@ const answer = (about) => `${T("INTERVIEW RESPONSE")}. ${about}`;
 const system = (about) => `${T("SYSTEM EXPLANATION")}. ${about}`;
 
 export const STORIES = {
-  "global-kitchen": {
-    title: "Global Kitchen", kicker: "Ground & first floor",
-    main: P("KITCHEN · WIDE SHOT"),
-    hotspots: [
-      { x: 0.3, y: 0.62, label: "The long tables", text: `${T("DETAIL")}. Benches for twelve; nobody eats alone unless they want to.` },
-      { x: 0.7, y: 0.45, label: "The open kitchen", text: `${T("DETAIL")}. Anyone can cook; tonight's cook signs the board.` }
-    ],
-    intro: T("INTRO"), brief: "Food as connection, generations at the same table, shared cooking and shared meals, everyday social life.",
-    voice: { label: P("COOK PORTRAIT"), name: "Cook — name to come", role: "Cooks on Thursdays", quote: "QUOTE PLACEHOLDER — what they cook, and for whom." },
-    ask: [
-      { q: "Who cooks here?", a: answer("Residents, neighbours, a rota on the board."), photo: P("THE ROTA BOARD") },
-      { q: "Do people eat together every day?", a: answer("Most evenings; some come only on Sundays.") },
-      { q: "Why does food matter so much here?", a: answer("Recipes as memory; cooking as a reason to meet.") },
-      { q: "Is this a service or a social place?", a: answer("Both, and neither: a dining room that belongs to the building.") }
-    ],
-    explore: [
-      { label: "The shared table", text: `${T("SPACE")}. Who sits where, and how strangers end up talking.`, photo: P("SHARED TABLE") },
-      { label: "Tonight's menu", text: `${T("DETAIL")}. Three dishes from three kitchens.`, photo: P("DETAIL / OBJECT · MENU") }
-    ],
-    cards: [
-      { title: "How the kitchen is run", text: system("Shared by the residents and the neighbourhood; ingredients from the market downstairs and the community garden.") }
-    ],
-    gallery: [P("HANDS · COOKING"), P("AFTER DINNER")]
-  },
-
   exchange: {
     title: "Exchange Hub", kicker: "Shopping Mall · first floor",
     main: P("EXCHANGE HUB · INTERIOR WIDE SHOT"),

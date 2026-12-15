@@ -287,3 +287,11 @@ care) and *What If Healthcare Came to You?* (system diagram with optional HOME D
 "How would it work?" example in three paths, sections A–G). Back to the space / building overview / city. Quotes and
 discoveries save to Field Records. Photographs: `city3d/assets/stories/<asset id>.jpg` (ids in `ASSETS`); a missing
 file shows a labelled placeholder (`residence_exterior`, `residence_services` are still to come).
+
+### Global Kitchen — a guide inside the residence (`city3d/js/guides/kitchen.js`)
+The circular timber pavilion keeps its place in the Integrated Residence (location `global-kitchen`). Selecting it
+shows its own overview (*There's always room at the table*, the feature *The Art of an Ordinary Meal*) and three
+areas, each a camera view inside the pavilion: `gk-dining` (The Dining Room), `gk-kitchen` (The Open Kitchen),
+`gk-chef` (Meet Today's Guest Chef → the interview, six questions in any order). The guide's `SCOPE` tells
+js/guide.js which locations belong to it. Photographs: `kitchen_dining`, `kitchen_open`, `kitchen_guest_chef`.
+

@@ -1,13 +1,40 @@
-# OLD NEWS — Interactive Magazine Cover (V1)
+# OLD NEWS — Development notes
 
-The first screen of OLD NEWS: an interactive magazine cover with The Usher on a moving polka-dot field.
-Open `index.html` directly in a browser, or serve the folder (`python3 -m http.server`) for the most
-accurate behaviour.
+How every part of OLD NEWS works, and how it got there. The project was built page by page, from a single
+interactive cover (Dec 4) to the full issue with a 3D city and an ending made from the reader's own notes
+(Dec 15). Sections below follow that order; where a later iteration replaced an earlier approach, the
+earlier note is kept and marked **Superseded**, so the process stays readable. The final state is summarised
+first; the [Iteration history](#iteration-history) at the end lists the steps in order.
 
-## Structure
+Serve the folder (`python3 -m http.server`, then http://localhost:8000). The magazine pages also open from
+`file://`; the 3D city (ES modules) and the camera need http(s).
+
+## The final issue at a glance
+
+- **Magazine** (`index.html`, classic scripts on `window.OLDNEWS`): cover → Editor's Note → the assignment
+  (envelope, letter, the Usher's briefing film, Reporter Pass with photo booth) → GO SEE FOR YOURSELF → the
+  city page. The Pocket Bar (Pocket Notes · Reporter Pass · Field Records · FILE YOUR REPORT) sits on the
+  right edge.
+- **City** (`city3d/`, ES modules + Three.js r160): six destinations — Integrated Residence, Global Kitchen,
+  Exchange Hub, Bathhouse, After Hours, Community Garden. Selecting a building docks its guide
+  (`city3d/js/guide.js`, content in `city3d/js/guides/<place>.js`); spaces drive the camera and the content;
+  interviews and the health system open as pages over the city.
+- **Story** (`config.chapters`): intro (The Unexpected Guide) → day → night → next morning. The daytime light
+  follows exploration; night and morning are offered, never required.
+- **Ending**: Community Garden, the editor's invitation after After Hours, or FILE YOUR REPORT from anywhere →
+  the eyes → the reader's Field Report (+ Dear Older Me, saved as an image) → the editor's letter →
+  *See you when we're older!*
+- **Storage** (this browser only): `oldnews.identity.v1` (pass), `oldnews.pocket.v1` (Pocket Notes),
+  `oldnews.records.v1` (Field Records), `oldnews.films.v1`, `oldnews.city.v1` (story state, destinations seen),
+  `oldnews.met.v1` (people met), `oldnews.report.v1` (Field Report choices), `oldnews.beckon.v1`. Nothing is
+  uploaded.
+- **Tools**: code written with Claude and ChatGPT from the author's briefs; images generated with ChatGPT and
+  video with Runway, from the author's art direction; the Integrated Residence modelled in Blender.
+
+## Structure (cover V1, Dec 4)
 
 ```
-index.html            page shell: cover (Page 01) + blank Page 02 placeholder
+index.html            page shell: cover (Page 01) + blank Page 02 placeholder (now the whole magazine)
 css/base.css          palette tokens, fonts, reset, reduced-motion rules
 css/cover.css         composition: portrait, masthead, corner labels, chevron
 css/dots.css          polka-dot columns and price bursts
@@ -75,9 +102,10 @@ One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for te
   B&W (auto-levels + S-curve + grain), BLUE INK (blue/white duotone), PINK PRINT (45° black halftone on
   pink), AS YOU ARE. The stream stops on capture, cancel, close, tab hidden or page exit.
 - The docked pass menu from the previous build was replaced by the Pocket Bar (below).
-- `js/store.js`: everything is localStorage in this browser only (`oldnews.identity.v1`, `oldnews.notebook.v1`).
-  Notebook entries: `{ kind: interview|quote|observation|reflection, text, who, where, at }` — interviews
-  can call `OLDNEWS.store.addNote(...)` later.
+- `js/store.js`: everything is localStorage in this browser only. First `oldnews.identity.v1` and a structured
+  notebook (`oldnews.notebook.v1`, `{ kind, text, who, where, at }`). **Superseded** by the Pocket Bar: one free
+  Pocket Notes page (`oldnews.pocket.v1`, old notebook entries folded in once) and Field Records
+  (`oldnews.records.v1`).
 - Camera note: the claude.ai artifact viewer blocks camera access, so there the booth falls back to upload.
   Serve the folder locally (`python3 -m http.server`, then http://localhost:8000) to use the camera.
 
@@ -105,14 +133,16 @@ One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for te
   people of all ages, dogs, a boat, birds, clouds, flags, steam, neon, marquee bulbs, lights in windows.
   Pan (drag/arrows, with momentum), zoom (wheel/pinch/+ −/“Whole city”). Depth bands keep vehicles
   behind the buildings in front of them. `#city` to test.
-- **Interview places** are just ids in `config.city.interviews` (placeholders now: care, kitchen, dogpark,
+- **Interview places** are just ids in `config.city.interviews` (placeholders: care, kitchen, dogpark,
   afterhours). They get a PRESS sticker, hover lift, keyboard access; everything else is simply city.
 - **Interview scene** (`js/interview.js`): placeholder title card in the place's own identity; records the
-  visit. Future scripts call `NS.interview.recordChoice(type, text)` → Field Records.
+  visit. **Superseded** for the reader by the 3D city (Dec 13); the 2D map and this scene remain as the
+  fallback without WebGL (`?map=2d` forces it).
 - **Pocket Bar** (`js/pocket.js`, `css/pocket.css`): right edge, hidden in cinematic scenes.
   Pocket Notes (one blank page, autosaved, no prompts) · Reporter Pass (turn over to edit / delete / reset)
-  · Field Records (visits, choices, first assumptions, answers — no quotes, scores or achievements).
-  Old notebook entries are folded into Pocket Notes once.
+  · Field Records (visits, choices, first assumptions, answers, films — no scores or achievements).
+  Old notebook entries are folded into Pocket Notes once. Later: "Watch the Usher again" on the pass, "Watch
+  again" for films, and **FILE YOUR REPORT** at the bottom (shown once the city is open; see the ending).
 
 ## Asset notes
 
@@ -142,16 +172,21 @@ One full-screen stage; `js/journey.js` switches scenes. Jump to any scene for te
   project author. Record the iterations, tools and prompts actually used alongside this repo.
 - Eye assets were derived from the approved image by local masking and reconstruction; no new
   portrait was generated. The sclera reconstruction is a prototype retouch.
-- Cover V1 code was built with Claude from `HOMEPAGE-BRIEF.md`.
+- Cover V1 code was built with Claude from `HOMEPAGE-BRIEF.md`. Every later page and destination followed the
+  same pattern: a written brief from the author (copy, constraints, assets, a testing list), implementation
+  and review in short rounds, and the author's photographs and films dropped in under stable asset ids.
+- Photographs for the destinations and the ending were generated with ChatGPT; the Usher's briefing and The
+  Unexpected Guide were generated with Runway. Both followed the author's art direction; the code never
+  generates imagery.
 
-## Open items for review
+## Open items for review (cover V1; kept as written)
 
 - Masthead uses Anton stretched 2.1× vertically as a temporary stand-in for the custom/licensed face.
 - The sclera retouch is still a flat tone and the iris sprite edge is crisp at full zoom.
 - The dots' scale was set by eye; the fashion polka-dot reference wasn't part of this handoff.
 - Reserved later-page palettes (Retro Pop, Electric Maximalism, blue/red dots) are not applied.
 
-## 3D prototype — Integrated Residence (`proto-3d/`)
+## 3D prototype — Integrated Residence (`proto-3d/`, Dec 11–13)
 
 A separate development route. It does not touch the existing city map or any earlier page.
 Open `proto-3d/index.html` over http (for example `python3 -m http.server`). ES modules do not load from file://.
@@ -204,19 +239,23 @@ Add `?debug` to the URL for an fps and state readout.
 
 Page 03's city scene now loads `city3d/index.html?embed=1` in an iframe (`js/city3d.js`, `css/city3d.css`). It loads only when the reader first reaches the city. Without WebGL, or if the city fails to build, the 2D map (`js/city-map.js`) comes back. `?map=2d` forces the 2D map. The city also runs on its own: open `city3d/index.html`.
 
-**Flow:** City overview → building focus → cutaway → interior location → encounter. A building click never starts a video. Only locations with an `encounter` offer "Go in".
+**Flow:** City overview → building focus → cutaway → interior location. A building click never starts a video.
+First, locations with an `encounter` offered "Go in" to a film or (later) a photo-and-text visit. **Superseded**
+by the building guides: selecting a building or a space shows its guide beside the model.
 
 **Places** (`city3d/js/config.js → places`, models in `js/model/places/`): Integrated Residence (Blender slice + procedural fallback), Global Kitchen (inside the Residence), Exchange Hub (mall), Bathhouse, After Hours, Community Garden (outdoors; kindergarten and care home). Background buildings (`js/model/city/background.js`) have no interiors.
 
 **Swapping a model for a Blender GLB:** each place is a module that returns a `THREE.Group` plus cutaway specs. Replace the builder with a `loadGltf()` call (`js/model/source.js`). The artifact host does not serve `.glb`, so convert with `tools/glb_to_gltf_json.py`.
 
-**Story** (`config.chapters`): intro → day → night → morning. Each chapter lists which places are `open`, plus an `advance` rule (`auto`, `{ encounters: n }`, or an `offer` button that the reader presses). None of these triggers is final. Edit them in config; no code changes are needed.
+**Story** (`config.chapters`): intro → day → night → morning. Each chapter lists which places are `open`, plus an `advance` rule (`auto`, `encounter`, `encounters: n`, or `manual`) and a `mode` (`auto` or an `offer` button). First the day moved on after two finished encounters; **now** day and night use `manual` offers ("Let the evening come", "Wait for the morning"), available at once, so nothing must be finished first. Edit them in config; no code changes are needed.
 
-**Encounters** (`config.encounters`): `{ src, poster, duration, subtitles: [{ from, to, text }], stops: [{ at, prompt, choices: [{ label, clip? }] }] }`. With `src: null` a placeholder film leader plays. A choice is recorded, then plays its optional `clip`, then resumes the main video. All the intro's choices resume the same film on purpose. No dialogue has been written: every line is a placeholder.
+**Encounters** (`config.encounters`): `{ src, poster, duration, subtitles: [{ from, to, text }], stops: [{ at, prompt, choices: [{ label, clip? }] }] }`. With `src: null` a placeholder film leader plays (no dialogue was ever invented for it). **Superseded**: the intro now plays The Unexpected Guide through the magazine's film player (`encounters.intro.film`); the standalone city carries the same player and films (`city3d/js/standalone-films.js`). The other destinations use guides, not films.
 
 **Records:** visits and choices go to the magazine's Field Records (`NS.store.record`). When the city runs standalone they go to `localStorage oldnews.records.v1`.
 
-**Time of day** (`config.times`) is driven by the story, not by a real clock. Review keys: Shift+T cycles the time of day, Shift+1–4 jumps to morning/day/evening/night, Shift+N moves to the next chapter.
+**Time of day** (`config.times`) is driven by the story, not by a real clock; in the day it follows exploration (see *Daylight follows exploration*). Review keys: Shift+T cycles the time of day, Shift+1–4 jumps to morning/day/evening/night, Shift+N moves to the next chapter.
+
+**Depth precision** (ground flicker fix): the city's ground layers sit 2–6 mm apart. From the overview (~450 m) a near plane of at most 4 m left ~3 mm of depth precision, so pavements z-fought ("the ground moves"). The near plane now follows the viewing distance (`dist × 0.05`, 0.2–30 m), giving ~0.5 mm at the overview.
 
 **Mobility** (`config.mobility`): POP! (one person), HOP! Mini (1–2 passengers), HOP! Plus (ramp unfolds at stops).
 
@@ -265,7 +304,11 @@ city's first encounter (`intro`) is marked done, and the film is saved in Field 
 button. Shot 02 has no sound, so its five lines are forced captions; the spoken dialogue of all three parts is in
 `guide_0N_*.en.vtt` (from the script, timed to the speech).
 
-## GO IN: photo-and-text visits (`city3d/js/story.js`, `city3d/js/stories.js`)
+## GO IN: photo-and-text visits (`city3d/js/story.js`, `city3d/js/stories.js`) — Superseded
+
+*Kept as a record of the step between films and guides.* Each destination's placeholder story was removed as its
+guide arrived; `STORIES` is now empty and `story.js` stays only as the renderer for any future visit.
+
 
 GO IN at the six destinations (Integrated Residence apartments, Global Kitchen, Exchange Hub, Bathhouse, After
 Hours, Community Garden) opens an editorial page over the city instead of a video: the space's name, a main
@@ -277,6 +320,21 @@ Records; any answer, detail or card can be kept in Pocket Notes. Leaving a visit
 (the day's chapters move on as before). Add a story under a location's encounter id to give it the same page.
 The Unexpected Guide stays a film.
 
+First, the Integrated Residence had five finished scenes on this page format (interview, care, amenities, clinic,
+everyday services). The author's next brief asked for the 3D building itself to drive the content, which led to
+the guide below and its reuse for every destination.
+
+## The destination guides (`city3d/js/guide.js`, `city3d/js/guides/*.js`)
+
+One renderer, one data file per place. A guide is either a whole place (`residence`, `bathhouse`, `afterhours`,
+`garden`) or a scoped part of one (`SCOPE`: Global Kitchen inside the residence, Exchange Hub inside the mall),
+with its own overview and sub-areas. Sub-areas that the model does not have as rooms are camera views onto what
+is already modelled (hidden locations without pins); nothing was rebuilt. Saves ("Keep") go to **Pocket Notes**
+with an attribution line (first they went to Field Records; changed at the author's request). Interviews support
+stage directions, group conversations (`{ who, say }`), conditional openings, contextual links and closing
+choices. Colour: cover pink for voices, quotes and headings; blue for wayfinding. The panel and pages keep clear
+of the Pocket tab inside the magazine.
+
 ### Integrated Residence — the building drives the editorial guide (`city3d/js/guide.js`, `city3d/js/guides/residence.js`)
 Selecting the residence (in the city or by its pin) docks a guide beside the 3D model: photograph, title, introduction
 and the spaces to explore (Private Residences = Apartments, Integrated Care, Shared Amenities, Neighborhood Clinic =
@@ -285,15 +343,16 @@ flies the camera there and shows that space's photograph, text and topics. Deepe
 resident interview (*A Home of Her Own*, six questions in any order; Q4 links to the health system and integrated
 care) and *What If Healthcare Came to You?* (system diagram with optional HOME DOT and a separate emergency line, the
 "How would it work?" example in three paths, sections A–G). Back to the space / building overview / city. Quotes and
-discoveries save to Field Records. Photographs: `city3d/assets/stories/<asset id>.jpg` (ids in `ASSETS`); a missing
-file shows a labelled placeholder (`residence_exterior`, `residence_services` are still to come).
+discoveries save to Pocket Notes. Photographs: `city3d/assets/stories/<asset id>.jpg` (ids in `ASSETS`); a missing
+file shows a labelled placeholder. `residence_exterior` is defined but not shown (the overview uses the collage).
 
 ### Global Kitchen — a guide inside the residence (`city3d/js/guides/kitchen.js`)
 The circular timber pavilion keeps its place in the Integrated Residence (location `global-kitchen`). Selecting it
 shows its own overview (*There's always room at the table*, the feature *The Art of an Ordinary Meal*) and three
 areas, each a camera view inside the pavilion: `gk-dining` (The Dining Room), `gk-kitchen` (The Open Kitchen),
 `gk-chef` (Meet Today's Guest Chef → the interview, six questions in any order). The guide's `SCOPE` tells
-js/guide.js which locations belong to it. Photographs: `kitchen_dining`, `kitchen_open`, `kitchen_guest_chef`.
+js/guide.js which locations belong to it. Photographs: `kitchen_dining`, `kitchen_open`, `kitchen_guest_chef`
+(the first set was replaced when the guest chef's portrait did not match the brief's description).
 
 
 ### Exchange Hub — a guide inside the shopping centre (`city3d/js/guides/exchange.js`)
@@ -303,7 +362,8 @@ Location `exchange-hub` (first floor of the mall) opens its overview: *Knowledge
 `xh-life`, `xh-repair`, `xh-digital` (studios behind glass at the back), `xh-library`, `xh-mentor` → the mentor's
 interview (seven questions, any order). Opening the interview stores `"mentor"` in localStorage `oldnews.met.v1`;
 After Hours can read it to acknowledge an earlier meeting, and must work without it. Photographs:
-`exchange_workshop`, `exchange_digital`, `exchange_mentor` (the mentor photo is the character reference for After Hours).
+`exchange_overview`, `exchange_life`, `exchange_workshop`, `exchange_digital`, `exchange_digital_help`,
+`exchange_mentor` (the mentor photo is the character reference for After Hours).
 
 ### Bathhouse — a guide beside the bathhouse model (`city3d/js/guides/bathhouse.js`)
 Selecting the bathhouse shows *Nothing to do. Nowhere else to be.*, six places and two expandable sections (*The Art
@@ -323,18 +383,24 @@ night chapters now advance by a manual offer, `advance.when: "manual"`). At nigh
 at the Exchange Hub (`oldnews.met.v1` has `"mentor"`, or the Exchange encounter is done), otherwise with "Hello."; Q7
 then adds one line of narration recalling the Exchange Hub. Closing choices: dance floor / listening bar / keep
 exploring. Photographs: `afterhours_overview`, `afterhours_dancefloor`, `afterhours_listening` (also the chill room);
-`afterhours_dj` (the interview), `afterhours_dj_booth` (the booth view); identity (identity reference: `exchange_mentor`).
+`afterhours_dj` (the interview), `afterhours_dj_booth` (the booth view); identity reference: `exchange_mentor` (a
+first DJ photograph of a different person was not used, to keep the reveal true).
 
 ### Community Garden & the closing (`city3d/js/guides/garden.js`)
 The garden guide is open at any time of day; the next-morning chapter still leads here after After Hours. Overview
 *Another ordinary morning*, one space (`garden-beds`: four topics and a quote), the kindergarten and care home next
 door. **Take a moment.** opens a photographic sequence (garden → infant's eye → crossfade → older person's eye, lines
 added step by step; manual Continue, opacity only, no motion under `prefers-reduced-motion`), ending with
-*Continue exploring* / *Finish your field visit*. The closing editorial (masthead; the editor's letter *OLD NEWS, GOOD NEWS!*, signed Na Zhuomalamu Lulu), then **Your
-field notes**, read from what the reader actually saved — press pass (identity), Pocket Notes, Field Records — or an
-empty notebook; one optional question whose answer goes to Pocket Notes; then *See you when we're older.* with Return
-to the city / Revisit your field notes / Back to the cover (in the magazine). Finishing marks the `garden` encounter
-done; nothing ends the city by itself. Photographs: `garden_overview`, `garden_everyday` (the first frame of the sequence), `garden_courtyard` (the garden
+*Continue exploring* / *Finish your field visit*. Finishing marks the `garden` encounter done; nothing ends the city
+by itself.
+
+Iterations of the closing, in order: (1) the brief's final editorial *Back in my day...*, then **Your field notes**
+(pass, Pocket Notes and Field Records listed as saved, or an empty notebook) and one optional question, *What would
+you like growing older to feel like?*; (2) the editor's own letter *OLD NEWS, GOOD NEWS!* replaced the final
+editorial; (3) a downloadable *Certificate of Field Reporting*; (4) the author's redesign: the Field Report and
+*Dear older me* replaced the field-notes list, the question and the certificate; (5) the report became saveable as
+an image. The last page: *See you when we're older!* over scattered pink stars of many sizes, with Return to the city
+/ Revisit your field notes / Back to the cover (in the magazine). Photographs: `garden_overview`, `garden_everyday` (the first frame of the sequence), `garden_courtyard` (the garden
 space), `ending_infant_eye` (cropped to the elder eye's 16:9 frame, eye at the same place), `ending_elder_eye`.
 
 ### Daylight follows exploration
@@ -343,13 +409,13 @@ new destination (`config.daylight`: residence, Global Kitchen, Exchange Hub, bat
 midday, afternoon, early evening). Early evening already opens After Hours; "Let the evening come" is still there at
 any time. Seen destinations are kept with the story state (restart clears them).
 
-### The reader's certificate (closing page)
+### The reader's certificate (closing page) — Superseded (removed)
 After the field notes, the reader can make a *Certificate of Field Reporting*: their name (from the press pass, or
 typed), and one line they choose from their own Pocket Notes (their answer to the closing question goes straight in).
 Nothing is counted or scored. "Download certificate" draws it on a canvas in the browser and saves a PNG; nothing is
 uploaded.
 
-### Two ways to the same ending
+### Ways to the same ending
 - **Natural:** closing the DJ's interview at After Hours (the first time) brings *A message from your editor* —
   "Meet me at the Community Garden in the morning." *See you in the morning* moves the story to the next morning,
   brings the camera near the garden and makes its pin call softly (until the reader goes in). *I'm not done exploring
@@ -362,4 +428,34 @@ uploaded.
   noticed* (saved discoveries), *From my notebook* (their own lines); an editable headline and byline (press-pass
   photo); click a line to leave it out; with nothing saved, one or two lines can be picked from the issue, or skipped;
   *Dear older me* (kept in Pocket Notes). Report state: localStorage `oldnews.report.v1`. **Save my field report** draws the page (without the lines left out) on a canvas and saves a PNG;
-  nothing is uploaded. Then the editor's letter and *See you when we're older!* (the certificate was removed)
+  nothing is uploaded. Then the editor's letter and *See you when we're older!*
+- **Also:** walking into the Community Garden and choosing *Take a moment.* at any time.
+
+## Publishing
+
+- Two Claude artifacts during development: the magazine (with the city under `city3d/`) and the city on its
+  own. Since Dec 15 the repository is published with GitHub Pages from `main` (root); `.nojekyll` keeps files
+  as they are.
+- Photographs are resized to at most 1600 px wide (JPEG, quality 82–88) and never cropped, except
+  `ending_infant_eye`, cropped to the older eye's 16:9 frame so the crossfade lines up.
+
+## Iteration history
+
+From the commit log (`git log --reverse`), grouped:
+
+- **Dec 4 — Cover and Editor's Note.** Gaze-tracking cover (four rounds on eye travel, lash line, crop); Editor's
+  Note with focus reveal, footnotes, page turn; rewritten in the editor's own voice.
+- **Dec 10 — The assignment and the 2D city.** Envelope, letter, briefing placeholder, lanyard press pass, photo
+  booth; type roles, palettes, print effects, Print Lab; GO SEE FOR YOURSELF; the illustrated 2D map; Pocket Bar.
+- **Dec 11–13 — From prototype to 3D city.** Integrated Residence in Three.js as a separate route; Blender GLB
+  workflow; a visual-quality slice with CC0 materials; then the full 3D city with six places, story chapters,
+  time of day and mobility, embedded in page 03. The approved Usher film. Many rounds of city art direction
+  (homes in one language, landmarks, care pavilions, kindergarten, floor texture, toy figures, dog walkers,
+  POP!/HOP! details) from the author's feedback.
+- **Dec 14 — City systems.** Street sections, accessible crossings, HOP!/POP! routes, docks, the Rest Network,
+  privacy at home, system layers; fixes for seating, wheelchairs and camera behaviour.
+- **Dec 15 — Stories and the ending.** The Unexpected Guide as a reusable cinematic encounter (subtitles from
+  the author's timed script); placeholder photo-and-text visits; the Integrated Residence guide, then Global
+  Kitchen, Exchange Hub, Bathhouse, After Hours and Community Garden from one brief each; photographs as they
+  arrived; ground flicker fix; daylight that follows exploration; the closing iterations above; the Field
+  Report, Dear Older Me, the editor's invitation and FILE YOUR REPORT; the standalone city's films; publishing.

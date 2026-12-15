@@ -7,15 +7,16 @@
 export const NIGHT = { quiet: "Quiet until after dark.", wake: "Let the evening come" };
 
 export const ASSETS = {
-  afterhours_dancefloor: { alt: "The dance floor under a mirror ball: a woman in a pink suit and a woman in a white sculptural dress dancing, friends laughing at a table, the DJ at the booth", label: "Dance floor" },
-  afterhours_listening:  { alt: "The listening bar: records on the walls, speakers, a low-lit bar", label: "Listening bar" },
+  afterhours_overview:   { alt: "After Hours at night under a mirror ball: a woman in a pink suit and a woman in a white sculptural dress dancing, friends laughing at a table", label: "After Hours at night" },
+  afterhours_dancefloor: { alt: "The dance floor: an older woman in a pink dress dancing beside a man in a gray shirt, a silver-haired woman in a black suit, a man dancing in his wheelchair", label: "Dance floor" },
+  afterhours_listening:  { alt: "The listening bar: a wall of records and a big speaker, older guests listening in armchairs and talking at small tables, a pink-lit bar", label: "Listening bar" },
   afterhours_chill:      { alt: "The chill room: low seats and low light", label: "Chill room" },
   afterhours_dj:         { alt: "The DJ, 75, behind the booth", label: "The DJ, 75" }
 };
 
 export const OVERVIEW = {
   kicker: "Nightlife · Issue No. 001", title: "After Hours",
-  image: "afterhours_dancefloor",
+  image: "afterhours_overview",
   lede: "Past your bedtime?",
   sub: "The night still belongs to us.",
   dayText: ["The building looks unremarkable during the day."],

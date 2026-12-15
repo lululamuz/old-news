@@ -322,5 +322,5 @@ night chapters now advance by a manual offer, `advance.when: "manual"`). At nigh
 (the armchair corner) and `ah-dj` (the booth). *Meet the DJ* opens with "Oh. You again." if the reader met the mentor
 at the Exchange Hub (`oldnews.met.v1` has `"mentor"`, or the Exchange encounter is done), otherwise with "Hello."; Q7
 then adds one line of narration recalling the Exchange Hub. Closing choices: dance floor / listening bar / keep
-exploring. Photographs: `afterhours_dancefloor`; still to come: `afterhours_listening` (also used for the chill room),
-`afterhours_dj` (identity reference: `exchange_mentor`).
+exploring. Photographs: `afterhours_overview`, `afterhours_dancefloor`, `afterhours_listening` (also the chill room);
+still to come: `afterhours_dj` (identity reference: `exchange_mentor`).

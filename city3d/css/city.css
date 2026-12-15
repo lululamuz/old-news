@@ -296,3 +296,30 @@ body.is-encounter .layers { display: none; }
 .is-embed .guide { right: 108px; width: min(410px, calc(100vw - 140px)); }
 .is-embed .guide-page .story__page, .is-embed .story .story__page { padding-right: max(clamp(18px, 4vw, 48px), 112px); }
 @media (max-width: 860px) { .is-embed .guide { right: 10px; width: auto; bottom: 12px; } }
+/* colour variation: the cover's pink alongside ink and blue (pink for voices and quotes, blue for wayfinding) */
+.guide, .guide-page { --gd-pink: #FF007D; --gd-pink-ink: #D10068; --gd-blue: #3155ff; }
+.gd-space-name { color: var(--gd-pink-ink); }
+.gd-lede { color: var(--gd-pink-ink); }
+.gd-h, .guide-page .st-h { color: var(--gd-pink); }
+.gd-space:hover { color: var(--gd-pink-ink); }
+.gd-space small { color: var(--gd-blue); opacity: .85; }
+.gd-quote blockquote { color: var(--gd-pink-ink); }
+.gd-quote { padding-left: 14px; border-left: 4px solid var(--gd-pink); }
+.gd-keep { border-left-color: var(--gd-pink); }
+.gd-save { border-color: var(--gd-pink-ink); color: var(--gd-pink-ink); }
+.gd-save:hover:not(:disabled) { background: var(--gd-pink); border-color: var(--gd-pink); color: #fff; }
+.gd-topic__btn em { color: var(--gd-pink-ink); }
+.gd-topic.is-open .gd-topic__btn span { color: var(--gd-pink-ink); }
+.gd-take { color: var(--gd-pink-ink); border-top: 2px solid var(--gd-pink); }
+.gd-cta:hover { background: var(--gd-pink); }
+.guide-page .st-who { color: var(--gd-pink); }
+.guide-page .gd-opening .gd-say, .guide-page .gd-closing .gd-say { color: var(--gd-pink-ink); }
+.guide-page .st-q__btn[aria-expanded="true"] span, .guide-page .st-x__btn[aria-expanded="true"] span { color: var(--gd-pink-ink); }
+.guide-page .st-q__btn:hover span, .guide-page .st-x__btn:hover span { color: var(--gd-pink-ink); }
+.guide-page .st-q__a .gd-say { color: #2b2424; }
+.guide-page .st-x__btn em, .guide-page .st-x__btn b { color: var(--gd-pink); }
+.gd-path.is-on { background: var(--gd-pink); border-color: var(--gd-pink); color: #fff; }
+.gd-dots button.is-on { background: var(--gd-pink); border-color: var(--gd-pink); }
+.gd-step { border-left-color: var(--gd-pink); }
+.gd-step__who { color: var(--gd-pink-ink); }
+.gd-node.is-on { background: var(--gd-blue); border-color: var(--gd-blue); }

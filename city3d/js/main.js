@@ -18,6 +18,8 @@ import { buildOverlays } from "./overlays.js";
 import { swapGlbPeople } from "./model/glbpeople.js";
 import { StoryPanel } from "./story.js";
 import { STORIES } from "./stories.js";
+import { BuildingGuide } from "./guide.js";
+import * as RESIDENCE_GUIDE from "./guides/residence.js";
 import * as Exchange from "./model/places/exchange.js";
 import * as Bathhouse from "./model/places/bathhouse.js";
 import * as AfterHours from "./model/places/afterhours.js";
@@ -165,6 +167,8 @@ async function boot() {
   // GO IN: a photo-and-text visit (stories.js). Leaving it counts as having been there; "Back to the city" goes all the way out
   const story = new StoryPanel(STORIES);
   ui.story = story;
+  // the Integrated Residence's editorial guide, driven by the 3D building (photographs, text, the interview, the health system)
+  const guide = new BuildingGuide({ director, ui, locations, places, narrative, guides: { residence: RESIDENCE_GUIDE } });
   story.addEventListener("close", (e) => {
     if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
     // back to the building: the opened building (its floors) with this space's building selected;

@@ -1,0 +1,249 @@
+// A destination's editorial guide, driven by the 3D building. Selecting the building shows its overview
+// (photograph, title, introduction, the spaces to explore); selecting a floor or space — in the model or in
+// the list — shows that space's photograph, text and options; deeper pages (an interview, a system) open over
+// the city and close back to the same space. Back to the building overview / back to the city restore the
+// 3D state. Anything worth keeping can be saved to Field Records. Content: js/guides/<place>.js.
+import { bridge } from "./bridge.js";
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const paras = (list, cls = "") => [].concat(list || []).map((t) => `<p${cls ? ` class="${cls}"` : ""}>${esc(t)}</p>`).join("");
+
+export class BuildingGuide {
+  constructor({ director, ui, locations, places, narrative, guides }) {
+    Object.assign(this, { director, ui, locations, places, narrative, guides });
+    this.panel = document.createElement("aside");
+    this.panel.className = "guide"; this.panel.hidden = true; this.panel.setAttribute("aria-live", "polite");
+    this.page = document.createElement("section");
+    this.page.className = "story guide-page"; this.page.hidden = true; this.page.setAttribute("role", "dialog"); this.page.setAttribute("aria-modal", "true");
+    document.body.append(this.panel, this.page);
+    this.panel.addEventListener("click", (e) => this.onClick(e));
+    this.page.addEventListener("click", (e) => this.onClick(e));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.page.hidden) { e.stopImmediatePropagation(); this.closePage(); } }, true);
+    director.addEventListener("change", () => this.sync());
+  }
+
+  img(id, cls = "") {
+    const g = this.guide, a = (g && g.ASSETS[id]) || { alt: "", label: id };
+    return `<figure class="gd-photo ${cls}"><img src="assets/stories/${esc(id)}.jpg" alt="${esc(a.alt)}" onerror="this.parentNode.classList.add('is-missing');this.remove()">
+      <div class="gd-photo__box"><span>PHOTO — ${esc(id)}<br><small>${esc(a.label)}</small></span></div></figure>`;
+  }
+  save(text, label = "Save to Field Records") { return `<button type="button" class="gd-save" data-save="${esc(text)}">${label}</button>`; }
+
+  // which guide (if any) the current 3D state belongs to
+  sync() {
+    const { state, ctx } = this.director, pid = ctx && ctx.place, g = pid && this.guides[pid];
+    const show = !!g && (state === "focus" || state === "cutaway" || state === "location");
+    document.body.classList.toggle("has-guide", show);
+    if (!show) { this.panel.hidden = true; this.panel.classList.remove("is-in"); return; }
+    this.guide = g; this.place = pid;
+    const loc = state === "location" ? ctx.location : null;
+    const key = `${pid}:${loc || "overview"}`;
+    if (this.panel.hidden || this.key !== key) {
+      this.key = key;
+      this.panel.innerHTML = loc ? this.space(loc) : this.overview();
+      this.panel.scrollTop = 0;
+      this.panel.hidden = false;
+      requestAnimationFrame(() => this.panel.classList.add("is-in"));
+    }
+  }
+
+  overview() {
+    const O = this.guide.OVERVIEW, S = this.guide.SPACES;
+    const spaces = O.explore.map((e) => { const l = this.locations.find((x) => x.id === e.loc); return `
+      <li><button type="button" class="gd-space" data-go="${e.loc}"><span>${esc(e.name)}</span><small>${esc(l ? l.floor : "")}</small><i aria-hidden="true">→</i></button></li>`; }).join("");
+    const also = (O.also || []).map((id) => { const l = this.locations.find((x) => x.id === id); return l ? `<button type="button" class="gd-chip" data-go="${id}">${esc(l.name)}</button>` : ""; }).join("");
+    return `
+      <p class="gd-kicker">${esc(O.kicker)}</p>
+      <h2 class="gd-title">${esc(O.title)}</h2>
+      ${this.img(O.image, "gd-photo--wide")}
+      <p class="gd-lede">${esc(O.lede)}</p>
+      <p class="gd-sub">${esc(O.sub)}</p>
+      ${paras(O.text, "gd-p")}
+      <h3 class="gd-h">Explore the building</h3>
+      <p class="gd-note">${esc(O.exploreNote)}</p>
+      <ul class="gd-spaces">${spaces}</ul>
+      ${also ? `<p class="gd-also">Also in the building: ${also}</p>` : ""}
+      <p class="gd-take">${esc(O.takeaway)}</p>
+      <nav class="gd-nav"><button type="button" class="gd-back" data-nav="city">Back to the city</button></nav>`;
+  }
+
+  space(locId) {
+    const s = this.guide.SPACES[locId], l = this.locations.find((x) => x.id === locId) || {};
+    if (!s) {   // a space without its own editorial page yet: its name, its line, and GO IN if it has one
+      const enc = l.encounter, story = enc && this.ui.story && this.ui.story.has(enc);
+      return `<p class="gd-kicker">${esc(this.guide.OVERVIEW.title)} · ${esc(l.floor || "")}</p>
+        <h2 class="gd-title">${esc(l.name || locId)}</h2><p class="gd-p">${esc(l.blurb || "")}</p>
+        ${story ? `<button type="button" class="gd-cta" data-enter="${locId}">Go in <span aria-hidden="true">→</span></button>` : ""}
+        ${this.nav()}`;
+    }
+    const topics = (s.topics || []).map((t, k) => `
+      <li class="gd-topic"><button type="button" class="gd-topic__btn" data-topic="${k}" aria-expanded="false">${t.num ? `<em>${esc(t.num)}</em>` : ""}<span>${esc(t.title)}</span><i aria-hidden="true">+</i></button>
+        <div class="gd-topic__a" hidden>${t.image ? this.img(t.image) : ""}${paras(t.text)}${this.save(`${t.title}: ${[].concat(t.text).join(" ")}`)}</div></li>`).join("");
+    return `
+      <p class="gd-kicker">${esc(this.guide.OVERVIEW.title)} · ${esc(l.floor || "")}</p>
+      <p class="gd-space-name">${esc(s.name)}</p>
+      <h2 class="gd-title gd-title--space">${esc(s.title)}</h2>
+      ${this.img(s.image, "gd-photo--wide")}
+      ${paras(s.intro, "gd-p")}
+      ${s.action ? `<button type="button" class="gd-cta" data-open="${s.action.open}">${esc(s.action.label)} <span aria-hidden="true">→</span></button>` : ""}
+      ${topics ? `<h3 class="gd-h">${esc(s.topicsTitle || "Explore")}</h3>${s.note ? `<p class="gd-note">${esc(s.note)}</p>` : ""}<ul class="gd-topics">${topics}</ul>` : ""}
+      ${s.quote ? `<figure class="gd-quote"><blockquote>“${esc(s.quote)}”</blockquote>${this.save(`“${s.quote}”`, "Save this quote")}</figure>` : ""}
+      ${(s.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Save")}</p>`).join("")}
+      ${this.nav()}`;
+  }
+  nav() {
+    return `<nav class="gd-nav"><button type="button" class="gd-back" data-nav="building">← Building overview</button><button type="button" class="gd-back" data-nav="city">Back to the city</button></nav>`;
+  }
+
+  // ---- deeper pages, over the city
+  openPage(kind) {
+    const g = this.guide; if (!g) return;
+    this.pageKind = kind;
+    this.page.innerHTML = `<div class="story__page">${kind === "interview" ? this.interview(g.INTERVIEW) : this.health(g.HEALTH)}</div>`;
+    this.page.hidden = false; this.page.scrollTop = 0; document.body.classList.add("has-page");
+    requestAnimationFrame(() => this.page.classList.add("is-in"));
+    this.asked = new Set();
+    bridge.record({ type: "visit", place: `${g.OVERVIEW.title} — ${kind === "interview" ? g.INTERVIEW.title : g.HEALTH.title}`, placeId: this.place, text: kind === "interview" ? "Visited the resident at home" : "Read: what if healthcare came to you?" });
+    const b = this.page.querySelector(".story__back"); if (b) b.focus({ preventScroll: true });
+  }
+  closePage() {
+    if (this.page.hidden) return;
+    this.page.classList.remove("is-in");
+    setTimeout(() => { this.page.hidden = true; this.page.innerHTML = ""; document.body.classList.remove("has-page"); }, 240);
+    if (this.pageKind === "interview" && this.narrative && !this.narrative.done("residence")) this.narrative.complete("residence");
+  }
+  pageHead(kicker) {
+    return `<header class="story__head"><p class="story__kicker">${esc(kicker)}</p><nav class="story__nav">
+      <button type="button" class="story__back" data-nav="space">← Back to the space</button>
+      <button type="button" class="story__back" data-nav="building">Building overview</button>
+      <button type="button" class="story__back" data-nav="city">Back to the city</button></nav></header>`;
+  }
+
+  interview(iv) {
+    const lines = iv.opening.map((o) => o.say ? `<p class="gd-say">“${esc(o.say)}”</p>` : `<p class="gd-act">${esc(o.act)}</p>`).join("");
+    const qs = iv.questions.map((q, k) => `
+      <li class="st-q"><button type="button" class="st-q__btn" data-q="${k}" aria-expanded="false"><span>${esc(q.q)}</span><i aria-hidden="true">+</i></button>
+        <div class="st-q__a" hidden>
+          ${q.a.map((t) => `<p class="gd-say gd-say--a">“${esc(t)}”</p>`).join("")}
+          ${q.keep ? `<p class="gd-keep"><span>“${esc(q.keep)}”</span>${this.save(`“${q.keep}”`, "Save this quote")}</p>` : this.save(`${q.q} — “${q.a.join(" ")}”`)}
+          ${q.links ? `<div class="gd-links">${q.links.map((l) => `<button type="button" class="gd-link" data-go="${l.loc}" data-close="1">${esc(l.label)} <span aria-hidden="true">→</span></button>`).join("")}</div>` : ""}
+        </div></li>`).join("");
+    return `${this.pageHead(iv.kicker)}
+      <h1 class="story__title story__title--scene">${esc(iv.title)}</h1>
+      <div class="st-iv">
+        <div class="st-iv__photo">${this.img(iv.image, "gd-photo--portrait")}</div>
+        <div class="st-iv__text">
+          <p class="st-label">${esc(iv.character)} · ${esc(iv.age)}</p>
+          ${paras(iv.setting, "st-setting")}
+          <div class="gd-opening"><span class="st-who">Resident</span>${lines}</div>
+          <h2 class="st-h">What would you like to ask?</h2>
+          <ol class="st-qs">${qs}</ol>
+          <div class="gd-closing" hidden><span class="st-who">Resident</span>${iv.closing.map((t) => `<p class="gd-say">“${esc(t)}”</p>`).join("")}
+            <div class="gd-links"><button type="button" class="gd-link" data-nav="building">Look around the building <span aria-hidden="true">→</span></button>
+            <button type="button" class="gd-link" data-nav="city">Back to the city <span aria-hidden="true">→</span></button></div></div>
+        </div>
+      </div>
+      ${this.homeDesign()}`;
+  }
+  homeDesign() {
+    const s = this.guide.SPACES.apartments; if (!s || !s.topics) return "";
+    return `<div class="gd-wide">${this.img("residence_home", "gd-photo--band")}
+      <h2 class="st-h st-h--small">${esc(s.topicsTitle)}</h2>
+      <ul class="st-xs">${s.topics.map((t, k) => `<li class="st-x"><button type="button" class="st-x__btn" data-x="${k}" aria-expanded="false"><span>${esc(t.title)}</span><i aria-hidden="true">+</i></button>
+        <div class="st-x__a" hidden>${paras(t.text)}${this.save(`${t.title}: ${t.text.join(" ")}`)}</div></li>`).join("")}</ul></div>`;
+  }
+
+  health(H) {
+    const D = H.diagram, byId = Object.fromEntries(D.nodes.map((n) => [n.id, n]));
+    const lines = D.links.map(([a, b, kind]) => { const p = byId[a], q = byId[b]; return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="gd-ln${kind ? ` gd-ln--${kind}` : ""}"/>`; }).join("");
+    const nodes = D.nodes.map((n) => `<button type="button" class="gd-node${n.optional ? " is-optional" : ""}${n.emergency ? " is-emergency" : ""}" data-node="${n.id}" style="left:${n.x}%;top:${(n.y / 60) * 100}%">${esc(n.label)}${n.sub ? `<small>${esc(n.sub)}</small>` : ""}</button>`).join("");
+    const paths = H.example.paths.map((p) => `<button type="button" class="gd-path" data-path="${p.id}">${esc(p.label)}</button>`).join("");
+    const secs = H.sections.map((s, k) => `
+      <li class="st-x"><button type="button" class="st-x__btn" data-x="${k}" aria-expanded="false"><span><em>${esc(s.key)} /</em> ${esc(s.title)}</span><i aria-hidden="true">+</i></button>
+        <div class="st-x__a" hidden><p class="gd-sec-sub">${esc(s.sub)}</p>${s.image ? this.img(s.image, "gd-photo--inline") : ""}${paras(s.text)}${this.save(`${s.title}: ${s.sub}`)}</div></li>`).join("");
+    return `${this.pageHead(H.kicker)}
+      <h1 class="story__title story__title--scene">${esc(H.title)}</h1>
+      <div class="gd-health-top">${this.img(H.image, "gd-photo--wide")}<div>${paras(H.intro, "st-intro")}</div></div>
+      <section class="gd-diagram-wrap">
+        <h2 class="st-h st-h--small">The system, at a glance</h2>
+        <p class="gd-note">Click a point to see what it does. HOME DOT is one optional way in — never the only one. Emergencies have their own direct line.</p>
+        <div class="gd-diagram"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}</div>
+        <div class="gd-node-info" hidden></div>
+        <p class="gd-legend"><i class="l1"></i>direct · <i class="l2"></i>optional · <i class="l3"></i>emergency</p>
+      </section>
+      <section class="gd-example">
+        <h2 class="st-h st-h--small">${esc(H.example.title)}</h2>
+        ${paras(H.example.scenario, "st-setting")}
+        <div class="gd-paths">${paths}</div>
+        <div class="gd-steps" hidden></div>
+        <p class="gd-note">${esc(H.example.note)}</p>
+      </section>
+      <h2 class="st-h st-h--small">How it fits together</h2>
+      <ul class="st-xs">${secs}</ul>
+      ${(H.keep || []).map((k) => `<p class="gd-keep"><span>${esc(k)}</span>${this.save(k, "Save")}</p>`).join("")}`;
+  }
+  showPath(id, step = 0) {
+    const p = this.guide.HEALTH.example.paths.find((x) => x.id === id), box = this.page.querySelector(".gd-steps");
+    this.page.querySelectorAll(".gd-path").forEach((b) => b.classList.toggle("is-on", b.dataset.path === id));
+    const st = p.steps[step];
+    box.innerHTML = `
+      <ol class="gd-dots">${p.steps.map((s, k) => `<li><button type="button" class="${k === step ? "is-on" : ""}" data-step="${k}" data-pathid="${id}">${k + 1}</button></li>`).join("")}</ol>
+      <div class="gd-step">
+        <p class="gd-step__who">Step ${step + 1} — ${esc(st.who)}</p>
+        ${st.say ? `<p class="gd-say">“${esc(st.say)}”</p>` : ""}
+        <p>${esc(st.text)}</p>
+        ${st.image ? this.img(st.image, "gd-photo--inline") : ""}
+        <div class="gd-step__nav">
+          ${step > 0 ? `<button type="button" class="gd-link" data-step="${step - 1}" data-pathid="${id}">← Previous</button>` : ""}
+          ${step < p.steps.length - 1 ? `<button type="button" class="gd-link" data-step="${step + 1}" data-pathid="${id}">Next step →</button>` : `<span class="gd-note">The same network, whichever way in.</span>`}
+        </div>
+      </div>`;
+    box.hidden = false;
+  }
+
+  // ---- navigation
+  goBuilding() {
+    const p = this.places[this.place]; if (!p) return;
+    this.director.stack = [{ state: "overview", ctx: {} }, { state: "focus", ctx: { place: p.id, view: p.views.focus } }];
+    if (p.kind === "building") this.director.go("cutaway", { place: p.id, view: p.views.cutaway }, { push: false });
+    else this.director.go("focus", { place: p.id, view: p.views.focus }, { push: false });
+  }
+  goCity() { this.director.stack = []; this.director.go("overview", {}, { push: false }); }
+
+  onClick(e) {
+    const t = e.target;
+    const save = t.closest("[data-save]");
+    if (save) { bridge.record({ type: "saved", place: this.guide.OVERVIEW.title, placeId: this.place, text: save.dataset.save }); save.textContent = "Saved to Field Records"; save.disabled = true; return; }
+    const nav = t.closest("[data-nav]");
+    if (nav) {
+      const to = nav.dataset.nav;
+      if (!this.page.hidden) this.closePage();
+      if (to === "building") this.goBuilding(); else if (to === "city") this.goCity();
+      return;
+    }
+    const go = t.closest("[data-go]");
+    if (go) { if (go.dataset.close) this.closePage(); this.ui.goLocation(go.dataset.go, true); return; }
+    const open = t.closest("[data-open]"); if (open) { this.openPage(open.dataset.open); return; }
+    const enter = t.closest("[data-enter]"); if (enter) { this.ui.enter(enter.dataset.enter); return; }
+    const topic = t.closest("[data-topic]");
+    if (topic) { const o = topic.getAttribute("aria-expanded") !== "true"; topic.setAttribute("aria-expanded", String(o)); topic.nextElementSibling.hidden = !o; topic.parentElement.classList.toggle("is-open", o); return; }
+    const q = t.closest("[data-q]");
+    if (q) {
+      const o = q.getAttribute("aria-expanded") !== "true", k = +q.dataset.q, iv = this.guide.INTERVIEW;
+      q.setAttribute("aria-expanded", String(o)); q.nextElementSibling.hidden = !o; q.parentElement.classList.toggle("is-open", o);
+      if (o && !this.asked.has(k)) { this.asked.add(k); bridge.record({ type: "choice", place: `${this.guide.OVERVIEW.title} — ${iv.title}`, placeId: this.place, text: `Asked: ${iv.questions[k].q}` }); }
+      const cl = this.page.querySelector(".gd-closing"); if (cl && this.asked.size >= 2) cl.hidden = false;   // she says so herself; nothing ends
+      return;
+    }
+    const x = t.closest("[data-x]");
+    if (x) { const o = x.getAttribute("aria-expanded") !== "true"; x.setAttribute("aria-expanded", String(o)); x.nextElementSibling.hidden = !o; x.parentElement.classList.toggle("is-open", o); return; }
+    const node = t.closest("[data-node]");
+    if (node) {
+      const n = this.guide.HEALTH.diagram.nodes.find((m) => m.id === node.dataset.node), info = this.page.querySelector(".gd-node-info");
+      this.page.querySelectorAll(".gd-node").forEach((b) => b.classList.toggle("is-on", b === node));
+      info.innerHTML = `<p class="gd-step__who">${esc(n.label)}${n.sub ? ` · ${esc(n.sub)}` : ""}</p><p>${esc(n.text)}</p>`; info.hidden = false; return;
+    }
+    const path = t.closest("[data-path]"); if (path) { this.showPath(path.dataset.path, 0); return; }
+    const step = t.closest("[data-step]"); if (step) { this.showPath(step.dataset.pathid, +step.dataset.step); return; }
+  }
+}

@@ -277,10 +277,13 @@ Records; any answer, detail or card can be kept in Pocket Notes. Leaving a visit
 (the day's chapters move on as before). Add a story under a location's encounter id to give it the same page.
 The Unexpected Guide stays a film.
 
-### Integrated Residence — five scenes (finished copy)
-Attached to the building's own spaces: Apartments → Scene 01 *A Home of Her Own* (resident interview, five
-questions in any order); Integrated Care → 02 *Care Comes Home*; Shared Amenities → 03 *Together, When We Want To
-Be*; Neighbourhood clinic & pharmacy → 04 *Healthcare, Closer to Home*; Market & everyday services → 05 *Everyday
-Life, Within Reach*. Photographs go in `city3d/assets/stories/residence_01_private.jpg` … `residence_05_services.jpg`
-(a labelled placeholder shows until each file is there). No hotspots on these photographs until positions can be
-taken from the real images. Answers, topics and pull quotes can be saved to Field Records.
+### Integrated Residence — the building drives the editorial guide (`city3d/js/guide.js`, `city3d/js/guides/residence.js`)
+Selecting the residence (in the city or by its pin) docks a guide beside the 3D model: photograph, title, introduction
+and the spaces to explore (Private Residences = Apartments, Integrated Care, Shared Amenities, Neighborhood Clinic =
+the ground-floor clinic & pharmacy, Everyday Services = the market). Choosing a space — in the model or in the list —
+flies the camera there and shows that space's photograph, text and topics. Deeper pages open over the city: the
+resident interview (*A Home of Her Own*, six questions in any order; Q4 links to the health system and integrated
+care) and *What If Healthcare Came to You?* (system diagram with optional HOME DOT and a separate emergency line, the
+"How would it work?" example in three paths, sections A–G). Back to the space / building overview / city. Quotes and
+discoveries save to Field Records. Photographs: `city3d/assets/stories/<asset id>.jpg` (ids in `ASSETS`); a missing
+file shows a labelled placeholder (`residence_exterior`, `residence_services` are still to come).

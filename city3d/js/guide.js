@@ -27,6 +27,7 @@ export class BuildingGuide {
     document.body.append(this.panel, this.page);
     this.panel.addEventListener("click", (e) => this.onClick(e));
     this.page.addEventListener("click", (e) => this.onClick(e));
+    this.page.addEventListener("input", (e) => { if (e.target.closest("[data-cert-name],[data-cert-line]")) this.certUpdate(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !this.page.hidden) { e.stopImmediatePropagation(); this.closePage(); } }, true);
     director.addEventListener("change", () => this.sync());
     if (narrative) narrative.addEventListener("chapter", () => { this.key = null; this.sync(); });   // night falls: After Hours opens
@@ -226,10 +227,84 @@ export class BuildingGuide {
         <label class="gd-write gd-end__q"><span>${esc(C.question)}</span><textarea rows="4" data-reflect-box="1"></textarea></label>
         <button type="button" class="gd-save" data-reflect="1">Keep in Pocket Notes</button>
       </section>
+      ${C.cert ? this.certSection(C.cert, pass) : ""}
       <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
         <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
         <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>
     </div>`;
+  }
+
+  // ---- the reader's certificate: built from their own name and one line of their own Pocket Notes
+  pocketLines() { return bridge.pocketText().split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean); }
+  certSection(K, pass) {
+    const lines = this.pocketLines(), name = (pass && pass.name) || "";
+    return `<section class="gd-cert-wrap" id="gd-cert">
+      <div class="gd-cert-ctl">
+        <label class="gd-write"><span>${esc(K.namePlaceholder)}</span><input type="text" data-cert-name value="${esc(name)}" maxlength="40"></label>
+        <label class="gd-write"><span>${esc(K.pick)}</span><select data-cert-line>
+          <option value="">${esc(K.none)}</option>
+          ${lines.map((t, k) => `<option value="${k}"${k === lines.length - 1 ? " selected" : ""}>${esc(t.replace(/\s+/g, " ").slice(0, 90))}${t.length > 90 ? "…" : ""}</option>`).join("")}
+        </select></label>
+      </div>
+      <div class="gd-cert" data-cert>${this.certInner(K, pass, name, lines[lines.length - 1] || "")}</div>
+      <button type="button" class="gd-cta" data-cert-dl="1">${esc(K.download)} <span aria-hidden="true">↓</span></button>
+    </section>`;
+  }
+  certInner(K, pass, name, line) {
+    return `<div class="gd-cert__top"><span>OLD NEWS</span><span>Issue No. 001 · Est. 2060</span></div>
+      <p class="gd-cert__title">${esc(K.title)}</p>
+      ${pass && pass.photo ? `<img class="gd-cert__photo${pass.look === "bw" ? " is-bw" : ""}" src="${esc(pass.photo)}" alt="">` : ""}
+      <p class="gd-cert__lead">${esc(K.lead)}</p>
+      <p class="gd-cert__name">${esc(name || "—")}</p>
+      <p class="gd-cert__body">${esc(K.body)}</p>
+      ${line ? `<p class="gd-cert__from">${esc(K.from)}</p><blockquote class="gd-cert__quote">${esc(line)}</blockquote>` : ""}
+      <div class="gd-cert__foot"><span class="gd-cert__sign">${esc(K.sign)}<small>${esc(K.role)}</small></span><span class="gd-cert__stamp">${esc(K.filed)}</span></div>`;
+  }
+  certUpdate() {
+    const K = this.guide.CLOSING.cert, box = this.page.querySelector("[data-cert]"); if (!box) return;
+    const name = this.page.querySelector("[data-cert-name]").value.trim(), sel = this.page.querySelector("[data-cert-line]").value;
+    const lines = this.pocketLines(), line = sel === "" ? "" : lines[+sel] || "";
+    box.innerHTML = this.certInner(K, bridge.pass(), name, line);
+    return { name, line };
+  }
+  // drawn locally on a canvas; nothing leaves the reader's browser
+  async certDownload() {
+    const K = this.guide.CLOSING.cert, { name, line } = this.certUpdate(), pass = bridge.pass();
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1600, H = 1130, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"), pink = "#FF007D", ink = "#171313";
+    x.fillStyle = "#f7f3ea"; x.fillRect(0, 0, W, H);
+    const star = (cx, cy, r, rot, col) => { x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.42 : r, a = rot - Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fillStyle = col; x.fill(); };
+    [[90, 100, 34, .2, "#FF5AA8"], [1500, 120, 22, -.3, "#FFB3D6"], [140, 1010, 18, .4, "#FFB3D6"], [1470, 990, 40, .1, "#FF8CC4"], [260, 70, 10, 0, pink], [1350, 70, 9, .5, pink], [1540, 860, 12, .2, pink], [70, 860, 9, -.2, pink]].forEach((s) => star(...s));
+    x.strokeStyle = ink; x.lineWidth = 4; x.strokeRect(50, 50, W - 100, H - 100);
+    x.strokeStyle = pink; x.lineWidth = 2; x.strokeRect(66, 66, W - 132, H - 132);
+    x.fillStyle = ink; x.textBaseline = "alphabetic";
+    x.font = '400 64px "Anton", sans-serif'; x.textAlign = "left"; x.fillText("OLD NEWS", 120, 175);
+    x.font = '700 22px "DM Sans", sans-serif'; x.textAlign = "right"; x.fillText("ISSUE NO. 001 · EST. 2060", W - 120, 172);
+    x.fillRect(120, 195, W - 240, 4);
+    x.textAlign = "center"; x.fillStyle = pink; x.font = '400 78px "Anton", sans-serif'; x.fillText(K.title.toUpperCase(), W / 2, 315);
+    x.fillStyle = ink; x.font = 'italic 400 34px Georgia, serif'; x.fillText(K.lead, W / 2, 400);
+    x.font = '400 96px "Anton", sans-serif'; x.fillText((name || "—").toUpperCase(), W / 2, 510);
+    x.fillRect(W / 2 - 360, 530, 720, 2);
+    x.font = '400 32px Georgia, serif'; x.fillText(K.body, W / 2, 590);
+    let y = 660;
+    if (line) {
+      x.fillStyle = pink; x.font = '700 20px "DM Sans", sans-serif'; x.fillText(K.from.toUpperCase(), W / 2, y); y += 50;
+      x.fillStyle = ink; x.font = 'italic 400 34px Georgia, serif';
+      const words = line.replace(/\s+/g, " ").split(" "), rows = []; let cur = "";
+      for (const w of words) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > 1080 && cur) { rows.push(cur); cur = w; } else cur = t; }
+      if (cur) rows.push(cur);
+      rows.slice(0, 5).forEach((r, i) => { x.fillText(i === 4 && rows.length > 5 ? r + " …" : r, W / 2, y + i * 46); });
+    }
+    x.textAlign = "left"; x.fillStyle = pink; x.font = 'italic 400 44px Georgia, serif'; x.fillText(K.sign, 150, H - 150);
+    x.fillStyle = ink; x.font = '700 18px "DM Sans", sans-serif'; x.fillText(K.role.toUpperCase(), 150, H - 115);
+    x.save(); x.translate(W - 260, H - 175); x.rotate(-0.18); x.strokeStyle = pink; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 92, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 78, 0, Math.PI * 2); x.stroke(); x.fillStyle = pink; x.textAlign = "center"; x.font = '400 40px "Anton", sans-serif'; x.fillText("FILED", 0, 6); x.font = '700 18px "DM Sans", sans-serif'; x.fillText("2060", 0, 38); x.restore();
+    if (pass && pass.photo) {
+      await new Promise((res) => { const im = new Image(); im.onload = () => { x.save(); if (pass.look === "bw") x.filter = "grayscale(1)"; x.drawImage(im, W - 300, 380, 150, 188); x.restore(); x.strokeStyle = ink; x.lineWidth = 3; x.strokeRect(W - 300, 380, 150, 188); res(); }; im.onerror = res; im.src = pass.photo; });
+    }
+    const a = document.createElement("a"); a.download = `OLD NEWS certificate${name ? " - " + name.replace(/[^\p{L}\p{N} _.-]/gu, "") : ""}.png`;
+    a.href = c.toDataURL("image/png"); document.body.append(a); a.click(); a.remove();
   }
 
   pageHead(kicker) {
@@ -355,9 +430,14 @@ export class BuildingGuide {
       else if (a === "cover") bridge.toCover();
       return;
     }
+    if (t.closest("[data-cert-dl]")) { this.certDownload(); return; }
     if (t.closest("[data-reflect]")) {
       const box = this.page.querySelector("[data-reflect-box]"), txt = box.value.trim(); if (!txt) { box.focus(); return; }
-      bridge.keep(`${this.guide.CLOSING.question}\n${txt}`); const b = t.closest("[data-reflect]"); b.textContent = "In your Pocket Notes"; b.disabled = true; box.disabled = true; return;
+      bridge.keep(`${this.guide.CLOSING.question}\n${txt}`); const b = t.closest("[data-reflect]"); b.textContent = "In your Pocket Notes"; b.disabled = true; box.disabled = true;
+      // the new note can go straight onto the certificate
+      const sel = this.page.querySelector("[data-cert-line]");
+      if (sel) { const lines = this.pocketLines(); sel.innerHTML = `<option value="">${esc(this.guide.CLOSING.cert.none)}</option>` + lines.map((l, k) => `<option value="${k}">${esc(l.replace(/\s+/g, " ").slice(0, 90))}${l.length > 90 ? "…" : ""}</option>`).join(""); sel.value = String(lines.length - 1); this.certUpdate(); }
+      return;
     }
     if (t.closest("[data-night]")) {
       const night = (this.narrative.config.chapters || []).find((c) => c.time === "night");

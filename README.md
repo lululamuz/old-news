@@ -342,3 +342,9 @@ The city opens in the morning. In the daytime chapter the light moves on one ste
 new destination (`config.daylight`: residence, Global Kitchen, Exchange Hub, bathhouse, garden → morning, late morning,
 midday, afternoon, early evening). Early evening already opens After Hours; "Let the evening come" is still there at
 any time. Seen destinations are kept with the story state (restart clears them).
+
+### The reader's certificate (closing page)
+After the field notes, the reader can make a *Certificate of Field Reporting*: their name (from the press pass, or
+typed), and one line they choose from their own Pocket Notes (their answer to the closing question goes straight in).
+Nothing is counted or scored. "Download certificate" draws it on a canvas in the browser and saves a PNG; nothing is
+uploaded.

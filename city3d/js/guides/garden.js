@@ -77,6 +77,18 @@ export const CLOSING = {
   close: "Until next time,", sign: "Na Zhuomalamu Lulu",
   notesTitle: "Your field notes",
   question: "What would you like growing older to feel like?",
+  // the reader's certificate: their name, one line they choose from their own Pocket Notes (nothing counted, nothing scored)
+  cert: {
+    title: "Certificate of Field Reporting",
+    lead: "This is to certify that",
+    body: "has reported from the city of 2060 for OLD NEWS, Issue No. 001.",
+    from: "From their Pocket Notes",
+    sign: "Na Zhuomalamu Lulu", role: "Editor", filed: "Filed · 2060",
+    namePlaceholder: "Your name",
+    pick: "Choose a line from your Pocket Notes for your certificate",
+    none: "No line — just my name",
+    download: "Download certificate"
+  },
   final: { line: "See you when we're older!", masthead: "OLD NEWS", issue: "Issue No. 001", est: "Est. 2060" },
   nav: [{ label: "Return to the city", act: "city" }, { label: "Revisit your field notes", act: "notes" }, { label: "Back to the cover", act: "cover" }]
 };

@@ -224,6 +224,8 @@ export class BuildingGuide {
         <label class="gd-write gd-end__q"><span>${esc(C.question)}</span><textarea rows="4" data-reflect-box="1"></textarea></label>
         <button type="button" class="gd-save" data-reflect="1">Keep in Pocket Notes</button>
       </section>
+      ${C.letter ? `<section class="gd-letter"><h2 class="gd-letter__title">${esc(C.letter.title)}</h2>${paras(C.letter.lines)}
+        <p class="gd-letter__close">${esc(C.letter.close)}</p><p class="gd-letter__sign">${esc(C.letter.sign)}</p></section>` : ""}
       <section class="gd-end__final"><p class="gd-end__line">${esc(C.final.line)}</p>
         <p class="gd-end__sign">${esc(C.final.masthead)}<br>${esc(C.final.issue)}<br>${esc(C.final.est)}</p>
         <nav class="gd-end__nav">${C.nav.filter((n) => n.act !== "cover" || bridge.embedded).map((n) => `<button type="button" class="gd-back" data-cact="${n.act}">${esc(n.label)}</button>`).join("")}</nav></section>

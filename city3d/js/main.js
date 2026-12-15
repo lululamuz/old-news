@@ -167,7 +167,16 @@ async function boot() {
   ui.story = story;
   story.addEventListener("close", (e) => {
     if (e.detail.id && !narrative.done(e.detail.id)) narrative.complete(e.detail.id);
-    if (e.detail.to === "city") { director.stack = []; director.go("overview", {}, { push: false }); }
+    // back to the building: the opened building (its floors) with this space's building selected;
+    // back to the city: the city with the same building selected (as it was before going in)
+    const loc = locations.find((l) => l.id === (e.detail.ctx || {}).location), p = loc && loc.place && places[loc.place];
+    if (p) {
+      director.stack = [{ state: "overview", ctx: {} }];
+      if (e.detail.to === "building" && p.kind === "building") {
+        director.stack.push({ state: "focus", ctx: { place: p.id, view: p.views.focus } });
+        director.go("cutaway", { place: p.id, view: p.views.cutaway }, { push: false });
+      } else director.go("focus", { place: p.id, view: p.views.focus }, { push: false });
+    } else if (e.detail.to === "city") { director.stack = []; director.go("overview", {}, { push: false }); }
     ui.render && ui.render();
   });
 

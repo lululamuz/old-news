@@ -276,3 +276,11 @@ and Back to the building / Back to the city. Every photo and text is a labelled 
 Records; any answer, detail or card can be kept in Pocket Notes. Leaving a visit counts as having been there
 (the day's chapters move on as before). Add a story under a location's encounter id to give it the same page.
 The Unexpected Guide stays a film.
+
+### Integrated Residence — five scenes (finished copy)
+Attached to the building's own spaces: Apartments → Scene 01 *A Home of Her Own* (resident interview, five
+questions in any order); Integrated Care → 02 *Care Comes Home*; Shared Amenities → 03 *Together, When We Want To
+Be*; Neighbourhood clinic & pharmacy → 04 *Healthcare, Closer to Home*; Market & everyday services → 05 *Everyday
+Life, Within Reach*. Photographs go in `city3d/assets/stories/residence_01_private.jpg` … `residence_05_services.jpg`
+(a labelled placeholder shows until each file is there). No hotspots on these photographs until positions can be
+taken from the real images. Answers, topics and pull quotes can be saved to Field Records.

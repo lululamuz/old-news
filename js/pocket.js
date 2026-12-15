@@ -137,7 +137,7 @@
   }
 
   /* ---------- field records ---------- */
-  var KIND = { visit: "Visited", choice: "Chose", assumption: "First thought", response: "Answered", film: "Watched" };
+  var KIND = { visit: "Visited", choice: "Chose", assumption: "First thought", response: "Answered", film: "Watched", saved: "Saved" };
   function renderRecords() {
     var list = NS.store.records(), ol = document.getElementById("pk-rec-list");
     ol.innerHTML = "";

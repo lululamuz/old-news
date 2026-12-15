@@ -8,14 +8,17 @@
 export const SCOPE = { place: "exchange", root: "exchange-hub", locations: ["exchange-hub", "xh-life", "xh-repair", "xh-digital", "xh-library", "xh-mentor"] };
 
 export const ASSETS = {
-  exchange_workshop: { alt: "An intergenerational repair and practical learning workshop", label: "Repair & practical learning workshop" },
-  exchange_digital:  { alt: "The digital studio: older and younger participants learning from each other", label: "Creative digital studio" },
-  exchange_mentor:   { alt: "The mentor, 75, at his workbench in the Repair Studio", label: "The mentor, 75 — Repair Studio" }
+  exchange_overview: { alt: "The Exchange Hub lounge: a skill exchange board, a camera being taken apart at a table, people talking on the steps", label: "Exchange Hub" },
+  exchange_life:     { alt: "An older woman shows a young man how to open and fix a small fan, under a board of life skills", label: "Everyday Life Lab" },
+  exchange_workshop: { alt: "An intergenerational repair workshop: an old amplifier opened on the bench, people of different ages working together", label: "Repair & practical learning workshop" },
+  exchange_digital_help: { alt: "A young man shows two older residents something on a tablet at the Digital Help table", label: "Everyday technology" },
+  exchange_digital:  { alt: "The digital studio: an older man and a young woman working on music with a tablet and a small controller", label: "Creative digital studio" },
+  exchange_mentor:   { alt: "The mentor, 75: grey hair, clear-framed glasses, layered charcoal and olive clothing, headphones around his neck, at his workbench", label: "The mentor, 75 — Repair Studio" }
 };
 
 export const OVERVIEW = {
   kicker: "Shopping Mall · First floor", title: "Exchange Hub",
-  image: "exchange_workshop",
+  image: "exchange_overview",
   lede: "Knowledge goes both ways.",
   sub: "Everyone knows something. Everyone has something to learn.",
   text: [
@@ -68,7 +71,7 @@ export const OVERVIEW = {
 
 export const SPACES = {
   "xh-life": {
-    name: "Everyday Life Lab", title: "The Things Nobody Taught Us", image: "exchange_workshop",
+    name: "Everyday Life Lab", title: "The Things Nobody Taught Us", image: "exchange_life",
     intro: [
       "Moving out, managing a household and navigating everyday responsibilities can require knowledge that is rarely taught in formal education.",
       "The Everyday Life Lab makes practical knowledge easier to access through informal demonstrations, small workshops and individual exchanges."
@@ -106,7 +109,7 @@ export const SPACES = {
     ],
     topicsTitle: "Explore the studio",
     topics: [
-      { title: "Everyday Technology", text: ["Participants can learn how to use digital services, communicate with others, manage personal information and navigate unfamiliar interfaces.", "Individual assistance is available without assuming that every older person needs the same level of support."] },
+      { title: "Everyday Technology", image: "exchange_digital_help", text: ["Participants can learn how to use digital services, communicate with others, manage personal information and navigate unfamiliar interfaces.", "Individual assistance is available without assuming that every older person needs the same level of support."] },
       { title: "Creative Technology", text: ["Residents can experiment with music production, digital photography, design, creative coding, artificial intelligence and emerging forms of artistic expression.", "There is no upper age limit for learning a new creative medium."] },
       { title: "Two-Way Learning", text: ["Someone with decades of experience repairing analog audio equipment may be unfamiliar with a new digital production tool.", "A younger participant may understand the software but know very little about the physical equipment behind it.", "Both have something to contribute."] },
       { title: "Equal Access", text: ["Equipment and learning support are available to residents who may not have the resources to purchase specialized technology.", "Participation does not depend on professional experience, employment status or age."] }

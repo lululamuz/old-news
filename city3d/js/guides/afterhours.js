@@ -11,7 +11,8 @@ export const ASSETS = {
   afterhours_dancefloor: { alt: "The dance floor: an older woman in a pink dress dancing beside a man in a gray shirt, a silver-haired woman in a black suit, a man dancing in his wheelchair", label: "Dance floor" },
   afterhours_listening:  { alt: "The listening bar: a wall of records and a big speaker, older guests listening in armchairs and talking at small tables, a pink-lit bar", label: "Listening bar" },
   afterhours_chill:      { alt: "The chill room: low seats and low light", label: "Chill room" },
-  afterhours_dj:         { alt: "The DJ, 75, behind the booth", label: "The DJ, 75" }
+  afterhours_dj:         { alt: "The DJ, 75, at the decks in red light: grey hair, clear-framed glasses, headphones round his neck, charcoal and olive layers", label: "The DJ, 75" },
+  afterhours_dj_booth:   { alt: "The DJ working the mixer under red and blue light, against bare concrete", label: "The DJ booth" }
 };
 
 export const OVERVIEW = {
@@ -115,7 +116,7 @@ export const SPACES = {
     quote: "You can have a quiet night in the middle of a loud one."
   },
   "ah-dj": {
-    name: "Meet the DJ", title: "Wait. Is That Him?", image: "afterhours_dj",
+    name: "Meet the DJ", title: "Wait. Is That Him?", image: "afterhours_dj_booth",
     intro: ["Behind the booth, a silver-haired man in clear-framed glasses is working the mixer."],
     action: { open: "interview", label: "Approach the booth" }
   }

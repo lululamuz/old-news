@@ -296,7 +296,7 @@ async function boot() {
     }
     if (!director.flight) { stage.controls.update(); stage.controls.target.clamp(bmin, bmax); }
     // keep depth precision where we look: the near plane follows the viewing distance
-    const dist = stage.camera.position.distanceTo(stage.controls.target), near = THREE.MathUtils.clamp(dist * 0.01, 0.2, 4);
+    const dist = stage.camera.position.distanceTo(stage.controls.target), near = THREE.MathUtils.clamp(dist * 0.05, 0.2, 30);   // ground layers are 2–6 mm apart: at the overview (~450 m) a 4 m near plane left ~3 mm of depth precision, and the pavements flickered
     if (Math.abs(near - stage.camera.near) / stage.camera.near > 0.15) { stage.camera.near = near; stage.camera.updateProjectionMatrix(); }
     {
       const st = director.state, cx = director.ctx || {};

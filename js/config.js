@@ -142,14 +142,14 @@ OLDNEWS.config.films = {
     parts: [
       { id: "encounter", src: "assets/video/guide/guide_01_encounter.mp4", srcSmall: "assets/video/guide/guide_01_encounter-1280.mp4",
         poster: "assets/video/guide/guide_01_encounter-poster.jpg",
-        forced: "assets/video/guide/guide_01_encounter.forced.en.vtt", captions: null,
+        forced: "assets/video/guide/guide_01_encounter.forced.en.vtt", captions: "assets/video/guide/guide_01_encounter.en.vtt",
         then: { type: "choice", id: "age", prompt: "Be honest. How old do I look?",
           options: ["Not a day over fifty.", "Seventy-ish?", "Is that a trick question?", "I was actually looking at your earrings."] } },
       { id: "invitation", src: "assets/video/guide/guide_02_invitation.mp4", srcSmall: "assets/video/guide/guide_02_invitation-1280.mp4",
-        poster: "assets/video/guide/guide_02_invitation-poster.jpg", forced: null, captions: null,
+        poster: "assets/video/guide/guide_02_invitation-poster.jpg", forced: null, captions: "assets/video/guide/guide_02_invitation.en.vtt",
         then: { type: "action", label: "GO WITH HER." } },
       { id: "journey", src: "assets/video/guide/guide_03_journey.mp4", srcSmall: "assets/video/guide/guide_03_journey-1280.mp4",
-        poster: "assets/video/guide/guide_03_journey-poster.jpg", forced: null, captions: null,
+        poster: "assets/video/guide/guide_03_journey-poster.jpg", forced: null, captions: "assets/video/guide/guide_03_journey.en.vtt",
         then: { type: "end" } }
     ]
   }

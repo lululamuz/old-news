@@ -262,5 +262,5 @@ silent); `captions` show when CC is on (same CC setting as the Usher's film).
 YOURSELF (the city loads underneath). Parts: encounter → "Be honest. How old do I look?" → invitation →
 GO WITH HER. → journey. At the end the reader is set down in the 3D city at the Global Kitchen (`arrival`), the
 city's first encounter (`intro`) is marked done, and the film is saved in Field Records with a "Watch again"
-button. Shot 02 has no sound, so its four lines are forced captions. Dialogue captions for the spoken parts are
-not written yet: add `captions: "….vtt"` to each part once the transcript is final.
+button. Shot 02 has no sound, so its five lines are forced captions; the spoken dialogue of all three parts is in
+`guide_0N_*.en.vtt` (from the script, timed to the speech).
